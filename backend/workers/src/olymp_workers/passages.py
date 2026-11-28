@@ -6,7 +6,9 @@
 которого нет в кэше, пропускается. Текст режется на куски ~800 символов с перекрытием.
 
 Вызывается из olymp-ingest в той же транзакции; отдельно — командой olymp-passages, она
-пересобирает только эту таблицу. Кэш заполняет olymp-passages --fetch: скачивает документы из
+пересобирает только эту таблицу. Эмбеддинги для гибридного поиска (OLYMP_RAG_EMBEDDINGS или
+--embeddings) считаются здесь же: у неизменившихся фрагментов вектор берётся из прежней таблицы,
+считаются только новые и изменённые. olymp-ingest векторы сохраняет, но сам не считает. Кэш заполняет olymp-passages --fetch: скачивает документы из
 data/university_documents.json, data/extracted/*.json и таблицы sources (списки людей пропускает).
 """
 
@@ -15,13 +17,23 @@ import json
 import os
 import re
 import sys
+import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
 import psycopg
+from olymp_db.embeddings import (
+    Embedder,
+    EmbeddingConfig,
+    EmbeddingsUnavailable,
+    FastEmbedder,
+    passage_text,
+    text_hash,
+    to_bytes,
+)
 from olymp_db.session import database_url, psycopg_dsn
 from olymp_domain.admission_rules import RULES_FILE, load_rules
 from olymp_domain.olympiad_cards import load_cards
@@ -272,25 +284,85 @@ def collect(data_dir: Path, cache_dir: Path) -> list[Passage]:
     return [p for p in found if len(p.body) >= MIN_CHUNK or p.source_type != UNIVERSITY_DOCUMENT]
 
 
+@dataclass
+class Embeddings:
+    """Эмбеддинги при сборке passages: прежние векторы по хэшу текста и модель для новых.
+
+    embedder=None — только переиспользовать то, что есть (сборка базы без флага)."""
+
+    model: str
+    saved: dict[str, bytes] = field(default_factory=dict)  # хэш текста -> вектор прежней сборки
+    embedder: Embedder | None = None
+    reused: int = 0
+    computed: int = 0
+    seconds: float = 0.0
+
+    @classmethod
+    def from_table(
+        cls, conn: psycopg.Connection[Any], config: EmbeddingConfig, embedder: Embedder | None
+    ) -> "Embeddings":
+        """Читает векторы текущей модели из passages до того, как таблицу очистят."""
+        rows = conn.execute(
+            """SELECT embedding_hash, embedding FROM passages
+               WHERE embedding_model = %s AND embedding IS NOT NULL""",
+            (config.model,),
+        ).fetchall()
+        return cls(config.model, {str(h): bytes(v) for h, v in rows}, embedder)
+
+    def vectors(self, found: list[Passage]) -> list[tuple[bytes | None, str | None, str]]:
+        """(вектор, модель, хэш) каждого фрагмента; новые считаются одним проходом."""
+        texts = [passage_text(p.title, p.body) for p in found]
+        hashes = [text_hash(t) for t in texts]
+        missing = [i for i, h in enumerate(hashes) if h not in self.saved]
+        self.reused += len(found) - len(missing)
+        if self.embedder is not None and missing:
+            started = time.perf_counter()
+            fresh = self.embedder.embed_passages([texts[i] for i in missing])
+            self.seconds += time.perf_counter() - started
+            self.computed += len(missing)
+            for i, vector in zip(missing, fresh, strict=True):
+                self.saved[hashes[i]] = to_bytes(vector)
+        return [(self.saved.get(h), self.model if h in self.saved else None, h) for h in hashes]
+
+
 def load_passages(
-    conn: psycopg.Connection[Any], data_dir: Path, cache_dir: Path | None = None
+    conn: psycopg.Connection[Any],
+    data_dir: Path,
+    cache_dir: Path | None = None,
+    embeddings: Embeddings | None = None,
 ) -> dict[str, int]:
     """Заполняет passages. Таблица к этому моменту очищена; статистика — по типам источников."""
     cache = cache_dir or Path(os.environ.get("OLYMP_DOCUMENTS_CACHE", DEFAULT_CACHE))
     found = collect(data_dir, cache)
+    vectors = embeddings.vectors(found) if embeddings else [(None, None, "")] * len(found)
     with conn.cursor() as cur:
         cur.executemany(
-            """INSERT INTO passages (source_type, title, url, page, chunk, body, document)
-               VALUES (%s, %s, %s, %s, %s, %s, to_tsvector('russian', %s))""",
+            """INSERT INTO passages (source_type, title, url, page, chunk, body, document,
+                                     embedding, embedding_model, embedding_hash)
+               VALUES (%s, %s, %s, %s, %s, %s, to_tsvector('russian', %s), %s, %s, %s)""",
             [
-                (p.source_type, p.title, p.url, p.page, p.chunk, p.body, f"{p.title}. {p.body}")
-                for p in found
+                (p.source_type, p.title, p.url, p.page, p.chunk, p.body, f"{p.title}. {p.body}", *v)
+                for p, v in zip(found, vectors, strict=True)
             ],
         )
     stats: dict[str, int] = {}
     for p in found:
         stats[p.source_type] = stats.get(p.source_type, 0) + 1
     return stats
+
+
+def embeddings_for_build(
+    conn: psycopg.Connection[Any], config: EmbeddingConfig | None = None
+) -> Embeddings:
+    """Для сборки базы: векторы прежней таблицы сохраняются, новые не считаются (embedder=None)."""
+    return Embeddings.from_table(conn, config or EmbeddingConfig.from_env(), None)
+
+
+def embeddings_for_command(conn: psycopg.Connection[Any], config: EmbeddingConfig) -> Embeddings:
+    """Для olymp-passages: если эмбеддинги включены, недостающие векторы считаются (модель
+    при первом запуске скачивается); выключены — прежние сохраняются."""
+    embedder = FastEmbedder(config.model, config.cache_dir) if config.enabled else None
+    return Embeddings.from_table(conn, config, embedder)
 
 
 def default_data_dir() -> Path:
@@ -334,14 +406,34 @@ def main() -> int:
         help="сначала скачать документы вузов в кэш (до --workers параллельно), затем пересобрать",
     )
     parser.add_argument("--workers", type=int, default=FETCH_WORKERS)
+    parser.add_argument(
+        "--embeddings",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="посчитать эмбеддинги фрагментов (по умолчанию — флаг OLYMP_RAG_EMBEDDINGS); "
+        "модель скачивается при первом запуске, у неизменившихся фрагментов вектор сохраняется",
+    )
     args = parser.parse_args()
+    config = EmbeddingConfig.from_env()
+    if args.embeddings is not None:
+        config = replace(config, enabled=args.embeddings)
     if args.fetch:
         report_fetch(args)
     with psycopg.connect(psycopg_dsn(args.database_url)) as conn:
+        embeddings = embeddings_for_command(conn, config)
         clear_tables(conn, ["passages"])
-        stats = load_passages(conn, args.data_dir, args.cache_dir)
+        try:
+            stats = load_passages(conn, args.data_dir, args.cache_dir, embeddings)
+        except EmbeddingsUnavailable as exc:
+            print(f"эмбеддинги не построены: {exc}", file=sys.stderr)
+            return 1
         conn.commit()
     print(f"фрагментов: {sum(stats.values())} ({', '.join(f'{k} {v}' for k, v in stats.items())})")
+    if config.enabled:
+        print(
+            f"эмбеддинги {embeddings.model}: из прежней сборки {embeddings.reused}, "
+            f"посчитано {embeddings.computed} за {embeddings.seconds:.0f} с"
+        )
     return 0
 
 

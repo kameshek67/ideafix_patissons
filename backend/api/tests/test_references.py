@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import AsyncIterator, Sequence
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -12,11 +13,11 @@ from olymp_api.llm import TextDelta, ToolCall, ToolCalls
 from olymp_api.llm.fake import FakeProvider
 from olymp_api.main import create_app
 from olymp_api.modules.assistant import prompt
-from olymp_api.modules.assistant.references import MAX_LIMIT, search_passages
 from olymp_api.modules.assistant.schemas import ChatMessage
 from olymp_api.modules.assistant.service import collect_facts
 from olymp_api.modules.assistant.tools import TOOLS, ToolContext, ToolResult, run_tool
 from olymp_api.settings import Settings
+from olymp_db.passage_search import MAX_LIMIT, search_passages
 from olymp_db.session import psycopg_dsn
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -183,3 +184,29 @@ async def test_built_database_answers_reference_questions(built_database_url: st
     await engine.dispose()
     assert any(r.source_type == "admission_rule" and r.url.startswith("https://") for r in law)
     assert any(r.source_type == "olympiad_card" for r in cards)
+
+
+async def test_embeddings_flag_without_vectors_keeps_text_search(
+    passages: str, tmp_path: Path
+) -> None:
+    off = create_app(Settings(_env_file=None, database_url=passages))
+    assert off.state.passage_index is None
+    await off.state.engine.dispose()
+    # флаг включён, но векторов в таблице нет (и модели в кэше тоже): поиск остаётся текстовым
+    on = create_app(
+        Settings(
+            _env_file=None,
+            database_url=passages,
+            rag_embeddings=True,
+            embeddings_cache=str(tmp_path),
+        )
+    )
+    index = on.state.passage_index
+    assert index is not None
+    async with async_sessionmaker(on.state.engine, expire_on_commit=False)() as db:
+        found = await search_passages(db, "как проходят этапы олимпиады Альфа", index=index)
+        ctx = ToolContext(session=db, diplomas=[], passage_index=index)
+        result = await run_tool("search_references", json.dumps({"query": "этапы Альфа"}), ctx)
+    await on.state.engine.dispose()
+    assert found[0].title == "Олимпиада Альфа"
+    assert json.loads(result.content)["fragments"][0]["source"] == "Олимпиада Альфа"

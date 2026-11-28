@@ -1,3 +1,4 @@
+from olymp_db.embeddings import DEFAULT_CACHE, DEFAULT_MODEL
 from olymp_domain.diplomas import ADMISSION_YEAR
 from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -46,6 +47,12 @@ class Settings(BaseSettings):
     max_init_data_ttl: int = 86400
     # ИИ-помощник. Шлюз работает с любым OpenAI-совместимым провайдером. Без адреса,
     # ключа и модели помощник выключен, остальное приложение работает как обычно.
+    # Справочный поиск помощника: гибрид текста и смысла (локальные эмбеддинги, без внешних API).
+    # Нужны установленный extra embeddings и построенные вектора (olymp-passages --embeddings);
+    # без них поиск идёт только по тексту.
+    rag_embeddings: bool = False
+    rag_model: str = DEFAULT_MODEL
+    embeddings_cache: str = DEFAULT_CACHE
     llm_enabled: bool = True  # мгновенное отключение, например во время демо
     llm_base_url: str | None = None
     llm_api_key: str | None = None

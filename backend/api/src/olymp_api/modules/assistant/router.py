@@ -110,7 +110,12 @@ async def chat(body: ChatRequest, request: Request) -> Response:
         # сессия живёт внутри генератора: зависимости FastAPI могут закрыться раньше потока
         async with factory() as session:
             vocab = await vocabulary(request, session)
-            ctx = ToolContext(session, body.diplomas, admission_year=settings.admission_year)
+            ctx = ToolContext(
+                session,
+                body.diplomas,
+                admission_year=settings.admission_year,
+                passage_index=request.app.state.passage_index,
+            )
             events = conversation(
                 provider, body.messages, ctx, spend, key=key, dialog=dialog, vocab=vocab
             )

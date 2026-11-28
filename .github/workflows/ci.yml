@@ -36,7 +36,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with: {enable-cache: true, cache-dependency-glob: backend/uv.lock}
       # версия Python — из .python-version (uv читает файл сам)
-      - run: uv sync --all-packages --locked
+      - run: uv sync --all-packages --all-extras --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy api workers domain db llm mcp

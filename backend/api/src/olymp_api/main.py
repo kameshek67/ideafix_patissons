@@ -6,13 +6,17 @@
 служебные — /healthz, /readyz, /metrics, документация — /docs.
 """
 
+import asyncio
 import logging
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from olymp_db.embeddings import EmbeddingsUnavailable, FastEmbedder
+from olymp_db.passage_search import VectorIndex
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -23,6 +27,25 @@ from .llm import make_provider
 from .metrics import install_metrics
 from .redis_support import LocalWindow, hit, make_redis
 from .settings import Settings
+
+
+def make_passage_index(settings: Settings) -> VectorIndex | None:
+    """Эмбеддинги справочного поиска; выключены флагом rag_embeddings. Модель — только из кэша."""
+    if not settings.rag_embeddings:
+        return None
+    embedder = FastEmbedder(settings.rag_model, settings.embeddings_cache, local_only=True)
+    return VectorIndex(embedder)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    index: VectorIndex | None = app.state.passage_index
+    if index is not None:  # модель грузится заранее, а не в первом ответе помощника
+        try:
+            await asyncio.to_thread(index.embedder.embed_query, "прогрев")
+        except EmbeddingsUnavailable as exc:
+            logging.getLogger(__name__).warning("%s: справочный поиск идёт по тексту", exc)
+    yield
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -40,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Олимп API",
         version="1.0.0",
         description="Двусторонний поиск льгот БВИ и 100 баллов по олимпиадам школьников",
+        lifespan=lifespan,
     )
     app.state.settings = settings
     errors.install(app)
@@ -53,6 +77,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = (
         async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession) if engine else None
     )
+
+    app.state.passage_index = make_passage_index(settings)
 
     # Данные каталога разрешаем читать (GET) с любого origin, как в прототипе. Запись
     # (PUT /v1/me/diplomas) — только с самого сайта: чужой origin не пройдёт проверку CORS.

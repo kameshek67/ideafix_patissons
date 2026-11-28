@@ -5,13 +5,14 @@ import math
 from pathlib import Path
 
 import pytest
-from olymp_api.modules.assistant.references import Reference
+from olymp_db.passage_search import Reference
 from olymp_workers.eval_rag import (
     Outcome,
     Question,
     QuestionError,
     Spec,
     by_source_type,
+    compact,
     first_hit_rank,
     gains,
     hit_at,
@@ -24,6 +25,7 @@ from olymp_workers.eval_rag import (
     reciprocal_rank,
     run_questions,
     spec_matches,
+    split_questions,
     summarize,
     unresolved,
 )
@@ -216,3 +218,35 @@ def test_committed_question_set_is_well_formed() -> None:
         "olympiad_material",
         "university_document",
     }
+
+
+def simple(ident: str, answer: bool) -> Question:
+    needs = (NEED_RULE,) if answer else ()
+    return Question(ident, "тип", f"вопрос {ident}", needs)
+
+
+def test_split_is_fixed_and_stratified() -> None:
+    questions = [simple(f"a{i}", True) for i in range(9)] + [
+        simple(f"n{i}", False) for i in range(5)
+    ]
+    dev, test = split_questions(questions, 1)
+    again = split_questions(list(reversed(questions)), 1)
+    assert ({q.id for q in dev}, {q.id for q in test}) == tuple({q.id for q in p} for p in again)
+    assert sorted(q.id for q in dev + test) == sorted(q.id for q in questions)
+    for part in (dev, test):
+        assert any(q.no_answer for q in part) and any(not q.no_answer for q in part)
+    assert abs(len(dev) - len(test)) <= 2
+    assert split_questions(questions, 2) != (dev, test)
+
+
+def test_compact_counts_empty_answers_only_for_no_answer_questions() -> None:
+    outcomes = [
+        Outcome(simple("a", True), [RULE], 0.0),
+        Outcome(simple("b", True), [NOISE], 0.0),
+        Outcome(simple("n1", False), [], 0.0),
+        Outcome(simple("n2", False), [NOISE], 0.0),
+    ]
+    result = compact(outcomes)
+    assert result["questions"] == 2 and result["hit@5"] == 0.5 and result["hit@1"] == 0.5
+    assert result["no_answer_questions"] == 2 and result["no_answer_empty"] == 0.5
+    assert compact(outcomes[:2])["no_answer_empty"] is None

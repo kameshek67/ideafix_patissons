@@ -23,6 +23,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     SmallInteger,
     Text,
@@ -326,6 +327,11 @@ class Passage(Base):
     chunk: Mapped[int] = _int()  # номер фрагмента в источнике
     body: Mapped[str] = mapped_column(CText)
     document: Mapped[str] = mapped_column(TSVECTOR)
+    # вектор фрагмента для гибридного поиска (float32, нормирован), модель и хэш входного текста;
+    # пусто, если эмбеддинги выключены (passage_search.py)
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(CText, nullable=True)
+    embedding_hash: Mapped[str | None] = mapped_column(CText, nullable=True)
 
 
 class IngestLog(Base):

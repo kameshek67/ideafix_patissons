@@ -74,7 +74,7 @@ from .document_layer import EXTRACTED_DIR, apply_documents
 from .extra_points import load_extra_points
 from .intake import INTAKE_CSV, load_intake
 from .olympiad_cards import CARDS_FILE, load_olympiad_cards
-from .passages import MATERIALS_FILE, load_passages
+from .passages import MATERIALS_FILE, embeddings_for_build, load_passages
 from .row_keys import RowFields, assign_row_keys
 from .rsosh import RSOSH_FILE
 from .rsosh import apply_list as apply_rsosh_list
@@ -1214,6 +1214,9 @@ class Ingestor:
                 + ", ".join(missing)
                 + ". Сначала примените миграции: cd backend/db && alembic upgrade head"
             )
+        # векторы справочника читаем до очистки: у неизменившихся фрагментов они сохраняются
+        # (новые сборка не считает: это минуты CPU, их считает olymp-passages --embeddings)
+        self.embeddings = embeddings_for_build(self.conn)
         # DELETE, а не TRUNCATE: API до коммита читает прежние данные, а не ждёт (tables.py)
         clear_tables(self.conn, DATA_TABLES)
         self.programs = ProgramRegistry(self.conn)
@@ -1290,8 +1293,13 @@ class Ingestor:
         log("[6/7] Полнотекстовый индекс")
         self.build_fts()
 
-        passages = load_passages(self.conn, DATA_DIR)
+        passages = load_passages(self.conn, DATA_DIR, embeddings=self.embeddings)
         log(f"      справочные фрагменты: {sum(passages.values())} {dict(passages)}")
+        if self.embeddings.saved:
+            log(
+                f"      эмбеддинги: сохранено {self.embeddings.reused} из {sum(passages.values())}; "
+                "недостающие считает olymp-passages --embeddings"
+            )
 
         cards = load_olympiad_cards(self.conn, DATA_DIR)
         log(f"      карточки олимпиад: {cards['cards']}, треков {cards['tracks']}")

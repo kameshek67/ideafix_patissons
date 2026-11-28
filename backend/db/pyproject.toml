@@ -3,7 +3,18 @@ name = "olymp-db"
 version = "0.0.0"
 description = "Модели SQLAlchemy, миграции Alembic, сессии PostgreSQL"
 requires-python = ">=3.13"
-dependencies = ["sqlalchemy>=2.0.36", "alembic>=1.14", "psycopg[binary]>=3.2", "asyncpg>=0.30"]
+dependencies = [
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "psycopg[binary]>=3.2",
+  "asyncpg>=0.30",
+  "numpy>=2.0",
+  "olymp-domain",
+]
+
+[project.optional-dependencies]
+# локальные эмбеддинги справочного поиска (ONNX, без torch); без них поиск работает по тексту
+embeddings = ["fastembed>=0.7"]
 
 [build-system]
 requires = ["hatchling"]

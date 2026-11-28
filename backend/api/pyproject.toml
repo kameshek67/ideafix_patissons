@@ -17,6 +17,9 @@ dependencies = [
   "olymp-llm",
 ]
 
+[project.optional-dependencies]
+embeddings = ["olymp-db[embeddings]"]
+
 [project.scripts]
 olymp-max-link = "olymp_api.max_dev_link:main"
 

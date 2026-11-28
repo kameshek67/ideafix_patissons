@@ -12,10 +12,12 @@ dependencies = [
   "dramatiq[rabbitmq]>=1.17",
   "structlog>=24.4",
   "olymp-llm",
-  "olymp-api",
   "pdfplumber>=0.11",
   "httpx>=0.27",
 ]
+
+[project.optional-dependencies]
+embeddings = ["olymp-db[embeddings]"]
 
 [project.scripts]
 olymp-ingest = "olymp_workers.ingest:main"

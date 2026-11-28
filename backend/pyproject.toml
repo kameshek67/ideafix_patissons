@@ -49,6 +49,11 @@ module = ["matplotlib", "matplotlib.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+# локальные эмбеддинги: extra embeddings, без него модуль не импортируется и поиск идёт по тексту
+module = ["fastembed", "fastembed.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 # Парсер документов и скрипты данных перенесены из прототипа как есть: их поведение
 # закреплено интеграционным тестом сборки базы (workers/tests), а не типами.
 module = [
@@ -110,6 +115,12 @@ name = "API не зависит от воркеров"
 type = "forbidden"
 source_modules = ["olymp_api"]
 forbidden_modules = ["olymp_workers"]
+
+[[tool.importlinter.contracts]]
+name = "Воркеры не зависят от API"
+type = "forbidden"
+source_modules = ["olymp_workers"]
+forbidden_modules = ["olymp_api"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib -W ignore::DeprecationWarning"

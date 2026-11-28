@@ -3,15 +3,19 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import psycopg
+from olymp_db.embeddings import EmbeddingConfig, Vector, from_bytes, passage_text, text_hash
 from olymp_db.session import psycopg_dsn
 from olymp_workers.ai.documents import Document, DocumentError, DocumentStore
 from olymp_workers.passages import (
     CHUNK_SIZE,
     OVERLAP,
+    Embeddings,
     FetchResult,
     collect,
     document_urls,
+    embeddings_for_build,
     fetch_documents,
     load_passages,
     split_text,
@@ -128,6 +132,89 @@ def test_load_passages_makes_searchable_rows(empty_database_url: str, tmp_path: 
             conn.rollback()
             clear_tables(conn, ["passages"])
             conn.commit()
+
+
+class CountingEmbedder:
+    model = "e5-small"
+
+    def __init__(self) -> None:
+        self.passages = 0
+
+    def embed_query(self, text: str) -> Vector:
+        return np.ones(4, dtype=np.float32) / 2
+
+    def embed_passages(self, texts: "list[str]") -> list[Vector]:
+        self.passages += len(texts)
+        return [np.full(4, len(t) % 7 + 1, dtype=np.float32) / 8 for t in texts]
+
+
+def stored(conn: psycopg.Connection) -> dict[str, tuple[str | None, bytes | None]]:
+    rows = conn.execute("SELECT body, embedding_model, embedding FROM passages").fetchall()
+    return {body: (model, bytes(vec) if vec else None) for body, model, vec in rows}
+
+
+def test_rebuild_embeds_only_new_passages(empty_database_url: str, tmp_path: Path) -> None:
+    data, cache = make_data(tmp_path)
+    config = EmbeddingConfig(enabled=True, model="e5-small")
+    with psycopg.connect(psycopg_dsn(empty_database_url)) as conn:
+        try:
+            first = CountingEmbedder()
+            load_passages(conn, data, cache, Embeddings("e5-small", {}, first))
+            total = conn.execute("SELECT count(*) FROM passages").fetchone()[0]
+            assert first.passages == total
+            before = stored(conn)
+            assert all(model == "e5-small" and vec for model, vec in before.values())
+            title, body = conn.execute("SELECT title, body FROM passages LIMIT 1").fetchone()
+            row = conn.execute(
+                "SELECT embedding, embedding_hash FROM passages WHERE body = %s", (body,)
+            ).fetchone()
+            assert row[1] == text_hash(passage_text(title, body))
+            assert from_bytes(bytes(row[0])).shape == (4,)
+
+            # пересборка того же: векторы берутся из прежней таблицы, модель не вызывается
+            again = CountingEmbedder()
+            reuse = Embeddings.from_table(conn, config, again)
+            clear_tables(conn, ["passages"])
+            load_passages(conn, data, cache, reuse)
+            assert again.passages == 0 and reuse.reused == total
+            assert stored(conn) == before
+
+            # добавился один материал: считается только он
+            (data / "olympiad_materials.json").write_text(
+                json.dumps(
+                    {
+                        "materials": [
+                            {
+                                "olympiad": "Курчатов",
+                                "title": "Положение об олимпиаде",
+                                "kind": "regulations",
+                                "url": "https://example.org/kurchatov",
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            partial = Embeddings.from_table(conn, config, again)
+            clear_tables(conn, ["passages"])
+            load_passages(conn, data, cache, partial)
+            assert again.passages == 1 and partial.computed == 1 and partial.reused == total - 1
+
+            # без флага (embedder=None) векторы сохраняются, а новые остаются пустыми
+            clear_tables(conn, ["passages"])
+            load_passages(conn, data, cache, Embeddings("e5-small", {}, None))
+            assert all(vec is None for _, vec in stored(conn).values())
+        finally:
+            conn.rollback()
+            clear_tables(conn, ["passages"])
+            conn.commit()
+
+
+def test_build_keeps_vectors_but_never_computes(empty_database_url: str) -> None:
+    with psycopg.connect(psycopg_dsn(empty_database_url)) as conn:
+        built = embeddings_for_build(conn, EmbeddingConfig(enabled=True))
+        assert built.embedder is None and built.saved == {}
 
 
 def test_real_materials_file_is_indexed() -> None:

@@ -12,6 +12,8 @@ from typing import Any
 
 import structlog
 from fastapi import HTTPException
+from olymp_db.passage_search import MAX_LIMIT as MAX_REFERENCES
+from olymp_db.passage_search import VectorIndex, search_passages
 from olymp_domain import squash
 from olymp_domain.admission_rules import find_rules
 from olymp_domain.diplomas import ADMISSION_YEAR, is_real_profile
@@ -37,8 +39,6 @@ from .conditions import (
     squeeze,
     summarize,
 )
-from .references import MAX_LIMIT as MAX_REFERENCES
-from .references import search_passages
 
 log = structlog.get_logger()
 
@@ -84,6 +84,7 @@ class ToolContext:
     programs: set[int] = field(default_factory=set)  # направления из выдачи инструментов
     universities: set[int] = field(default_factory=set)  # вузы из выдачи инструментов
     admission_year: int = ADMISSION_YEAR  # год поступления: от него зависит срок дипломов
+    passage_index: VectorIndex | None = None  # эмбеддинги справочного поиска; нет — только текст
 
 
 @dataclass
@@ -678,7 +679,7 @@ async def search_references(ctx: ToolContext, args: dict[str, Any]) -> ToolResul
     if len(query) < 2:
         raise ValueError("нужен query")
     limit = optional_int(args, "limit") or MAX_REFERENCES
-    found = await search_passages(ctx.session, query, limit)
+    found = await search_passages(ctx.session, query, limit, ctx.passage_index)
     if not found:
         return ToolResult(
             dumps(
