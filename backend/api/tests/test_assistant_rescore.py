@@ -107,3 +107,32 @@ def test_quality_summary_without_gate_winner(tmp_path: Path) -> None:
     assert data["selected"] is None and data["summary"] is None
     assert data["models"][0]["model"] == "model-a"
     assert "proxy" not in json.dumps(data, ensure_ascii=False)
+
+
+def test_quality_summary_marks_past_runs_of_same_model(tmp_path: Path) -> None:
+    def report(date: str, cases: int, passed: float) -> dict[str, object]:
+        return {
+            "date": date,
+            "model": "model-a",
+            "summary": {
+                "cases": cases,
+                "passed_share": passed,
+                "error_share_raw": 0.1,
+                "error_share_final": 0.0,
+                "answer_p95": 10.0,
+                "cost_per_answer": 0.001,
+            },
+            "gate": {"passed": True},
+        }
+
+    paths = []
+    for name, saved in (
+        ("a", report("2026-11-26T14:00:00+00:00", 69, 0.68)),
+        ("b", report("2026-11-29T10:00:00+00:00", 70, 0.69)),
+    ):
+        path = tmp_path / f"{name}-rescored.json"
+        path.write_text(json.dumps(saved), encoding="utf-8")
+        paths.append(path)
+    data = rescore.quality_summary(paths)
+    assert [m["model"] for m in data["models"]] == ["model-a (2026-11-26)", "model-a"]
+    assert data["selected"] == "model-a" and data["summary"]["cases"] == 70

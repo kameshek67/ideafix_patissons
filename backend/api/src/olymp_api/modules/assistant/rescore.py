@@ -122,11 +122,14 @@ def quality_summary(paths: Sequence[Path]) -> dict[str, Any]:
     """Сводка прогонов в формате, который читает modules/quality."""
     models: list[dict[str, Any]] = []
     dates: list[str] = []
+    stamps: list[str] = []
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         stats = data["summary"]
-        if isinstance(data.get("date"), str):
-            dates.append(data["date"])
+        stamp = data["date"] if isinstance(data.get("date"), str) else ""
+        if stamp:
+            dates.append(stamp)
+        stamps.append(stamp)
         models.append(
             {
                 "model": data["model"],
@@ -134,6 +137,13 @@ def quality_summary(paths: Sequence[Path]) -> dict[str, Any]:
                 "gate_passed": bool(data.get("gate", {}).get("passed")),
             }
         )
+    # прошлые прогоны той же модели остаются в таблице сравнения, но под своей датой
+    latest: dict[str, str] = {}
+    for model, stamp in zip(models, stamps, strict=True):
+        latest[model["model"]] = max(latest.get(model["model"], ""), stamp)
+    for model, stamp in zip(models, stamps, strict=True):
+        if stamp != latest[model["model"]]:
+            model["model"] = f"{model['model']} ({stamp[:10]})"
     # выбираем только из прогонов на полном наборе: пять вопросов ничего не говорят о модели
     full = max((m["cases"] or 0 for m in models), default=0)
     complete = [m for m in models if (m["cases"] or 0) == full and m["cost_per_answer"] is not None]

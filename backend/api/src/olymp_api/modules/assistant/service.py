@@ -158,6 +158,7 @@ class Trace:
     retry_answer: str | None = None
     retry_problems: list[Violation] = field(default_factory=list)
     model_error: bool = False  # модель вернула разметку вызова инструмента вместо ответа
+    truncated: bool = False  # ответ оборвался по длине и обрезан до границы предложения
     ledger: Ledger | None = None  # чтобы оценка проверила итоговый ответ тем же набором строк
     facts: Facts | None = None
 
@@ -418,6 +419,8 @@ async def conversation(
     truncated = cut_short and not is_tool_markup(answer)
     if truncated:
         answer = trim_to_boundary(answer)
+        if trace is not None:
+            trace.truncated = True
     bad_answer = is_tool_markup(answer)
     if bad_answer:
         if trace is not None:

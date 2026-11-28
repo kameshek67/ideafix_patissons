@@ -249,12 +249,21 @@ MODEL_NAMES = {
 }
 
 
+def model_label(model: str) -> str:
+    """Название на графике; у прошлого прогона модели в скобках его дата."""
+    name, _, past = model.partition(" (")
+    label = MODEL_NAMES.get(name, name).replace(" ", "\n", 1)
+    return f"{label}\n({past.rstrip(')')})" if past else label
+
+
 def ai_assistant(data: dict[str, Any], out: Path) -> Path:
     models = data["assistant"]["models"]
     base = str(data["assistant"]["base_messages"])
     full = [m for m in models if m["cases"] >= 60]
+    sizes = sorted({m["cases"] for m in full})
+    cases = f"{sizes[0]}–{sizes[-1]}" if len(sizes) > 1 else str(sizes[0])
     fig, (a, b, c) = plt.subplots(1, 3, figsize=(14, 4.4), gridspec_kw={"wspace": 0.45})
-    names = [MODEL_NAMES.get(m["model"], m["model"]) for m in full]
+    names = [model_label(m["model"]) for m in full]
     xs = list(range(len(full)))
     w = 0.36
     a.bar(
@@ -314,7 +323,7 @@ def ai_assistant(data: dict[str, Any], out: Path) -> Path:
     for ax in (a, b, c):
         ax.tick_params(axis="x", labelsize=9)
     fig.suptitle(
-        "Помощник: модели на полном наборе из 69 вопросов",
+        f"Помощник: модели на полном наборе ({cases} вопросов)",
         x=0.07,
         ha="left",
         fontweight="bold",
