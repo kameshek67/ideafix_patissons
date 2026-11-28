@@ -224,8 +224,13 @@ export function ProgramView({ data, benefitType, goToOlympiad }: Props) {
           <p className="text-[12.5px] meta-text mb-3">Нажми, чтобы увидеть, куда ещё она даёт льготы</p>
           <div className="flex flex-wrap gap-1.5">
             {olympiads.map((o) => (
-              <button key={o.id} className="chip chip-ghost" onClick={() => goToOlympiad(o.id, o.short_name)}>
-                {o.short_name}
+              <button
+                key={o.id}
+                className="chip chip-ghost"
+                title={o.short_name}
+                onClick={() => goToOlympiad(o.id, o.short_name)}
+              >
+                <span className="chip-label">{o.short_name}</span>
                 {o.types.includes("БВИ") ? <span className="text-bvi font-medium">БВИ</span> : null}
                 {o.types.includes("100 баллов") ? <span className="text-sto font-medium">100</span> : null}
               </button>
