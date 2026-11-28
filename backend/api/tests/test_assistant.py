@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import pytest
 import structlog
-from olymp_api.llm import LLMError, TextDelta, ToolCall, ToolCalls
+from olymp_api.llm import Finish, LLMError, TextDelta, ToolCall, ToolCalls
 from olymp_api.llm.fake import FakeProvider
 from olymp_api.main import create_app
 from olymp_api.modules.assistant import (
@@ -130,6 +130,26 @@ async def test_plain_answer_has_no_disclaimer() -> None:
     ]
 
 
+async def test_answer_finished_normally_is_untouched() -> None:
+    response = await Harness([[TextDelta("Есть БВИ. Совмест"), Finish("stop")]]).post()
+    assert text_of(parse(response.text)) == "Есть БВИ. Совмест"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Первое. Второе. Треть", "Первое. Второе."),
+        ("Первое.\n- пункт один\n- пункт дв", "Первое.\n- пункт один"),
+        ("Первое.\n2.", "Первое."),
+        ("Список:\n№2. Совмест", "Список:"),
+        ("Целое предложение.", "Целое предложение."),
+        ("Одно слово без точки", "Одно слово без точки"),
+    ],
+)
+def test_trim_to_boundary(text: str, expected: str) -> None:
+    assert service.trim_to_boundary(text) == expected
+
+
 async def test_text_before_search_is_hidden_from_user_and_model() -> None:
     """«Сейчас найду…» перед поиском — не ответ: ученик видел два ответа в одном, а модель
     в следующем раунде принимала эту фразу за свои слова."""
@@ -247,7 +267,7 @@ async def test_diplomas_go_to_prompt_without_raw_strings() -> None:
     specs = ["высшаяпроба.математика.w.11.2025", "всош.физика.p.10.2026"]
     await harness.post(diplomas=specs)
     system = harness.fake.requests[0]["messages"][0]["content"]
-    assert prompt.PROMPT_VERSION == "8"
+    assert prompt.PROMPT_VERSION == "9"
     assert "Дипломы ученика (2)" in system
     assert "- высшаяпроба / математика, победитель, 11 класс, 2025" in system
     assert "- всош / физика, призёр, 10 класс, 2026" in system
@@ -367,6 +387,19 @@ async def test_chat_text_is_not_logged() -> None:
     dump = json.dumps(logs, ensure_ascii=False, default=str)
     assert "секретный" not in dump
     assert "роботов" not in dump
+
+
+async def test_answer_cut_by_length_loses_unfinished_tail() -> None:
+    text = "Подойдут два вуза.\n\n1. НИУ ВШЭ, №1. Математика.\n2. НИУ ВШЭ, №2. Совмест"
+    harness = Harness([[TextDelta(text), Finish("length")]])
+    with structlog.testing.capture_logs() as logs:
+        response = await harness.post()
+    answer = text_of(parse(response.text))
+    assert answer == (
+        "Подойдут два вуза.\n\n1. НИУ ВШЭ, №1. Математика.\n\n" + service.TRUNCATED_NOTE
+    )
+    chat = next(entry for entry in logs if entry["event"] == "assistant_chat")
+    assert chat["truncated"] is True
 
 
 async def test_feedback_counts_rating() -> None:

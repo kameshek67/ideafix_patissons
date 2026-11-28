@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     llm_fallback_model: str | None = None
     llm_timeout: float = 30
-    llm_max_tokens: int = 1500
+    llm_max_tokens: int = 4000
     # низкая температура — меньше «творчества» и выдумок; None — значение провайдера
     llm_temperature: float | None = 0.2
     llm_top_p: float | None = None

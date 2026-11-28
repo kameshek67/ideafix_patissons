@@ -4,6 +4,7 @@
 from urllib.parse import urlparse
 
 from olymp_llm import (
+    Finish,
     LLMError,
     LLMEvent,
     LLMProvider,
@@ -18,6 +19,7 @@ from olymp_llm import (
 from olymp_api.settings import Settings
 
 __all__ = [
+    "Finish",
     "LLMError",
     "LLMEvent",
     "LLMProvider",

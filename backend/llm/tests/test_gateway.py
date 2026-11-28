@@ -3,6 +3,7 @@ import json
 import httpx
 import pytest
 from olymp_llm import (
+    Finish,
     LLMError,
     OpenAICompatibleProvider,
     TextDelta,
@@ -112,6 +113,12 @@ async def test_usage_is_requested_on_demand_and_reported() -> None:
     # чат расход не просит: не все серверы принимают поле, но если отдали — событие приходит
     await collect(provider(httpx.MockTransport(handle)))
     assert "stream_options" not in seen[1]
+
+
+async def test_finish_reason_is_reported() -> None:
+    chunk = {"choices": [{"delta": {"content": "Совмест"}, "finish_reason": "length"}]}
+    p = provider(httpx.MockTransport(lambda _: httpx.Response(200, content=sse(chunk))))
+    assert await collect(p) == [TextDelta("Совмест"), Finish("length")]
 
 
 async def test_assembles_tool_call_from_parts() -> None:

@@ -66,7 +66,14 @@ class Usage:
     cost: float | None = None
 
 
-LLMEvent = TextDelta | ToolCalls | Usage
+@dataclass(frozen=True)
+class Finish:
+    """Почему модель закончила: stop, tool_calls или length (упёрлась в лимит токенов)."""
+
+    reason: str
+
+
+LLMEvent = TextDelta | ToolCalls | Usage | Finish
 
 
 class LLMError(Exception):
@@ -95,7 +102,7 @@ class OpenAICompatibleProvider:
         *,
         fallback_model: str | None = None,
         timeout: float = 30,
-        max_tokens: int = 1500,
+        max_tokens: int = 4000,
         temperature: float | None = None,
         top_p: float | None = None,
         deny_data_collection: bool = True,
@@ -222,6 +229,8 @@ def _events(chunk: dict[str, Any], pending: dict[int, dict[str, str]]) -> list[L
         delta = choice.get("delta") or {}
         if text := delta.get("content"):
             events.append(TextDelta(text))
+        if reason := choice.get("finish_reason"):
+            events.append(Finish(str(reason)))
         for part in delta.get("tool_calls") or []:
             call = pending.setdefault(part.get("index", 0), {"id": "", "name": "", "arguments": ""})
             function = part.get("function") or {}
@@ -261,7 +270,7 @@ def provider_from_env(
         model,
         fallback_model=env.get("OLYMP_LLM_FALLBACK_MODEL", "").strip() or None,
         timeout=float(env.get("OLYMP_LLM_TIMEOUT", "60")),
-        max_tokens=int(env.get("OLYMP_LLM_MAX_TOKENS", "1500")),
+        max_tokens=int(env.get("OLYMP_LLM_MAX_TOKENS", "4000")),
         deny_data_collection=env.get("OLYMP_LLM_DENY_DATA_COLLECTION", "true").strip().lower()
         not in ("0", "false", "no"),
     )

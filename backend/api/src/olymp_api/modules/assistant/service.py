@@ -24,7 +24,7 @@ import structlog
 from olymp_domain.diplomas import DiplomaSpec
 from olymp_domain.pii import mask_personal_data
 
-from olymp_api.llm import LLMError, LLMProvider, TextDelta, ToolCalls, is_tool_markup
+from olymp_api.llm import Finish, LLMError, LLMProvider, TextDelta, ToolCalls, is_tool_markup
 
 from .actions import build_actions
 from .claims import Ledger, check_claims
@@ -75,6 +75,8 @@ NO_DATA_ANSWER = (
 # сырая разметка вызова инструмента: повтор не помог, выдаём честный отказ без «нет данных»
 BAD_ANSWER = "Не получилось ответить, попробуй переформулировать"
 CUT_NOTE = "Остального в базе нет: проверь на официальном сайте олимпиады или в правилах приёма."
+# ответ упёрся в лимит токенов: незаконченный хвост отрезан
+TRUNCATED_NOTE = "Ответ получился длинным — спроси уточнение, продолжу."
 MAX_FIX_ITEMS = 8
 # нарушения фактов диалога и нарушения по базе (claims): повтор получает разные подсказки
 FACT_KINDS = frozenset({"entity", "number", "hedge"})
@@ -251,6 +253,25 @@ async def review(answer: str, checker: Review) -> str:
     return f"{kept}\n\n{CUT_NOTE}" if kept else NO_DATA_ANSWER
 
 
+SENTENCE_END = re.compile(r"[.!?…](?=\s|$)")
+LIST_NUMBER = re.compile(r"(?:^|[\s№])\d{1,3}$")
+
+
+def trim_to_boundary(text: str) -> str:
+    """Обрезанный по длине ответ без незаконченного хвоста: до последнего законченного
+    предложения или, если в последней строке его нет, до конца предыдущей строки.
+
+    Номер пункта («2.») и «№2.» концом предложения не считаются. Нечего отрезать — как есть.
+    """
+    text = text.rstrip()
+    last_line = text.rfind("\n") + 1
+    for match in reversed(list(SENTENCE_END.finditer(text, last_line))):
+        if not LIST_NUMBER.search(text[last_line : match.start()]):
+            return text[: match.end()].rstrip()
+    head = text[:last_line].rstrip()
+    return head or text
+
+
 def chunks(text: str) -> list[str]:
     """Ответ кусками по абзацам: склеенные куски дают ровно исходный текст."""
     return [part for part in re.split(r"(?<=\n\n)", text) if part]
@@ -341,6 +362,7 @@ async def conversation(
         # текст раунда копится: станет ответом, только если раунд закончится без инструментов
         answer = ""
         writing = False
+        cut_short = False
         calls: tuple[Any, ...] = ()
         try:
             async for event in provider.stream(history, [] if last else TOOLS):
@@ -351,6 +373,8 @@ async def conversation(
                         yield "status", {"text": STATUS_WRITING}
                 elif isinstance(event, ToolCalls):
                     calls = event.calls
+                elif isinstance(event, Finish):
+                    cut_short = event.reason == "length"
         except LLMError as exc:
             log.warning("assistant_llm_failed", reason=str(exc), rounds=rounds)
             yield "error", {"code": "unavailable"}
@@ -391,6 +415,9 @@ async def conversation(
     if not answer:
         yield "error", {"code": "empty"}
         return
+    truncated = cut_short and not is_tool_markup(answer)
+    if truncated:
+        answer = trim_to_boundary(answer)
     bad_answer = is_tool_markup(answer)
     if bad_answer:
         if trace is not None:
@@ -419,6 +446,8 @@ async def conversation(
         trace.ledger, trace.facts = ledger, facts
     if not bad_answer or answer != BAD_ANSWER:
         answer = (await review(answer, checker)).strip()
+    if truncated:
+        answer = f"{answer}\n\n{TRUNCATED_NOTE}"
     for part in chunks(answer):
         yield "delta", {"text": part}
     if calls_used:
@@ -443,5 +472,6 @@ async def conversation(
         context=dialog is not None,
         retried=checker.retried,
         chars=len(answer),
+        truncated=truncated,
         seconds=round(time.perf_counter() - started, 2),
     )

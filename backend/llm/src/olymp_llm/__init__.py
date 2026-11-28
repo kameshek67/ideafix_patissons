@@ -1,6 +1,7 @@
 """Шлюз к языковым моделям: единая точка вызова LLM для API и воркеров."""
 
 from .gateway import (
+    Finish,
     LLMError,
     LLMEvent,
     LLMProvider,
@@ -15,6 +16,7 @@ from .gateway import (
 )
 
 __all__ = [
+    "Finish",
     "LLMError",
     "LLMEvent",
     "LLMProvider",
