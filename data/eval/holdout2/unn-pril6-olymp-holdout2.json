@@ -1,0 +1,3455 @@
+{
+ "document": {
+  "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+  "campaign": 2026,
+  "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+  "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+  "title": "Приложение 6 к Правилам приёма в ННГУ в 2026 году: положение о приёме победителей и призёров олимпиад школьников",
+  "pages": [
+   6,
+   7
+  ]
+ },
+ "records": [
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "06.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Биология 06.03.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "06.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Биология 06.03.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "06.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio",
+     "geo",
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Биология 06.03.01 | экология | биология, география, математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "06.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio",
+     "geo",
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Биология 06.03.01 | экология | биология, география, математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio",
+     "chem",
+     "geo"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | экология | биология, химия, география"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio",
+     "chem",
+     "geo"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | экология | биология, химия, география"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "география",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "geo"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | география | география"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "география",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "geo"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | география | география"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "05.03.06",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Экология и природопользование 05.03.06 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биохимия 30.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биохимия 30.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биохимия 30.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биохимия 30.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "физика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "phys"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | физика | физика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "физика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "phys"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | физика | физика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская биофизика 30.05.02 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "30.05.03",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "информатика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "inf"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Медицинская кибернетика 30.05.03 | информатика | информатика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "31.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Лечебное дело 31.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "31.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Лечебное дело 31.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "31.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Лечебное дело 31.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "31.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Лечебное дело 31.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "04.03.01",
+   "program_name": "Фундаментальная и прикладная химия",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Химия 04.03.01 Фундаментальная и прикладная химия 04.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "04.03.01",
+   "program_name": "Фундаментальная и прикладная химия",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Химия 04.03.01 Фундаментальная и прикладная химия 04.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "04.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Химия 04.03.01 Фундаментальная и прикладная химия 04.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "04.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "химия",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "chem"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Химия 04.03.01 Фундаментальная и прикладная химия 04.05.01 | химия | химия"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "русский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "rus"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | русский язык | русский язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "русский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "rus"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | русский язык | русский язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "литература",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "lit"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | литература | литература"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "42.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "литература",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "lit"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 6,
+    "quote": "Реклама и связи с общественностью 42.03.01 | литература | литература"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Социология 39.03.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Социология 39.03.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Социология 39.03.01 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "математика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "math"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Социология 39.03.01 | математика | математика"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.01",
+   "program_name": "Психология служебной деятельности",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.01",
+   "program_name": "Психология служебной деятельности",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.01",
+   "program_name": "Психология служебной деятельности",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.01",
+   "program_name": "Психология служебной деятельности",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.02",
+   "program_name": "Клиническая психология",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.02",
+   "program_name": "Клиническая психология",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.02",
+   "program_name": "Клиническая психология",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.02",
+   "program_name": "Клиническая психология",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "биология",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "bio"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | биология | биология"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Психология 37.03.01 Психология служебной деятельности 37.05.02 Клиническая психология 37.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.02",
+   "program_name": "Социальная работа",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.02",
+   "program_name": "Социальная работа",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.02",
+   "program_name": "Социальная работа",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "37.03.02",
+   "program_name": "Социальная работа",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "39.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Конфликтология 37.03.02 Социальная работа 39.03.02 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "46.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "История 46.03.01 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "46.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "История 46.03.01 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "английский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | английский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "английский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | английский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "испанский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | испанский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "испанский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | испанский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "итальянский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | итальянский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "итальянский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | итальянский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "китайский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | китайский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "китайский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | китайский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "немецкий язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | немецкий язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "немецкий язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | немецкий язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "французский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | французский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "французский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Зарубежное регионоведение 41.03.01 | французский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.04",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Политология 41.03.04 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.04",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Политология 41.03.04 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.04",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Политология 41.03.04 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.04",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Политология 41.03.04 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "английский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | английский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "английский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | английский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "испанский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | испанский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "испанский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | испанский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "итальянский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | итальянский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "итальянский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | итальянский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "китайский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | китайский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "китайский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | китайский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "немецкий язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | немецкий язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "немецкий язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | немецкий язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "французский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | французский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "41.03.05",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "французский язык",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "foreign"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Международные отношения 41.03.05 | французский язык | иностранный язык"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "43.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Туризм 43.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "43.03.02",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "история",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "hist"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Туризм 43.03.02 | история | история"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.01",
+   "program_name": "Менеджмент",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.01",
+   "program_name": "Менеджмент",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.01",
+   "program_name": "Менеджмент",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.01",
+   "program_name": "Менеджмент",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.02",
+   "program_name": "Управление персоналом",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.02",
+   "program_name": "Управление персоналом",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.02",
+   "program_name": "Управление персоналом",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.02",
+   "program_name": "Управление персоналом",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.03",
+   "program_name": "Государственное и муниципальное управление",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.03",
+   "program_name": "Государственное и муниципальное управление",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.03",
+   "program_name": "Государственное и муниципальное управление",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.03",
+   "program_name": "Государственное и муниципальное управление",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.04",
+   "program_name": "Торговое дело",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.04",
+   "program_name": "Торговое дело",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.04",
+   "program_name": "Торговое дело",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.04",
+   "program_name": "Торговое дело",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.06",
+   "program_name": "Экономическая безопасность",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.06",
+   "program_name": "Экономическая безопасность",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.06",
+   "program_name": "Экономическая безопасность",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.03.06",
+   "program_name": "Экономическая безопасность",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "экономика",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | экономика | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "bvi",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  },
+  {
+   "university": "Национальный исследовательский Нижегородский государственный университет им. Н.И. Лобачевского (ННГУ)",
+   "campaign": 2026,
+   "program_code": "38.05.01",
+   "program_name": "",
+   "division": "",
+   "benefit_type": "100",
+   "olympiad": "Всероссийская олимпиада школьников",
+   "profile": "обществознание",
+   "levels": [],
+   "winner_role": "both",
+   "grades": [],
+   "ege": {
+    "subjects": [
+     "soc"
+    ],
+    "min": null
+   },
+   "source": {
+    "url": "http://www.unn.ru/site/images/docs/priem/2026/Pril_6_Pravila_priema_2026.pdf",
+    "sha256": "bb740c3f9d0c2e46541c6d7c92e44ceba917cd81dce2d84ad08f78850bd9ac82",
+    "page": 7,
+    "quote": "Экономика 38.03.01 Менеджмент 38.03.02 Управление персоналом 38.03.03 Государственное и муниципальное управление 38.03.04 Торговое дело 38.03.06 Экономическая безопасность 38.05.01 | обществознание | обществознание"
+   },
+   "note": ""
+  }
+ ]
+}
