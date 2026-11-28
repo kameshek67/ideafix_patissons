@@ -32,7 +32,7 @@ MAPPING_FILE = MONITORING_DIR / "universities.csv"
 INTAKE_FILE = MONITORING_DIR / "olympiad_intake.csv"
 INTAKE_FIELDS = ("university", "year", "olympiad_students", "olympiad_share", "avg_score_budget")
 SOURCE = "Мониторинг эффективности деятельности вузов, сводная панель 2018–2024"
-SOURCE_NOTE = "[источник панели — уточнить]"
+SOURCE_NOTE = "Мониторинг эффективности вузов, сводная панель НИУ ВШЭ"
 
 N = "olympiadStudentsEnrolledNumber"
 PERCENT = "olympiadStudentsPercent"
