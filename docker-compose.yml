@@ -66,7 +66,8 @@ services:
     environment:
       OLYMP_DATABASE_URL: postgresql+psycopg://olymp:olymp@postgres:5432/olymp
     # кэш документов вузов для справочного поиска: заполняется `olymp-passages --fetch` (just rag-fetch)
-    volumes: [./data:/app/data:ro, doccache:/var/cache/olymp/documents]
+    # эмбеддинги: модель скачивается в том embeddings командой `olymp-passages --embeddings`
+    volumes: [./data:/app/data:ro, doccache:/var/cache/olymp/documents, embeddings:/var/cache/olymp/embeddings]
     depends_on:
       postgres: {condition: service_healthy}
     restart: "no"
@@ -92,15 +93,18 @@ services:
       OLYMP_LLM_DAILY_REQUESTS: ${OLYMP_LLM_DAILY_REQUESTS:-45}
       # токен оператора для /v1/ops/*; пусто — эндпоинты отвечают 404
       OLYMP_OPS_TOKEN: ${OLYMP_OPS_TOKEN:-}
+      # справочный поиск по смыслу: включается, когда в томе embeddings есть модель и в passages
+      # есть вектора (docs/operations.md); до тех пор поиск идёт по тексту. Модель держит ~0,5 ГБ памяти
+      OLYMP_RAG_EMBEDDINGS: ${OLYMP_RAG_EMBEDDINGS:-true}
     # data/ только на чтение: из неё API берёт оценку извлечения, перечень РСОШ и даты проверок
     # для страницы «Качество данных»; без каталога страница показывает только то, что есть в базе
-    volumes: [./data:/app/data:ro, doccache:/var/cache/olymp/documents:ro]
+    volumes: [./data:/app/data:ro, doccache:/var/cache/olymp/documents:ro, embeddings:/var/cache/olymp/embeddings]
     # только с этой машины: снаружи сайт открывается через Caddy (профиль https)
     ports: ["127.0.0.1:${OLYMP_API_PORT:-8000}:8000"]
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_started}
-    mem_limit: 384m
+    mem_limit: 768m  # 384 МБ без модели эмбеддингов; с ней ещё ~0,5 ГБ
     restart: unless-stopped
 
   # разбор новых документов: берёт ссылки оператора из таблицы source_jobs раз в 10 секунд, после
@@ -203,4 +207,5 @@ services:
 volumes:
   pgdata:
   doccache:
+  embeddings:
   caddy-data:

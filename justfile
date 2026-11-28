@@ -66,6 +66,10 @@ report-regressions *ARGS:
 rag-fetch *ARGS:
     {{uv}} olymp-passages --fetch {{ARGS}}
 
+# посчитать эмбеддинги справочника (гибридный поиск): модель скачается при первом запуске; новые фрагменты считаются, старые сохраняются
+rag-embed *ARGS:
+    uv run --project backend --all-extras olymp-passages --embeddings {{ARGS}}
+
 # пересчитать анализ данных: data/analysis/results.json и графики docs/img (нужна собранная база)
 analysis *ARGS:
     uv run --project backend --with matplotlib olymp-analysis --charts {{ARGS}}
