@@ -65,8 +65,8 @@ function ExtractionBlock({ data }: { data: Quality["extraction"] }) {
             {after.who !== null && after.who !== undefined ? ` Кому даётся льгота — победителям или и призёрам — указано верно в ${pct(after.who)} найденных строк.` : ""}
           </p>
           <p className="mt-3 text-[12.5px] leading-[17px] meta-text" id="quality-extraction-note">
-            Проверено на {fmt(after.documents)} {dokumentakh(after.documents)}, {fmt(after.records)} {zapisey(after.records)}: мы разметили их вручную и сверили
-            с тем, что нашла программа. Это выборка, а не все вузы, поэтому по другим документам результат может отличаться.
+            Проверено на {fmt(after.documents)} {dokumentakh(after.documents)}, {fmt(after.records)} {zapisey(after.records)}. Эталон составлен по самим документам вуза: у каждой записи есть цитата и страница, цитаты проверяет программа.
+            Людьми построчно он не размечен. Это выборка, а не все вузы, поэтому по другим документам результат может отличаться.
             {onHoldout && development.extraction
               ? ` На документах, под которые мы настраивали извлечение, полнота выше — ${pct(development.extraction.recall)}, но честнее смотреть на отложенные.`
               : ""}
@@ -74,7 +74,7 @@ function ExtractionBlock({ data }: { data: Quality["extraction"] }) {
           </p>
         </>
       ) : (
-        <p className="mt-2 text-[14px] leading-[20px] meta-text">Оценки точности пока нет: мы ещё не сверяли извлечение с ручной разметкой.</p>
+        <p className="mt-2 text-[14px] leading-[20px] meta-text">Оценки точности пока нет: мы ещё не сверяли извлечение с эталоном.</p>
       )}
     </Section>
   );

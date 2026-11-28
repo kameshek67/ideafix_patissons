@@ -1144,7 +1144,7 @@ export interface components {
         };
         /**
          * ExtractionScore
-         * @description Один способ получить таблицу льгот, сверенный с ручной разметкой документов.
+         * @description Один способ получить таблицу льгот, сверенный с эталоном по документам вузов.
          */
         ExtractionScore: {
             /** Documents */
