@@ -489,6 +489,8 @@ class ProgramRegistry:
             return pid
 
         codes = extract_codes(name) or ([code] if code else [])
+        # номер в списке нужен только для склейки по ключам выше, в названии он лишний
+        name = RE_LIST_NUMBER.sub("", name) or name
         self._order[university_id] += 1
         source_title, source_link = split_source(source_url)
         cur = self.conn.execute(

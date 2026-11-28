@@ -16,10 +16,12 @@ class _FakeConn:
 
     def __init__(self) -> None:
         self.last_id = 0
+        self.names: list[str] = []
 
     def execute(self, sql: str, params: tuple = ()) -> _Cursor:
         if sql.lstrip().startswith("INSERT"):
             self.last_id += 1
+            self.names.append(params[1])
         return _Cursor(self.last_id)
 
 
@@ -35,6 +37,14 @@ def test_list_number_and_direction_suffix_do_not_hide_the_name() -> None:
     assert "nc:разработкаигрицифровыхпродуктов|09.03.04" in program_keys(
         "Разработка игр и цифровых продуктов (по направлению 09.03.04 Программная инженерия)"
     )
+
+
+def test_list_number_is_not_kept_in_stored_name() -> None:
+    conn = _FakeConn()
+    ProgramRegistry(conn).get_or_create(  # type: ignore[arg-type]
+        1, "№1. Математика (01.03.01)", match_by_code=False
+    )
+    assert conn.names == ["Математика (01.03.01)"]
 
 
 def test_base_rows_with_same_code_stay_separate_programs() -> None:

@@ -334,19 +334,19 @@ def test_hse_pmi_vysshaya_proba_math_has_no_conflicting_conditions(
     for program, role, min_ege in rows:
         by_program.setdefault(program, set()).add((role, min_ege))
 
-    pmi = "№3. Прикладная математика и информатика (01.03.02)"
+    pmi = "Прикладная математика и информатика (01.03.02)"
     assert by_program[pmi] == {("только победители", "85 и более")}
     # «≥ 75» достаётся программам, у которых оно записано в документе ВШЭ
-    assert by_program["№4. Прикладной анализ данных (01.03.02)"] == {
+    assert by_program["Прикладной анализ данных (01.03.02)"] == {
         ("победители и призёры", "75 и более")
     }
     assert ("победители и призёры", "75 и более") in by_program[
-        "№5. Компьютерные науки и анализ данных (01.03.02)"
+        "Компьютерные науки и анализ данных (01.03.02)"
     ]
 
 
 def test_programs_with_same_code_are_not_merged(built_database_url: str) -> None:
-    """D2: у ВШЭ (Москва) на одном коде несколько программ — каждая со своим номером."""
+    """D2: у ВШЭ (Москва) на одном коде несколько программ — каждая отдельной строкой «Базы»."""
     with psycopg.connect(psycopg_dsn(built_database_url)) as conn:
         names = [
             row[0]
@@ -357,8 +357,8 @@ def test_programs_with_same_code_are_not_merged(built_database_url: str) -> None
                      AND p.source_sheet = 'База' ORDER BY p.id"""
             )
         ]
-    assert any(n.startswith("№24. Экономика") for n in names)
-    assert any(n.startswith("№25. Совместная программа") for n in names)
+    assert any(n.startswith("Экономика") for n in names)
+    assert any(n.startswith("Совместная программа") for n in names)
     assert len(names) >= 5
 
 
