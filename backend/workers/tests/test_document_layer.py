@@ -13,6 +13,7 @@ from olymp_workers.document_layer import (
     DocRecord,
     _apply_umbrella,
     _apply_university,
+    direction_names,
     load_documents,
 )
 from olymp_workers.document_records import accept_document
@@ -92,6 +93,32 @@ def test_accepted_records_override_file_with_same_url(
         assert sorted(r.record.program_code for r in records) == ["02.03.01", "38.03.01"]
         assert {r.title for r in records if r.record.program_code == "38.03.01"} == {"Принятый"}
         conn.rollback()
+
+
+def test_direction_name_does_not_depend_on_row_order() -> None:
+    class Rows:
+        def __init__(self, rows: list[tuple[str, str]]) -> None:
+            self.rows = rows
+
+        def execute(self, _query: str) -> list[tuple[str, str]]:
+            return self.rows
+
+    rows = [
+        ("44.03.05", "44.03.05 Педагогическое образование (с двумя профилями подготовки)"),
+        (
+            "44.03.05",
+            "44.03.05 Педагогическое образование (профиль: Иностранный (английский) язык и второй иностранный)",
+        ),
+        ("09.03.01", "09.03.01 Информатика и вычислительная техника"),
+        ("09.03.01", "09.03.01 Информатика и вычислительная техника"),
+        ("09.03.01", "09.03.01 Информатика"),
+    ]
+    expected = {
+        "44.03.05": "Педагогическое образование (с двумя профилями подготовки)",
+        "09.03.01": "Информатика и вычислительная техника",
+    }
+    assert direction_names(Rows(rows)) == expected  # type: ignore[arg-type]
+    assert direction_names(Rows(rows[::-1])) == expected  # type: ignore[arg-type]
 
 
 # -- записи «все олимпиады перечня» ------------------------------------------------------

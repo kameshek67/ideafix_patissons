@@ -75,7 +75,10 @@ def load_documents(conn: psycopg.Connection[Any], directory: Path) -> list[DocRe
 
 
 def direction_names(conn: psycopg.Connection[Any]) -> dict[str, str]:
-    """Название направления по коду — из направлений других вузов («01.03.02 Прикладная …»)."""
+    """Название направления по коду — из направлений других вузов («01.03.02 Прикладная …»).
+
+    Самое частое название; при равенстве — короткое, затем по алфавиту, чтобы выбор не зависел
+    от порядка строк в базе."""
     counts: dict[str, Counter[str]] = defaultdict(Counter)
     for code, name in conn.execute(
         "SELECT code, faculty_or_direction FROM programs WHERE code ~ '^\\d\\d\\.\\d\\d\\.\\d\\d$'"
@@ -86,7 +89,10 @@ def direction_names(conn: psycopg.Connection[Any]) -> dict[str, str]:
         rest = rest[len(code) :].strip(" -–—:.,")
         if rest:
             counts[code][rest] += 1
-    return {code: names.most_common(1)[0][0] for code, names in counts.items()}
+    return {
+        code: min(names.items(), key=lambda item: (-item[1], len(item[0]), item[0]))[0]
+        for code, names in counts.items()
+    }
 
 
 def _detail(ing: Ingestor, rec: DocRecord, olympiad_id: int) -> Any:
