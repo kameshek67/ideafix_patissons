@@ -1,5 +1,5 @@
 {
- "date": "2026-11-26T15:05:56+00:00",
+ "date": "2026-11-28T21:51:37+00:00",
  "models": [
   {
    "model": "deepseek-v4-pro",
@@ -12,7 +12,7 @@
    "gate_passed": false
   },
   {
-   "model": "deepseek-flash",
+   "model": "deepseek-flash (2026-11-26)",
    "cases": 69,
    "passed_share": 0.681,
    "error_share_raw": 0.151,
@@ -70,16 +70,26 @@
    "answer_p95": 30.909282147011254,
    "cost_per_answer": 0.0005,
    "gate_passed": false
+  },
+  {
+   "model": "deepseek-flash",
+   "cases": 70,
+   "passed_share": 0.686,
+   "error_share_raw": 0.054,
+   "error_share_final": 0.014,
+   "answer_p95": 13.624418813000375,
+   "cost_per_answer": 0.0051,
+   "gate_passed": true
   }
  ],
  "selected": "deepseek-flash",
  "summary": {
-  "cases": 69,
-  "passed_share": 0.681,
-  "error_share_raw": 0.151,
-  "error_share_final": 0.0,
-  "answer_p95": 14.09506869901088,
-  "cost_per_answer": 0.0044
+  "cases": 70,
+  "passed_share": 0.686,
+  "error_share_raw": 0.054,
+  "error_share_final": 0.014,
+  "answer_p95": 13.624418813000375,
+  "cost_per_answer": 0.0051
  },
- "note": "прошла порог включения на полном наборе (69 вопросов) и дешевле остальных"
+ "note": "прошла порог включения на полном наборе (70 вопросов) и дешевле остальных"
 }

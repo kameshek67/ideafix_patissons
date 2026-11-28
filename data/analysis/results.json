@@ -1046,7 +1046,7 @@
      "gate_passed": false
     },
     {
-     "model": "deepseek-flash",
+     "model": "deepseek-flash (2026-11-26)",
      "cases": 69,
      "passed_share": 0.681,
      "error_share_raw": 0.151,
@@ -1134,18 +1134,33 @@
       "30": 0.015
      },
      "gate_passed": false
+    },
+    {
+     "model": "deepseek-flash",
+     "cases": 70,
+     "passed_share": 0.686,
+     "error_share_raw": 0.054,
+     "error_share_final": 0.014,
+     "answer_p95": 13.6,
+     "cost_per_answer": 0.0051,
+     "cost_per_student_year": {
+      "3": 0.0153,
+      "10": 0.051,
+      "30": 0.153
+     },
+     "gate_passed": true
     }
    ],
    "selected_summary": {
-    "cases": 69,
-    "passed_share": 0.681,
-    "error_share_raw": 0.151,
-    "error_share_final": 0.0,
-    "answer_p95": 14.0951,
-    "cost_per_answer": 0.0044
+    "cases": 70,
+    "passed_share": 0.686,
+    "error_share_raw": 0.054,
+    "error_share_final": 0.014,
+    "answer_p95": 13.6244,
+    "cost_per_answer": 0.0051
    },
-   "selected_cost_per_student_year": 0.044,
-   "selected_cost_per_1000_students": 44.0
+   "selected_cost_per_student_year": 0.051,
+   "selected_cost_per_1000_students": 51.0
   }
  },
  "monitoring": {
