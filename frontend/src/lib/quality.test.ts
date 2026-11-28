@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duration, pct, ruDate } from "./quality";
+import { duration, pct, range, ruDate, upperBound } from "./quality";
 
 describe("pct", () => {
   it("не округляет до крайних значений", () => {
@@ -25,5 +25,16 @@ describe("duration", () => {
     expect(duration(0.4)).toBe("меньше часа");
     expect(duration(5.2)).toBe("5 ч");
     expect(duration(72)).toBe("3 дн.");
+  });
+});
+
+describe("интервалы", () => {
+  it("границы округляются до целых процентов", () => {
+    expect(range(0.8677, 0.9237)).toBe("87–92%");
+  });
+  it("верхняя граница округляется вверх", () => {
+    expect(upperBound(0.0095)).toBe("1%");
+    expect(upperBound(0.0243)).toBe("2,5%");
+    expect(upperBound(0.055)).toBe("5,5%");
   });
 });

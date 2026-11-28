@@ -779,3 +779,47 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
   .models-table td { display: flex; justify-content: space-between; gap: 12px; padding-top: 3px; }
   .models-table td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; }
 }
+
+/* ---------- витрина «Качество данных» ---------- */
+.q-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .q-hero { gap: 14px; } }
+@media (min-width: 1024px) { .q-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.q-stat { display: flex; min-width: 0; border-radius: 15px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 1px 3px rgba(89,0,120,.05); }
+.q-stat-in { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 16px 14px 14px; }
+@media (min-width: 640px) { .q-stat-in { padding: 20px 20px 18px; } }
+.q-stat.is-accent { background: linear-gradient(155deg, #A800DB 0%, #6B0096 100%); border-color: transparent; color: #fff; box-shadow: 0 6px 20px rgba(123,0,173,.25); }
+.q-num { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -.02em; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .q-num { font-size: 56px; line-height: 60px; } }
+.q-stat.is-accent .q-num { color: #fff; }
+.q-num small { font-size: 17px; line-height: 22px; font-weight: 500; letter-spacing: 0; }
+@media (min-width: 640px) { .q-num small { font-size: 22px; } }
+.q-label { margin-top: 6px; font-size: 14px; line-height: 19px; font-weight: 500; }
+@media (min-width: 640px) { .q-label { font-size: 15px; line-height: 20px; } }
+.q-extra { margin-top: 8px; font-size: 14px; line-height: 19px; opacity: .92; }
+.q-how { margin-top: auto; padding-top: 12px; font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
+.q-stat.is-accent .q-how { color: rgba(255,255,255,.78); }
+.q-pair { margin-top: 12px; display: grid; gap: 8px; }
+.q-pair-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; }
+.q-track { margin-top: 3px; height: 8px; border-radius: 999px; background: var(--soft); border: 1px solid var(--hair); overflow: hidden; }
+.q-track > i { display: block; height: 100%; border-radius: 999px; }
+.q-fill-old { background: #D6BEDB; }
+.q-fill-new { background: linear-gradient(90deg, var(--brand), var(--bvi-ink)); }
+.q-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
+.q-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.q-col-val { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--muted); }
+.q-col.is-now .q-col-val { color: var(--brand-ink); font-size: 28px; }
+.q-col-plot { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 150px; margin-top: 6px; border-bottom: 1px solid var(--hair); }
+.q-col-plot > i { display: block; width: 100%; max-width: 64px; border-radius: 10px 10px 2px 2px; background: #D6BEDB; }
+.q-col.is-now .q-col-plot > i { background: linear-gradient(180deg, var(--brand), var(--bvi-ink)); }
+.q-col.is-before .q-col-plot > i { background: repeating-linear-gradient(135deg, #E8D6EC 0 6px, #D6BEDB 6px 12px); }
+.q-col-name { margin-top: 8px; font-size: 12.5px; line-height: 16px; text-align: center; color: var(--muted); overflow-wrap: anywhere; hyphens: auto; }
+.q-col.is-now .q-col-name { color: var(--brand-ink); font-weight: 500; }
+.q-grow-x { transform-origin: left center; }
+.q-grow-y { transform-origin: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .q-grow-x, .q-grow-y { transition: transform .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
+  .q-reveal:not(.is-in) .q-grow-x { transform: scaleX(0); }
+  .q-reveal:not(.is-in) .q-grow-y { transform: scaleY(0); }
+  .q-stat.q-reveal { transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+  .q-stat.q-reveal:not(.is-in) { opacity: 0; transform: translateY(10px); }
+}

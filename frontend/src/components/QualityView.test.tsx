@@ -4,6 +4,40 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QualityView } from "./QualityView";
 
 const score = (over: object) => ({ documents: 6, records: 543, precision: 0.9, recall: 0.74, who: 1, ...over });
+const intervals = {
+  precision_low: 0.8677,
+  precision_high: 0.9237,
+  recall_low: 0.6999,
+  recall_high: 0.7737,
+  role_wrong: 0,
+  role_checked: 401,
+  role_wrong_high: 0.0095,
+};
+const rag = {
+  questions: 51,
+  mode: "hybrid",
+  hit5: 0.686,
+  modes: [
+    { mode: "fts", label: "текст", hit5: 0.451 },
+    { mode: "vector", label: "вектор", hit5: 0.569 },
+    { mode: "hybrid", label: "гибрид", hit5: 0.686 },
+  ],
+  before_hit5: 0.18,
+  before_label: "прежний текстовый поиск",
+  coverage: { passages: 5865, documents: 219, universities: 44, universities_with_documents: 17, university_documents_listed: 95, university_documents_indexed: 62 },
+};
+const assistantFull = {
+  model: "vendor/model-x",
+  date: "2026-11-27",
+  cases: 69,
+  passed_share: 0.68,
+  error_share: 0,
+  error_share_raw: 0.151,
+  fabrication: 0,
+  answer_p50: 6.5,
+  cost_per_answer: null,
+  models: [],
+};
 const period = { received: 0, fixed: 0, correct: 0, median_hours: null };
 
 const full = {
@@ -76,6 +110,77 @@ async function findById(id: string): Promise<HTMLElement> {
     return el;
   });
 }
+
+describe("QualityView: главные цифры", () => {
+  const withEverything = () => {
+    (body as typeof full).extraction.holdout.extraction = score(intervals) as never;
+    Object.assign(body as object, {
+      assistant: assistantFull,
+      rag,
+      reach: { universities: 44, benefit_rows: 63275 },
+      monitoring: { share: 0.8302, year: 2024, source: "панель мониторинга НИУ ВШЭ" },
+    });
+  };
+
+  it("шесть крупных цифр с подписями и строкой «как считали»", async () => {
+    withEverything();
+    renderView();
+    const hero = await findById("quality-hero");
+    expect(hero.querySelectorAll(".q-stat").length).toBe(6);
+    const text = (id: string) => document.getElementById(id)!.textContent!;
+    expect(text("quality-stat-extraction")).toContain("90%");
+    expect(text("quality-stat-extraction")).toContain("полнота — 74% (70–77%)");
+    expect(text("quality-stat-extraction")).toContain("интервал 87–92%");
+    expect(text("quality-stat-who")).toContain("0из 401");
+    expect(text("quality-stat-who")).toContain("не больше 1%");
+    expect(text("quality-stat-assistant")).toContain("0%");
+    expect(text("quality-stat-assistant")).toContain("до проверки15%");
+    expect(text("quality-stat-rag")).toContain("69%");
+    expect(text("quality-stat-rag")).toContain("было18%");
+    expect(text("quality-stat-reach")).toContain("44вуза");
+    expect(text("quality-stat-reach")).toContain("63 тыс. строк льгот");
+    expect(text("quality-stat-monitoring")).toContain("83%");
+    expect(text("quality-stat-monitoring")).toContain("НИУ ВШЭ, 2024 год");
+  });
+
+  it("карточки без данных не показываются", async () => {
+    renderView();
+    await findById("quality-hero");
+    expect(document.querySelectorAll("#quality-hero .q-stat").length).toBe(1);
+    expect(document.getElementById("quality-stat-extraction")).toBeTruthy();
+    expect(document.getElementById("quality-stat-who")).toBeNull();
+    expect(document.getElementById("quality-stat-rag")).toBeNull();
+    expect(document.getElementById("quality-rag")).toBeNull();
+  });
+
+  it("блок поиска: столбики по режимам и «было», покрытие", async () => {
+    withEverything();
+    renderView();
+    const block = await findById("quality-rag");
+    const meters = [...block.querySelectorAll("[role=meter]")].map((m) => [m.getAttribute("aria-label"), m.getAttribute("aria-valuenow")]);
+    expect(meters).toEqual([
+      ["прежний текстовый поиск", "18"],
+      ["текст", "45"],
+      ["вектор", "57"],
+      ["гибрид", "69"],
+    ]);
+    const flat = block.textContent!.replace(/\s/g, " ");
+    expect(flat).toContain("Фрагментов в поиске5 865");
+    expect(flat).toContain("Вузов с документами в поиске17 из 44");
+    expect(flat).toContain("Документов вузов в поиске62 из 95");
+    expect(flat).toContain("на 51 вопрос");
+  });
+
+  it("без прежнего результата поиск показывает только режимы", async () => {
+    withEverything();
+    Object.assign((body as { rag: object }).rag, { before_hit5: null, before_label: null });
+    renderView();
+    const block = await findById("quality-rag");
+    expect(block.querySelectorAll("[role=meter]").length).toBe(3);
+    expect(document.getElementById("quality-rag-note")).toBeNull();
+    expect(document.querySelectorAll("#quality-stat-rag .q-pair").length).toBe(0);
+  });
+});
 
 describe("QualityView", () => {
   it("показывает старую таблицу и извлечение на отложенных страницах, с оговоркой про выборку", async () => {

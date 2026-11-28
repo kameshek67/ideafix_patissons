@@ -130,3 +130,49 @@ async def test_reports_counts_without_texts(
     assert after["days_30"]["fixed"] == before["days_30"]["fixed"]
     assert after["days_30"]["correct"] - before["days_30"]["correct"] == 1
     assert after["total"]["median_hours"] is not None
+
+
+async def test_extraction_has_intervals_and_role_errors(client: httpx.AsyncClient) -> None:
+    score = (await get_quality(client))["extraction"]["holdout"]["extraction"]
+    assert score["precision_low"] < score["precision"] < score["precision_high"]
+    assert score["recall_low"] < score["recall"] < score["recall_high"]
+    assert score["role_wrong"] == 0 and score["role_checked"] == 401
+    assert 0 < score["role_wrong_high"] < 0.02
+
+
+async def test_rag_reach_and_monitoring_from_files(client: httpx.AsyncClient) -> None:
+    data = await get_quality(client)
+    rag = data["rag"]
+    assert [m["mode"] for m in rag["modes"]] == ["fts", "vector", "hybrid"]
+    hybrid = rag["modes"][2]["hit5"]
+    assert hybrid > rag["modes"][1]["hit5"] > rag["modes"][0]["hit5"]
+    assert rag["hit5"] > rag["before_hit5"] > 0 and rag["before_label"]
+    assert rag["coverage"]["passages"] and rag["coverage"]["universities_with_documents"]
+    assert data["reach"]["universities"] == 44 and data["reach"]["benefit_rows"] > 50000
+    assert 0.5 < data["monitoring"]["share"] < 1 and data["monitoring"]["year"] >= 2024
+    assert data["assistant"]["error_share_raw"] > data["assistant"]["error_share"]
+
+
+async def test_rag_without_baseline_and_broken_files(
+    client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OLYMP_DATA_DIR", str(tmp_path))
+    data = await get_quality(client)
+    assert data["rag"] is None and data["reach"] is None and data["monitoring"] is None
+    (tmp_path / "eval" / "rag").mkdir(parents=True)
+    (tmp_path / "analysis").mkdir()
+    summary = {
+        "with_answer": {"questions": 10, "hit@5": 0.5},
+        "mode": "hybrid",
+        "modes": {"hybrid": {"all": {"hit@5": 0.5}}, "fts": "мусор"},
+    }
+    (tmp_path / "eval" / "rag" / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    (tmp_path / "eval" / "metrics.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "analysis" / "results.json").write_text(
+        json.dumps({"monitoring": {"our_base": {"by_year": [{"year": 2024}]}}}), encoding="utf-8"
+    )
+    data = await get_quality(client)
+    assert data["rag"]["hit5"] == 0.5 and data["rag"]["before_hit5"] is None
+    assert [m["mode"] for m in data["rag"]["modes"]] == ["hybrid"]
+    assert data["rag"]["coverage"] is None
+    assert data["reach"] is None and data["monitoring"] is None

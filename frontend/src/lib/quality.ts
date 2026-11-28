@@ -33,3 +33,15 @@ export const LAYER_LABELS: Record<string, string> = {
   law: "общие правила из закона",
   summary: "текстовые правила без названий олимпиад",
 };
+
+/** Границы интервала: 0,8677 и 0,9237 -> «87–92%». */
+export function range(low: number, high: number): string {
+  return `${Math.round(low * 100)}–${Math.round(high * 100)}%`;
+}
+
+/** Верхняя граница доли с округлением вверх до десятых процента: 0,0095 -> «1%», 0,0243 -> «2,5%». */
+export function upperBound(share: number): string {
+  const tenths = Math.ceil(share * 1000 - 1e-9);
+  const text = (tenths / 10).toFixed(1).replace(".", ",").replace(/,0$/, "");
+  return `${text}%`;
+}

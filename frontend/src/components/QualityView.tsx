@@ -5,6 +5,7 @@ import { friendlyError, getQuality, type Quality } from "@/lib/api";
 import { fmt, plural } from "@/lib/format";
 import { duration, LAYER_LABELS, pct, ruDate } from "@/lib/quality";
 import { IconChevronLeft } from "./icons";
+import { Hero, Reveal } from "./QualityHero";
 
 type Score = NonNullable<Quality["extraction"]["holdout"]["extraction"]>;
 
@@ -27,17 +28,19 @@ function Bar({ share, label, value, tone = "bg-brand" }: { share: number; label:
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
       >
-        <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(share * 100, share > 0 ? 1.5 : 0)}%` }} />
+        <div className={`h-full rounded-full q-grow-x ${tone}`} style={{ width: `${Math.max(share * 100, share > 0 ? 1.5 : 0)}%` }} />
       </div>
     </div>
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, wide, children }: { id: string; title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <section id={id} className="card mt-4 p-4 sm:p-5">
-      <h2 className="text-[18px] leading-[24px] font-medium">{title}</h2>
-      {children}
+    <section id={id} className={`card p-4 sm:p-5 min-w-0${wide ? " lg:col-span-2" : ""}`}>
+      <Reveal>
+        <h2 className="text-[18px] leading-[24px] font-medium">{title}</h2>
+        {children}
+      </Reveal>
     </section>
   );
 }
@@ -117,6 +120,73 @@ function CoverageBlock({ data }: { data: Quality["coverage"] }) {
   );
 }
 
+const voprosov = (n: number) => plural(n, "вопрос", "вопроса", "вопросов");
+
+function RagBlock({ data }: { data: NonNullable<Quality["rag"]> }) {
+  const cols: { key: string; name: string; hit: number; tone: string }[] = [];
+  if (data.before_hit5 != null) cols.push({ key: "before", name: data.before_label ?? "было", hit: data.before_hit5, tone: "is-before" });
+  for (const m of data.modes) cols.push({ key: m.mode, name: m.label, hit: m.hit5, tone: m.mode === data.mode ? "is-now" : "" });
+  const cov = data.coverage;
+  const of = (n: number | null | undefined, total: number | null | undefined) => (n == null ? null : total == null ? fmt(n) : `${fmt(n)} из ${fmt(total)}`);
+  const rows: [string, string | null][] = cov
+    ? [
+        ["Фрагментов в поиске", of(cov.passages, null)],
+        ["Документов", of(cov.documents, null)],
+        ["Вузов с документами в поиске", of(cov.universities_with_documents, cov.universities)],
+        ["Документов вузов в поиске", of(cov.university_documents_indexed, cov.university_documents_listed)],
+      ]
+    : [];
+  return (
+    <Section id="quality-rag" title="Справочный поиск">
+      <p className="mt-1 text-[13.5px] leading-[19px] meta-text">
+        Помощник ищет ответы в документах: законах, правилах вузов, материалах олимпиад. Смотрим, попал ли нужный документ в первую пятёрку найденного
+        {data.questions ? ` — на ${fmt(data.questions)} ${voprosov(data.questions)}` : ""}.
+      </p>
+      {cols.length ? (
+        <div className="q-cols" role="list" aria-label="Нужный документ в первой пятёрке">
+          {cols.map((c, i) => (
+            <div key={c.key} role="listitem" className={`q-col ${c.tone}`}>
+              <div className="q-col-val tabular-nums">{pct(c.hit)}</div>
+              <div className="q-col-plot">
+                <i
+                  className="q-grow-y"
+                  style={{ height: `${Math.max(c.hit * 100, c.hit > 0 ? 2 : 0)}%`, "--d": `${0.12 * i}s` } as React.CSSProperties}
+                  role="meter"
+                  aria-label={c.name}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(c.hit * 100)}
+                />
+              </div>
+              <div className="q-col-name">{c.name}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {data.before_hit5 != null && data.hit5 != null ? (
+        <p className="mt-3 text-[13.5px] leading-[19px]" id="quality-rag-note">
+          Раньше искали по словам без учёта редких: нужный документ попадал в пятёрку в {pct(data.before_hit5)} случаев. Теперь — в {pct(data.hit5)}: слова плюс смысл вопроса.
+        </p>
+      ) : null}
+      {rows.some(([, v]) => v) ? (
+        <dl className="mt-3 divide-y divide-[color:var(--hair)] text-[14px] leading-[19px]">
+          {rows.map(([term, value]) =>
+            value ? (
+              <div key={term} className="flex justify-between gap-3 py-2">
+                <dt>{term}</dt>
+                <dd className="font-medium tabular-nums">{value}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+      ) : null}
+      <p className="mt-3 text-[12.5px] leading-[17px] meta-text">
+        Вопросов немного, часть из них мы использовали при настройке, поэтому цифры ориентировочные. Документы вузов разобраны не все, поэтому по остальным помощник может ничего не найти.
+      </p>
+    </Section>
+  );
+}
+
 function ReportsBlock({ data }: { data: Quality["reports"] }) {
   const periods = [
     { title: "За всё время", p: data.total },
@@ -176,7 +246,7 @@ function ModelsBlock({ models, selected }: { models: ModelRun[]; selected: strin
   const { full, preliminary } = splitRuns(models);
   const rows = [...full, ...preliminary.map((m) => ({ ...m, rough: true }))];
   return (
-    <Section id="quality-models" title="Сравнение моделей">
+    <Section id="quality-models" title="Сравнение моделей" wide>
       <p className="mt-1 text-[13.5px] leading-[19px] meta-text">
         Одни и те же вопросы, разные модели. Ошибки считаем в названных фактах: до проверки кодом и после неё. Выбрана самая дешёвая из тех, что прошли порог на полном наборе.
       </p>
@@ -295,9 +365,9 @@ export function QualityView() {
           <span className="w-10 shrink-0" aria-hidden="true" />
         </div>
       </header>
-      <main className="mx-auto max-w-2xl px-4 pb-16">
+      <main className="mx-auto max-w-5xl px-4 pb-16">
         <h1 className="mt-4 text-[26px] leading-[32px] font-medium">Насколько можно верить данным</h1>
-        <p className="mt-2 text-[14px] leading-[20px] meta-text">
+        <p className="mt-2 max-w-2xl text-[14px] leading-[20px] meta-text">
           Здесь мы показываем, как проверяли данные «Олимпа» и где ошибаемся. Цифры считаются по реальным проверкам, а не по ощущениям.
         </p>
         {q.isPending ? <p className="mt-6 meta-text">Загружаем…</p> : null}
@@ -311,12 +381,18 @@ export function QualityView() {
         ) : null}
         {q.data ? (
           <>
-            <ExtractionBlock data={q.data.extraction} />
-            <CoverageBlock data={q.data.coverage} />
-            <ReportsBlock data={q.data.reports} />
-            {q.data.assistant ? <AssistantBlock data={q.data.assistant} /> : null}
-            {q.data.assistant?.models.length ? <ModelsBlock models={q.data.assistant.models} selected={q.data.assistant.model} /> : null}
-            <FreshnessBlock data={q.data.freshness} />
+            <div className="mt-5">
+              <Hero data={q.data} />
+            </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <ExtractionBlock data={q.data.extraction} />
+              <CoverageBlock data={q.data.coverage} />
+              {q.data.rag ? <RagBlock data={q.data.rag} /> : null}
+              {q.data.assistant ? <AssistantBlock data={q.data.assistant} /> : null}
+              {q.data.assistant?.models.length ? <ModelsBlock models={q.data.assistant.models} selected={q.data.assistant.model} /> : null}
+              <ReportsBlock data={q.data.reports} />
+              <FreshnessBlock data={q.data.freshness} />
+            </div>
           </>
         ) : null}
       </main>

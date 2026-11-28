@@ -1,4 +1,4 @@
-"""Страница «Качество данных»: оценка извлечения, покрытие базы, жалобы, помощник.
+"""Страница «Качество данных»: оценка извлечения, покрытие базы, жалобы, помощник, справочный поиск.
 
 Файлы оценки лежат в data/eval/** (их кладут сравнения и прогоны), их может не быть:
 тогда соответствующая часть пустая, остальное считается как обычно.
@@ -28,7 +28,15 @@ def number(value: Any) -> float | None:
     return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
 
 
-def extraction_score(path: Path) -> dict[str, Any] | None:
+def interval(node: Any) -> tuple[float | None, float | None]:
+    """Границы доверительного интервала из metrics.json: {"value", "low", "high"}."""
+    if not isinstance(node, dict):
+        return None, None
+    return number(node.get("low")), number(node.get("high"))
+
+
+def extraction_score(path: Path, measured: Any = None) -> dict[str, Any] | None:
+    """Оценка из baseline-*.json; интервалы берём из metrics.json (`measured` — его узел «total»)."""
     data = read_json(path)
     if not isinstance(data, dict) or not isinstance(data.get("total"), dict):
         return None
@@ -39,21 +47,51 @@ def extraction_score(path: Path) -> dict[str, Any] | None:
         return None
     fields = total.get("fields")
     documents = data.get("documents")
+    role_high = None
+    if isinstance(measured, dict) and measured.get("gold") == records:
+        role = measured.get("role_wrong")
+        role_high = number(role.get("high")) if isinstance(role, dict) else None
+    else:
+        measured = {}
+    precision_low, precision_high = interval(measured.get("precision"))
+    recall_low, recall_high = interval(measured.get("recall"))
+    wrong, matched = total.get("role_wrong"), total.get("matched")
     return {
         "documents": len(documents) if isinstance(documents, list) else 0,
         "records": records,
         "precision": precision,
         "recall": recall,
         "who": number(fields.get("winner_role")) if isinstance(fields, dict) else None,
+        "precision_low": precision_low,
+        "precision_high": precision_high,
+        "recall_low": recall_low,
+        "recall_high": recall_high,
+        "role_wrong": wrong if isinstance(wrong, int) else None,
+        "role_checked": matched if isinstance(matched, int) else None,
+        "role_wrong_high": role_high,
     }
+
+
+def measured_total(metrics: Any, name: str, kind: str) -> Any:
+    """Узел «total» из metrics.json: extraction -> <набор> -> <extract|old_table> -> total."""
+    try:
+        return metrics["extraction"][name][kind]["total"]
+    except (KeyError, TypeError):
+        return None
 
 
 def extraction() -> dict[str, Any]:
     eval_dir = data_dir() / "eval"
+    metrics = read_json(eval_dir / "metrics.json")
     return {
         name: {
-            "old_table": extraction_score(eval_dir / folder / "baseline-xlsx.json"),
-            "extraction": extraction_score(eval_dir / folder / "baseline-extract.json"),
+            "old_table": extraction_score(
+                eval_dir / folder / "baseline-xlsx.json", measured_total(metrics, name, "old_table")
+            ),
+            "extraction": extraction_score(
+                eval_dir / folder / "baseline-extract.json",
+                measured_total(metrics, name, "extract"),
+            ),
         }
         for name, folder in (("development", "extraction"), ("holdout", "holdout"))
     }
@@ -177,11 +215,99 @@ def assistant() -> dict[str, Any] | None:
         "cases": cases if isinstance(cases, int) else None,
         "passed_share": number(stats.get("passed_share")),
         "error_share": number(stats.get("error_share_final")),
+        "error_share_raw": number(stats.get("error_share_raw")),
         "fabrication": number(stats.get("fabrication_final")),
         "answer_p50": number(stats.get("answer_p50")),
         "cost_per_answer": number(stats.get("cost_per_answer")),
         "models": compared_models(data),
     }
+
+
+RAG_MODES = (("fts", "текст"), ("vector", "вектор"), ("hybrid", "гибрид"))
+
+
+def count(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def rag_coverage(data: Any) -> dict[str, Any] | None:
+    if not isinstance(data, dict):
+        return None
+    result = {
+        "passages": count(data.get("passages")),
+        "documents": count(data.get("documents")),
+        "universities": count(data.get("universities_in_base")),
+        "universities_with_documents": count(data.get("universities_with_documents")),
+        "university_documents_listed": count(data.get("university_documents_listed")),
+        "university_documents_indexed": count(data.get("university_documents_indexed")),
+    }
+    return result if any(v is not None for v in result.values()) else None
+
+
+def rag() -> dict[str, Any] | None:
+    """Справочный поиск: hit@5 по режимам из data/eval/rag/summary.json и прежний результат."""
+    folder = data_dir() / "eval" / "rag"
+    data = read_json(folder / "summary.json")
+    if not isinstance(data, dict):
+        return None
+    modes: list[dict[str, Any]] = []
+    for key, label in RAG_MODES:
+        by_mode = data.get("modes")
+        node = by_mode.get(key) if isinstance(by_mode, dict) else None
+        scores = node.get("all") if isinstance(node, dict) else None
+        hit = number(scores.get("hit@5")) if isinstance(scores, dict) else None
+        if hit is not None:
+            modes.append({"mode": key, "label": label, "hit5": hit})
+    answered = data.get("with_answer")
+    selected: float | None = number(answered.get("hit@5")) if isinstance(answered, dict) else None
+    if selected is None and not modes:
+        return None
+    mode = data.get("mode")
+    if selected is None:
+        selected = next((m["hit5"] for m in modes if m["mode"] == mode), None)
+    old = read_json(folder / "baseline.json")
+    old_hit = number(old.get("hit@5")) if isinstance(old, dict) else None
+    old_label = old.get("label") if isinstance(old, dict) else None
+    return {
+        "questions": count(answered.get("questions")) if isinstance(answered, dict) else None,
+        "mode": mode if isinstance(mode, str) else None,
+        "hit5": selected,
+        "modes": modes,
+        "before_hit5": old_hit,
+        "before_label": old_label if isinstance(old_label, str) and old_hit is not None else None,
+        "coverage": rag_coverage(data.get("coverage")),
+    }
+
+
+def reach() -> dict[str, Any] | None:
+    """Сколько вузов и строк льгот в базе: из data/eval/metrics.json."""
+    metrics = read_json(data_dir() / "eval" / "metrics.json")
+    database = metrics.get("database") if isinstance(metrics, dict) else None
+    if not isinstance(database, dict):
+        return None
+    rows = database.get("benefit_rows")
+    universities = count(database.get("universities"))
+    visible = count(rows.get("visible")) if isinstance(rows, dict) else None
+    if universities is None or visible is None:
+        return None
+    return {"universities": universities, "benefit_rows": visible}
+
+
+def monitoring() -> dict[str, Any] | None:
+    """Доля олимпиадников, идущих в вузы нашей базы: панель мониторинга, data/analysis/results.json."""
+    data = read_json(data_dir() / "analysis" / "results.json")
+    section = data.get("monitoring") if isinstance(data, dict) else None
+    base = section.get("our_base") if isinstance(section, dict) else None
+    by_year = base.get("by_year") if isinstance(base, dict) else None
+    if not isinstance(section, dict) or not isinstance(by_year, list) or not by_year:
+        return None
+    last = by_year[-1]
+    share = number(last.get("share")) if isinstance(last, dict) else None
+    year = count(last.get("year")) if isinstance(last, dict) else None
+    if share is None or year is None:
+        return None
+    source = section.get("source_note") or section.get("source")
+    return {"share": share, "year": year, "source": source if isinstance(source, str) else None}
 
 
 async def quality(session: AsyncSession) -> dict[str, Any]:
@@ -192,4 +318,7 @@ async def quality(session: AsyncSession) -> dict[str, Any]:
         "freshness": {"built_at": built["value"] if built else None, **file_dates()},
         "reports": await reports(session),
         "assistant": assistant(),
+        "rag": rag(),
+        "reach": reach(),
+        "monitoring": monitoring(),
     }

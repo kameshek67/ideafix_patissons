@@ -730,6 +730,8 @@ export interface components {
             date: string | null;
             /** Error Share */
             error_share: number | null;
+            /** Error Share Raw */
+            error_share_raw: number | null;
             /** Fabrication */
             fabrication: number | null;
             /** Model */
@@ -1151,10 +1153,24 @@ export interface components {
             documents: number;
             /** Precision */
             precision: number;
+            /** Precision High */
+            precision_high: number | null;
+            /** Precision Low */
+            precision_low: number | null;
             /** Recall */
             recall: number;
+            /** Recall High */
+            recall_high: number | null;
+            /** Recall Low */
+            recall_low: number | null;
             /** Records */
             records: number;
+            /** Role Checked */
+            role_checked: number | null;
+            /** Role Wrong */
+            role_wrong: number | null;
+            /** Role Wrong High */
+            role_wrong_high: number | null;
             /** Who */
             who: number | null;
         };
@@ -1317,6 +1333,15 @@ export interface components {
             photo_url: string;
             /** Username */
             username: string;
+        };
+        /** Monitoring */
+        Monitoring: {
+            /** Share */
+            share: number;
+            /** Source */
+            source: string | null;
+            /** Year */
+            year: number;
         };
         /** MyDiplomas */
         MyDiplomas: {
@@ -1718,7 +1743,57 @@ export interface components {
             coverage: components["schemas"]["Coverage"];
             extraction: components["schemas"]["ExtractionQuality"];
             freshness: components["schemas"]["Freshness"];
+            monitoring: components["schemas"]["Monitoring"] | null;
+            rag: components["schemas"]["RagQuality"] | null;
+            reach: components["schemas"]["Reach"] | null;
             reports: components["schemas"]["ReportsQuality"];
+        };
+        /** RagCoverage */
+        RagCoverage: {
+            /** Documents */
+            documents: number | null;
+            /** Passages */
+            passages: number | null;
+            /** Universities */
+            universities: number | null;
+            /** Universities With Documents */
+            universities_with_documents: number | null;
+            /** University Documents Indexed */
+            university_documents_indexed: number | null;
+            /** University Documents Listed */
+            university_documents_listed: number | null;
+        };
+        /** RagMode */
+        RagMode: {
+            /** Hit5 */
+            hit5: number;
+            /** Label */
+            label: string;
+            /** Mode */
+            mode: string;
+        };
+        /** RagQuality */
+        RagQuality: {
+            /** Before Hit5 */
+            before_hit5: number | null;
+            /** Before Label */
+            before_label: string | null;
+            coverage: components["schemas"]["RagCoverage"] | null;
+            /** Hit5 */
+            hit5: number | null;
+            /** Mode */
+            mode: string | null;
+            /** Modes */
+            modes: components["schemas"]["RagMode"][];
+            /** Questions */
+            questions: number | null;
+        };
+        /** Reach */
+        Reach: {
+            /** Benefit Rows */
+            benefit_rows: number;
+            /** Universities */
+            universities: number;
         };
         /** RegionGroup */
         RegionGroup: {

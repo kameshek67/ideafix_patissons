@@ -9,6 +9,13 @@ class ExtractionScore(ResponseModel):
     precision: float  # доля найденных строк, которые есть в эталоне
     recall: float  # доля строк эталона, которые найдены
     who: float | None  # верно ли указано, кому льгота (победителям или и призёрам)
+    precision_low: float | None = None  # границы 95% интервала (Уилсон), если есть metrics.json
+    precision_high: float | None = None
+    recall_low: float | None = None
+    recall_high: float | None = None
+    role_wrong: int | None = None  # ошибок в поле «кому» среди найденных строк
+    role_checked: int | None = None  # сколько строк проверено на «кому»
+    role_wrong_high: float | None = None  # верхняя граница доли ошибок «кому»
 
 
 class ExtractionSet(ResponseModel):
@@ -69,10 +76,47 @@ class AssistantQuality(ResponseModel):
     cases: int | None
     passed_share: float | None
     error_share: float | None  # ответов с ошибкой факта после проверки
+    error_share_raw: float | None = None  # то же до проверки кодом
     fabrication: float | None  # выдумок там, где данных нет
     answer_p50: float | None  # секунд до полного ответа, медиана
     cost_per_answer: float | None
     models: list[AssistantModel]  # все прогоны сравнения моделей
+
+
+class RagMode(ResponseModel):
+    mode: str  # fts | vector | hybrid
+    label: str
+    hit5: float  # доля вопросов, где нужный документ в первой пятёрке
+
+
+class RagCoverage(ResponseModel):
+    passages: int | None
+    documents: int | None
+    universities: int | None
+    universities_with_documents: int | None
+    university_documents_listed: int | None
+    university_documents_indexed: int | None
+
+
+class RagQuality(ResponseModel):
+    questions: int | None  # вопросов, на которые в базе есть ответ
+    mode: str | None  # режим, который работает у пользователей
+    hit5: float | None
+    modes: list[RagMode]
+    before_hit5: float | None  # прежний текстовый поиск
+    before_label: str | None
+    coverage: RagCoverage | None
+
+
+class Reach(ResponseModel):
+    universities: int
+    benefit_rows: int  # строк льгот, видимых на сайте
+
+
+class Monitoring(ResponseModel):
+    share: float  # доля олимпиадников, поступающих по льготам, в вузы из нашей базы
+    year: int
+    source: str | None
 
 
 class Quality(ResponseModel):
@@ -81,3 +125,6 @@ class Quality(ResponseModel):
     freshness: Freshness
     reports: ReportsQuality
     assistant: AssistantQuality | None
+    rag: RagQuality | None = None
+    reach: Reach | None = None
+    monitoring: Monitoring | None = None

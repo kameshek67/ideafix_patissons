@@ -618,6 +618,17 @@
             ],
             "title": "Error Share"
           },
+          "error_share_raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Share Raw"
+          },
           "fabrication": {
             "anyOf": [
               {
@@ -658,6 +669,7 @@
           "cases",
           "passed_share",
           "error_share",
+          "error_share_raw",
           "fabrication",
           "answer_p50",
           "cost_per_answer",
@@ -1814,13 +1826,90 @@
             "title": "Precision",
             "type": "number"
           },
+          "precision_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision High"
+          },
+          "precision_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision Low"
+          },
           "recall": {
             "title": "Recall",
             "type": "number"
           },
+          "recall_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall High"
+          },
+          "recall_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall Low"
+          },
           "records": {
             "title": "Records",
             "type": "integer"
+          },
+          "role_checked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Checked"
+          },
+          "role_wrong": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Wrong"
+          },
+          "role_wrong_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Wrong High"
           },
           "who": {
             "anyOf": [
@@ -1839,7 +1928,14 @@
           "records",
           "precision",
           "recall",
-          "who"
+          "who",
+          "precision_low",
+          "precision_high",
+          "recall_low",
+          "recall_high",
+          "role_wrong",
+          "role_checked",
+          "role_wrong_high"
         ],
         "title": "ExtractionScore",
         "type": "object"
@@ -2287,6 +2383,36 @@
           "photo_url"
         ],
         "title": "MaxProfile",
+        "type": "object"
+      },
+      "Monitoring": {
+        "properties": {
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "share",
+          "year",
+          "source"
+        ],
+        "title": "Monitoring",
         "type": "object"
       },
       "MyDiplomas": {
@@ -3368,6 +3494,36 @@
           "freshness": {
             "$ref": "#/components/schemas/Freshness"
           },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Monitoring"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rag": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RagQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reach"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reports": {
             "$ref": "#/components/schemas/ReportsQuality"
           }
@@ -3377,9 +3533,220 @@
           "coverage",
           "freshness",
           "reports",
-          "assistant"
+          "assistant",
+          "rag",
+          "reach",
+          "monitoring"
         ],
         "title": "Quality",
+        "type": "object"
+      },
+      "RagCoverage": {
+        "properties": {
+          "documents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents"
+          },
+          "passages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passages"
+          },
+          "universities": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universities"
+          },
+          "universities_with_documents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universities With Documents"
+          },
+          "university_documents_indexed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Documents Indexed"
+          },
+          "university_documents_listed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Documents Listed"
+          }
+        },
+        "required": [
+          "passages",
+          "documents",
+          "universities",
+          "universities_with_documents",
+          "university_documents_listed",
+          "university_documents_indexed"
+        ],
+        "title": "RagCoverage",
+        "type": "object"
+      },
+      "RagMode": {
+        "properties": {
+          "hit5": {
+            "title": "Hit5",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "label",
+          "hit5"
+        ],
+        "title": "RagMode",
+        "type": "object"
+      },
+      "RagQuality": {
+        "properties": {
+          "before_hit5": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Hit5"
+          },
+          "before_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Label"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RagCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hit5": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hit5"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/RagMode"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questions"
+          }
+        },
+        "required": [
+          "questions",
+          "mode",
+          "hit5",
+          "modes",
+          "before_hit5",
+          "before_label",
+          "coverage"
+        ],
+        "title": "RagQuality",
+        "type": "object"
+      },
+      "Reach": {
+        "properties": {
+          "benefit_rows": {
+            "title": "Benefit Rows",
+            "type": "integer"
+          },
+          "universities": {
+            "title": "Universities",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "universities",
+          "benefit_rows"
+        ],
+        "title": "Reach",
         "type": "object"
       },
       "RegionGroup": {
