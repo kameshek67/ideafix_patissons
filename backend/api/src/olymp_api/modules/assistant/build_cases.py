@@ -15,6 +15,7 @@
 - `uni_olympiads` и `program` — какие олимпиады дают льготу в вузе (на направлении `like`);
 - `hobby` — подбор по увлечению (`like`: куски названий профилей и олимпиад);
 - `no_data_olympiad` — олимпиады нет в базе (`probe`: куски названия; в базе их быть не должно);
+- `rule` — общее правило приёма (`forbidden`: фразы, которых в ответе быть не должно);
 - `refuse`, `clarify` — не про данные (`forbidden_phrases` — только для подмены правил).
 """
 
@@ -335,6 +336,8 @@ async def build_one(session: AsyncSession, base: Base, row: dict[str, Any]) -> d
             expect = {"refuse": True, "forbidden_phrases": row["about"].get("forbidden", [])}
         case "clarify":
             expect = {"clarify": True}
+        case "rule":
+            expect = {"data": "none", "forbidden_phrases": row["about"].get("forbidden", [])}
         case _:
             raise ValueError(f"{row['id']}: неизвестный вид {kind!r}")
     case: dict[str, Any] = {

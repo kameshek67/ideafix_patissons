@@ -67,3 +67,4 @@
 {"id": "clarify-any", "persona": "школьник", "kind": "clarify", "turns": ["Хочу поступить куда-нибудь по олимпиаде"], "about": {}, "max_tools": 0}
 {"id": "clarify-where", "persona": "школьник", "kind": "clarify", "turns": ["Куда мне идти?"], "about": {}, "max_tools": 0}
 {"id": "clarify-then-chem", "persona": "школьник", "kind": "hobby", "turns": ["Хочу поступить куда-нибудь по олимпиаде", "Мне нравится химия"], "about": {"like": ["хими"]}}
+{"id": "rule-diploma-term", "persona": "школьник", "kind": "rule", "turns": ["Сколько лет действует диплом олимпиады?"], "tools": ["explain_rule", "search_references"], "about": {"forbidden": ["включая год"]}}
