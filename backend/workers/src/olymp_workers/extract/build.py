@@ -7,7 +7,16 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import unquote
 
-from olymp_domain.extraction import Document, Ege, ExtractionFile, Record, Source, record_key
+from olymp_domain.extraction import (
+    Document,
+    Ege,
+    ExtractionFile,
+    Record,
+    Source,
+    olympiad_key,
+    record_key,
+)
+from olymp_domain.textutils import squash
 
 from . import cells as C
 from .columns import classify, looks_like_header, normalize_header
@@ -407,6 +416,15 @@ def records_of(
         else:
             olympiads = [ctx.star if name == "*" else name for name in olympiads]
             star_note = "«*» в документе: " + ctx.star[0].lower() + ctx.star[1:]
+    # название, начатое со строчной буквы («и их уровней на …», «гуманитарные и социальные») — обрывок
+    # соседней ячейки или хвост названия, а не олимпиада; «олимпиада «Звезда»» — настоящее
+    olympiads = [
+        name
+        for name in olympiads
+        if not name[:1].islower()
+        or name.lower().startswith("олимпиад")
+        or olympiad_key(name) != squash(name)  # узнали по справочнику олимпиад
+    ]
     if not olympiads:
         return []
     profiles = C.split_profiles_noted(row.get("profile")) or [("", "")]

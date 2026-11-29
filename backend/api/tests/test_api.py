@@ -16,7 +16,7 @@ async def test_stats(client: httpx.AsyncClient) -> None:
     data = (await client.get("/v1/stats")).json()
     assert data["totals"]["universities"] == 46
     assert data["totals"]["universities_directory"] == 635
-    assert data["totals"]["rows"] == 72360
+    assert data["totals"]["rows"] == 80685
     assert len(data["universities"]) == 46
     assert len(data["top_olympiads"]) == 15
     assert data["sheets"][0]["sheet"] == "База"

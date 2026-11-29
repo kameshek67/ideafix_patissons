@@ -242,16 +242,16 @@
       },
       "role_wrong": 0,
       "quotes": {
-        "found": 0,
+        "found": 92,
         "not_found": 0,
-        "unchecked": 92,
-        "rate": null
+        "unchecked": 0,
+        "rate": 1.0
       },
       "gold_quotes": {
         "found": 0,
-        "not_found": 0,
-        "unchecked": 92,
-        "rate": null
+        "not_found": 92,
+        "unchecked": 0,
+        "rate": 0.0
       },
       "empty_rate": 0.8,
       "passes": true,
@@ -339,16 +339,16 @@
     },
     "role_wrong": 0,
     "quotes": {
-      "found": 805,
+      "found": 897,
       "not_found": 0,
-      "unchecked": 190,
+      "unchecked": 98,
       "rate": 1.0
     },
     "gold_quotes": {
       "found": 810,
-      "not_found": 0,
-      "unchecked": 190,
-      "rate": 1.0
+      "not_found": 92,
+      "unchecked": 98,
+      "rate": 0.8980044345898004
     },
     "empty_rate": 0.5314572864321608,
     "passes": true,

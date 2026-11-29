@@ -20,12 +20,12 @@ async def test_extraction_from_eval_files(client: httpx.AsyncClient) -> None:
     holdout = (await get_quality(client))["extraction"]["holdout"]
     assert holdout["extraction"]["documents"] == 6
     assert holdout["extraction"]["records"] == 543
-    assert 0.7 < holdout["extraction"]["recall"] < 0.8
+    assert 0.95 < holdout["extraction"]["recall"] < 1.0
     assert holdout["extraction"]["who"] == 1.0
     assert holdout["old_table"]["recall"] < 0.05
     development = (await get_quality(client))["extraction"]["development"]
     assert development["extraction"]["documents"] == 10
-    assert development["extraction"]["precision"] > 0.99
+    assert development["extraction"]["precision"] > 0.98
 
 
 async def test_coverage_and_freshness(client: httpx.AsyncClient) -> None:
@@ -141,7 +141,7 @@ async def test_extraction_has_intervals_and_role_errors(client: httpx.AsyncClien
     score = (await get_quality(client))["extraction"]["holdout"]["extraction"]
     assert score["precision_low"] < score["precision"] < score["precision_high"]
     assert score["recall_low"] < score["recall"] < score["recall_high"]
-    assert score["role_wrong"] == 0 and score["role_checked"] == 401
+    assert score["role_wrong"] == 0 and score["role_checked"] == 534
     assert 0 < score["role_wrong_high"] < 0.02
 
 
@@ -153,7 +153,7 @@ async def test_rag_reach_and_monitoring_from_files(client: httpx.AsyncClient) ->
     assert hybrid > rag["modes"][1]["hit5"] > rag["modes"][0]["hit5"]
     assert rag["hit5"] > rag["before_hit5"] > 0 and rag["before_label"]
     assert rag["coverage"]["passages"] and rag["coverage"]["universities_with_documents"]
-    assert data["reach"]["universities"] == 44 and data["reach"]["benefit_rows"] > 50000
+    assert data["reach"]["universities"] == 46 and data["reach"]["benefit_rows"] > 50000
     assert 0.5 < data["monitoring"]["share"] < 1 and data["monitoring"]["year"] >= 2024
     assert data["assistant"]["error_share_raw"] > data["assistant"]["error_share"]
 

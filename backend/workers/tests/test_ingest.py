@@ -36,23 +36,26 @@ from olymp_workers.olympiad_cards import CARDS_FILE, load_olympiad_cards
 #    documents_added 19274.
 #  - вузы из панели мониторинга (data/monitoring/universities_all.csv): +589 вузов без таблицы льгот
 #    (501 головных и 137 филиалов панели минус 49 уже в базе), строк льгот и направлений они не дают.
+#  - R5: извлечение переносит строки через границу страницы, делит списки профилей и читает объединённую шапку
+#    (ДВФУ 1093 -> 7480 записей, МИИТ 46 -> 346, Герцен, ЧелГУ, КФУ, ИТМО): +8325 строк, направлений 1207 -> 1218,
+#    documents_added 27599.
 EXPECTED = {
     "universities": "46",
     "universities_directory": "635",
-    "programs": "1207",
-    "benefits": "72837",
-    "benefits_bvi": "45583",
-    "benefits_sto": "26450",
+    "programs": "1218",
+    "benefits": "81162",
+    "benefits_bvi": "53260",
+    "benefits_sto": "27098",
     "benefits_raw": "859",
-    "benefits_rows": "72360",
-    "benefits_derived": "36959",
+    "benefits_rows": "80685",
+    "benefits_derived": "36963",
     "benefits_notes": "477",
     "olympiads": "176",
-    "profiles": "728",
-    "links": "82495",
-    "keywords": "150502",
+    "profiles": "738",
+    "links": "90820",
+    "keywords": "172887",
     "fts": "on",
-    "documents_added": "19274",
+    "documents_added": "27599",
     "documents_replaced": "164",
 }
 
@@ -435,7 +438,7 @@ def test_document_layer_rows_have_document_source(built_database_url: str) -> No
             "SELECT COUNT(*) FROM benefits WHERE layer NOT IN ('document', 'derived')"
             " AND source_page IS NOT NULL"
         ).fetchone()[0]
-    assert total == 8993
+    assert total == 17314
     assert (bad, others) == (0, 0)
 
 
