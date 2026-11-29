@@ -14,6 +14,8 @@ from .columns import classify, looks_like_header, normalize_header
 from .context import Context, infer, infer_campaign
 from .layout import Line, Loaded, Page
 
+# «На все направления, где вступительное испытание …»: код не нужен, льгота общая
+RE_ALL_PROGRAMS = re.compile(r"\bна\s+все\s+направлени", re.IGNORECASE)
 # «Право на прием БВИ» / «Зачисление без вступительных испытаний» / «Право на 100 баллов»
 RE_BENEFIT_BVI = re.compile(r"\bБВИ\b|без\s+вступительн|поступлени\w+\s+без", re.IGNORECASE)
 RE_BENEFIT_100 = re.compile(r"100\s+баллов|максимальн\w+\s+(?:количество\s+)?баллов", re.IGNORECASE)
@@ -55,6 +57,10 @@ class DataRow:
     numbered: bool = False
     ctx: Context = field(default_factory=Context)
     inherited: bool = False  # направление взято у предыдущей строки (ячейка пуста)
+    carried: bool = (
+        False  # олимпиада взята у предыдущей строки: таблица продолжается со страницы выше
+    )
+    filled: tuple[bool, ...] = ()  # ячейки, заполненные значением сверху (объединённые)
 
     def get(self, role: str) -> str:
         return C.tidy(" ".join(c for r, c in zip(self.roles, self.cells, strict=True) if r == role))
@@ -117,6 +123,29 @@ def _widest_sheets(loaded: Loaded) -> set[int] | None:
     return {number for number, width in widths.items() if width == top}
 
 
+def _sparse(header: tuple[str, ...]) -> bool:
+    return sum(bool(c.strip()) for c in header) < 0.8 * len(header)
+
+
+def header_spans(header: tuple[str, ...]) -> list[list[int]] | None:
+    """Объединённая ячейка шапки даёт пустые ячейки справа от текста: группы колонок по шапке.
+
+    None — шапка не разрежена или начинается с пустой ячейки (колонки не сопоставить)."""
+    if not _sparse(header) or not header[0].strip():
+        return None
+    groups: list[list[int]] = []
+    for i, cell in enumerate(header):
+        if cell.strip() or not groups:
+            groups.append([i])
+        else:
+            groups[-1].append(i)
+    return groups if len(groups) < len(header) else None
+
+
+def collapse(cells: tuple[str, ...], groups: list[list[int]]) -> tuple[str, ...]:
+    return tuple(C.tidy(" ".join(cells[i] for i in group)) for group in groups)
+
+
 def _classify(header: tuple[str, ...], adapter: Adapter) -> list[str]:
     roles = [adapter.roles.get(role, role) for role in classify(header)]
     for i, cell in enumerate(header):
@@ -125,7 +154,7 @@ def _classify(header: tuple[str, ...], adapter: Adapter) -> list[str]:
             (role for pattern, role in adapter.columns if pattern.search(text)), roles[i]
         )
     # разреженная шапка (ячейки сдвинуты и продублированы) — колонки данных не сопоставить
-    if sum(bool(c.strip()) for c in header) < 0.8 * len(header):
+    if _sparse(header):
         return ["skip"] * len(header)
     return roles
 
@@ -138,8 +167,16 @@ def collect_rows(loaded: Loaded, adapter: Adapter) -> list[DataRow]:
     period = latest
     header: tuple[str, ...] = ()
     roles: list[str] = []
+    groups: list[list[int]] | None = None  # шапка с объединёнными ячейками: группы колонок данных
     section, section_code = "", ""
     widest = _widest_sheets(loaded)
+
+    def set_header(cells: tuple[str, ...]) -> None:
+        nonlocal header, roles, groups
+        groups = header_spans(cells)
+        header = collapse(cells, groups) if groups else cells
+        roles = _classify(header, adapter)
+
     for page in loaded.pages:
         if adapter.page_filter and not adapter.page_filter(page):
             continue
@@ -157,15 +194,23 @@ def collect_rows(loaded: Loaded, adapter: Adapter) -> list[DataRow]:
         for line in page.lines:
             if line.kind == "columns":
                 if line.cells:
-                    header, roles = line.cells, _classify(line.cells, adapter)
+                    set_header(line.cells)
                 continue
             if line.kind == "section":
                 section, section_code = line.cells[0] if line.cells else line.text, line.code
                 continue
             if looks_like_header(line.cells):
-                header, roles = line.cells, _classify(line.cells, adapter)
+                set_header(line.cells)
                 continue
-            width = len(line.cells)
+            line_cells, filled = line.cells, line.filled
+            if groups and len(line_cells) == sum(len(g) for g in groups):
+                line_cells = collapse(line_cells, groups)
+                filled = (
+                    tuple(all(line.filled[i] for i in group if line.cells[i]) for group in groups)
+                    if len(line.filled) == len(line.cells)
+                    else ()
+                )
+            width = len(line_cells)
             if not roles or width < 2 or width > len(roles):
                 continue
             row_roles = roles[-width:]
@@ -174,12 +219,13 @@ def collect_rows(loaded: Loaded, adapter: Adapter) -> list[DataRow]:
                 DataRow(
                     row_roles,
                     row_header,
-                    [Part(page.number, line, [C.tidy(c) for c in line.cells])],
-                    [C.tidy(c) for c in line.cells],
+                    [Part(page.number, line, [C.tidy(c) for c in line_cells])],
+                    [C.tidy(c) for c in line_cells],
                     section,
                     section_code or line.code,
                     bool(row_header) and bool(RE_NUMBERED.match(row_header[0].lower())),
                     ctx,
+                    filled=filled,
                 )
             )
     return rows
@@ -204,6 +250,105 @@ def merge_continuations(rows: list[DataRow]) -> list[DataRow]:
         else:
             merged.append(row)
     return merged
+
+
+ATTRS = frozenset(
+    {"profile", "ege_subject", "level", "role", "grades", "benefit", "ege_min", "note"}
+)
+
+
+def _key_role(row: DataRow) -> str:
+    """Колонка, по которой строки таблицы различаются: названия олимпиад, а без них — профили."""
+    return "olympiad" if row.has("olympiad") else "profile" if row.has("profile") else ""
+
+
+def _same_table(prev: DataRow | None, row: DataRow) -> bool:
+    return prev is not None and prev.header == row.header and prev.roles == row.roles
+
+
+def merge_fragments(rows: list[DataRow]) -> list[DataRow]:
+    """Перенос слов в ячейке названия pdfplumber иногда раскладывает по строкам.
+
+    У такой строки своя только ячейка названия (олимпиады или профиля), остальные повторяют строку
+    выше. Названия олимпиад так склеиваем только в нумерованной таблице, где номер повторён: иначе
+    это могут быть разные олимпиады с общими ячейками профиля и предмета."""
+    out: list[DataRow] = []
+    for row in rows:
+        prev = out[-1] if out else None
+        key = _key_role(row)
+        own = [
+            i for i, (c, f) in enumerate(zip(row.cells, row.filled, strict=False)) if c and not f
+        ]
+        if (
+            key
+            and row.filled
+            and _same_table(prev, row)
+            and prev is not None
+            and len(own) == 1
+            and row.roles[own[0]] in {key, "profile"}
+            and all(not c or c == prev.cells[i] for i, c in enumerate(row.cells) if i != own[0])
+            and (
+                # профиль без колонки олимпиад: перенос слов названия — по перечню профилей
+                (
+                    key == "profile"
+                    and row.roles[own[0]] == "profile"
+                    and C.is_profile_start(prev.cells[own[0]])
+                )
+                or any(
+                    RE_NUMBERED.match(h.lower()) and row.filled[i] and row.cells[i]
+                    for i, h in enumerate(row.header)
+                )
+            )
+        ):
+            prev.cells[own[0]] = C.tidy(f"{prev.cells[own[0]]} {row.cells[own[0]]}")
+        else:
+            out.append(row)
+    return out
+
+
+IDENTITY = frozenset({"profile", "level", "role", "grades", "benefit"})
+
+
+def _pure_continuation(row: DataRow, key: str) -> bool:
+    """Строка в начале страницы — только продолжение текста названия, предметов и списка направлений."""
+    if not row.get("program") or any(row.get(role) for role in IDENTITY - {key}):
+        return False
+    text = row.get(key)
+    return not text or (any(r in IDENTITY - {key} for r in row.roles) and text[:1].islower())
+
+
+def continue_pages(rows: list[DataRow]) -> list[DataRow]:
+    """Объединённые по вертикали ячейки, которые идут через границу страницы.
+
+    В начале страницы ячейки названия там пусты (сетка рвётся). Строка только с направлениями
+    дополняет список предыдущей; строка со своим профилем берёт название олимпиады у предыдущей."""
+    out: list[DataRow] = []
+    last: dict[tuple[str, ...], DataRow] = {}  # последняя строка каждой таблицы (по шапке)
+    page = None
+    leading = False
+    for row in rows:
+        if row.parts[0].page != page:
+            page, leading = row.parts[0].page, True
+        prev = last.get(row.header)
+        key = _key_role(row)
+        own_key = bool(key and row.get(key))
+        if leading and key and _same_table(prev, row) and prev is not None:
+            if _pure_continuation(row, key):
+                for i, cell in enumerate(row.cells):
+                    if cell and row.roles[i] != "skip":
+                        prev.cells[i] = C.tidy(f"{prev.cells[i]} {cell}")
+                prev.parts.append(row.parts[0])
+                continue
+            if not row.get(key) and prev.get(key):
+                for i, role in enumerate(row.roles):
+                    if role == key:
+                        row.cells[i] = prev.cells[i]
+                row.carried = True
+        if own_key:
+            leading = False
+        out.append(row)
+        last[row.header] = row
+    return out
 
 
 def inherit_programs(rows: list[DataRow]) -> list[DataRow]:
@@ -264,14 +409,26 @@ def records_of(
             star_note = "«*» в документе: " + ctx.star[0].lower() + ctx.star[1:]
     if not olympiads:
         return []
-    profiles = C.split_profiles(row.get("profile")) or [""]
+    profiles = C.split_profiles_noted(row.get("profile")) or [("", "")]
     if not row.has("profile") and not olympiad_text:
         return []
 
     benefit = parse_benefit(row.get("benefit")) if row.has("benefit") else None
+    # колонки называют льготу в заголовке: «…право на поступление без вступительных испытаний»,
+    # «…предмет, по которому начисляется 100 баллов» — у каждой строки обе
+    by_header = [
+        b
+        for role in ("program", "ege_subject")
+        if (b := parse_benefit(row.header_text(role))) is not None
+    ]
+    benefits = list(dict.fromkeys(by_header)) if benefit is None and by_header else []
     own_benefit = benefit or ctx.benefit
     benefit = own_benefit or adapter.benefit
-    if benefit is None:
+    if benefits:
+        own_benefit = benefits[0]
+    else:
+        benefits = [benefit] if benefit else []
+    if not benefits:
         return []
     role = C.parse_role(row.get("role")) if row.has("role") else None
     role = role or ctx.role
@@ -307,10 +464,12 @@ def records_of(
             if everything:
                 excluded.extend(p.code for p in found)
             else:
-                programs.extend((p, row.parts[0]) for p in found)
+                programs.extend((p, part) for p in found)
     if not programs and not excluded:
         if adapter.programs is not None and row.get("program"):
             programs = [(p, row.parts[0]) for p in adapter.programs(row.get("program"))]
+        elif row.has("program") and RE_ALL_PROGRAMS.search(row.get("program")):
+            programs = [(C.Program("*", "", C.tidy(row.get("program"))), row.parts[0])]
         elif row.section_code:
             name = C.tidy(re.sub(r"^.*?\d{2}\.\d{2}\.\d{2}", "", row.section))
             programs = [(C.Program(row.section_code, name), row.parts[0])]
@@ -325,51 +484,63 @@ def records_of(
     division = row.section if row.section and not row.section_code else ""
     records = []
     for olympiad in olympiads:
-        for profile in profiles:
+        for profile, remark in profiles:
+            # «(только на направления 10.03.01)»: профиль относится только к названным направлениям
+            only = set(C.RE_CODE.findall(remark))
             for program, part in programs:
-                records.append(
-                    Record(
-                        university=doc.university,
-                        campaign=doc.campaign,
-                        program_code=program.code,
-                        program_name=program.name,
-                        division=division.title() if division.isupper() else division,
-                        benefit_type=benefit,
-                        olympiad=olympiad,
-                        profile=profile,
-                        levels=levels,
-                        winner_role=role,
-                        grades=grades,
-                        ege=_ege(subjects, minimum),
-                        source=Source(
-                            url=doc.url,
-                            sha256=doc.sha256,
-                            page=part.page,
-                            row=part.line.row,
-                            quote=_quote(row, part),
-                        ),
-                        note="; ".join(
-                            n
-                            for n in [
-                                program.note,
-                                "направление не указано на странице, таблица продолжает "
-                                "направление предыдущей"
-                                if row.inherited
-                                else "",
-                                *notes,
-                            ]
-                            if n
-                        ),
+                if only and program.code not in only:
+                    continue
+                for benefit in benefits:
+                    records.append(
+                        Record(
+                            university=doc.university,
+                            campaign=doc.campaign,
+                            program_code=program.code,
+                            program_name=program.name,
+                            division=division.title() if division.isupper() else division,
+                            benefit_type=benefit,
+                            olympiad=olympiad,
+                            profile=profile,
+                            levels=levels,
+                            winner_role=role,
+                            grades=grades,
+                            ege=_ege(subjects, minimum),
+                            source=Source(
+                                url=doc.url,
+                                sha256=doc.sha256,
+                                page=part.page,
+                                row=part.line.row,
+                                quote=_quote(row, part),
+                            ),
+                            note="; ".join(
+                                n
+                                for n in [
+                                    program.note,
+                                    "направление не указано на странице, таблица продолжает "
+                                    "направление предыдущей"
+                                    if row.inherited
+                                    else "",
+                                    "название олимпиады на странице не указано, таблица продолжает "
+                                    "олимпиаду предыдущей"
+                                    if row.carried
+                                    else "",
+                                    *notes,
+                                    remark,
+                                ]
+                                if n
+                            ),
+                        )
                     )
-                )
     return records
 
 
-def merge_duplicates(records: list[Record], groups: list[str]) -> list[Record]:
+def merge_duplicates(
+    records: list[Record], groups: list[str], *, by_page: bool = True
+) -> list[Record]:
     """Одинаковый ключ и классы — одна запись: предметы ЕГЭ и оговорки объединяются."""
     merged: dict[tuple[object, ...], Record] = {}
     for rec, group in zip(records, groups, strict=True):
-        key = (record_key(rec), tuple(rec.grades), rec.source.page, group)
+        key = (record_key(rec), tuple(rec.grades), rec.source.page if by_page else 0, group)
         old = merged.get(key)
         if old is None:
             merged[key] = rec
@@ -403,13 +574,17 @@ def extract(
         pages=[1],
     )
     warnings: list[str] = []
-    rows = inherit_programs(merge_continuations(collect_rows(loaded, adapter)))
+    rows = inherit_programs(
+        continue_pages(merge_fragments(merge_continuations(collect_rows(loaded, adapter))))
+    )
     if adapter.rows:
         rows = adapter.rows(rows)
     records: list[Record] = []
     groups: list[str] = []  # «Образовательная программа»: записи разных ОП не склеиваем
     for row in rows:
+        # одна строка таблицы, перенесённая на другую страницу, — одна запись, а не две
         made = records_of(row, adapter, doc, warnings)
+        made = merge_duplicates(made, [""] * len(made), by_page=False)
         records.extend(made)
         groups.extend([row.get("note")] * len(made))
     records = merge_duplicates(records, groups)

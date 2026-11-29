@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import openpyxl
 from olymp_domain.extraction import ExtractionFile, quote_found
 from olymp_workers.ai.tables import TableReader, page_tables
-from olymp_workers.extract import adapters, cells, columns
+from olymp_workers.extract import adapters, cells, columns, context
 from olymp_workers.extract.build import Adapter, extract
 from olymp_workers.extract.layout import Loaded, Page, load, load_xlsx
 
@@ -140,7 +140,7 @@ def test_matrix_table_olympiad_and_role_from_caption() -> None:
     assert first.program_name == "Прикладная математика"
 
 
-def test_row_continued_on_next_page_keeps_start_page_and_all_codes() -> None:
+def test_row_continued_on_next_page_keeps_all_codes_on_their_pages() -> None:
     caption = "Перечень олимпиад, победители и призеры которых поступают без вступительных испытаний, ЕГЭ не ниже 75 баллов"
     header = [
         "№ п/п",
@@ -165,7 +165,9 @@ def test_row_continued_on_next_page_keeps_start_page_and_all_codes() -> None:
     done = run(loaded_from([(caption, first), ("", second)]))
     mission = [r for r in done.records if r.profile == "экономика"]
     assert [r.program_code for r in mission] == ["38.03.01", "38.03.02", "38.03.03", "45.03.02"]
-    assert {r.source.page for r in mission} == {1}
+    # код продолжения стоит на второй странице: страница и цитата — там, где его видно
+    assert [r.source.page for r in mission] == [1, 1, 2, 2]
+    assert all(r.program_code in r.source.quote for r in mission)
     assert mission[0].olympiad == "Олимпиада «Миссия выполнима»"
     assert mission[0].ege and mission[0].ege.min == 75 and mission[0].levels == [2]
     assert [r.program_code for r in done.records if r.profile == "право"] == ["40.03.01"]
@@ -272,10 +274,106 @@ def test_msu_lists_of_olympiads_and_benefit_from_column() -> None:
     assert done.records[0].ege and done.records[0].ege.min == 75
 
 
-def test_sparse_header_is_not_guessed() -> None:
-    header = ["№", "", "", "Название олимпиады", "", "", "Профиль олимпиады", "", ""]
-    row = ["1.", "", "", "Олимпиада А", "", "", "физика", "", ""]
+def test_header_cell_spanning_several_columns_collapses_data_cells() -> None:
+    # «Название олимпиады» объединяет три колонки сетки: текст данных лежит в третьей из них
+    header = [
+        "№",
+        "Название олимпиады",
+        "",
+        "",
+        "Профиль олимпиады",
+        "Предоставляемое особое право",
+    ]
+    row = ["1.", "", "Олимпиада А", "", "физика", "право на 100 баллов"]
+    done = run(loaded_from([("Приём", [[header, row]])]))
+    assert [(r.olympiad, r.profile, r.benefit_type) for r in done.records] == [
+        ("Олимпиада А", "физика", "100")
+    ]
+
+
+def test_header_starting_with_blank_cell_is_not_guessed() -> None:
+    header = ["", "", "Название олимпиады", "", "", "Профиль олимпиады", "", ""]
+    row = ["1.", "", "Олимпиада А", "", "", "физика", "", ""]
     assert run(loaded_from([("Без вступительных испытаний", [[header, row]])])).records == []
+
+
+def test_wrapped_olympiad_name_rows_with_repeated_number_are_one_row() -> None:
+    header = ["№", "Название олимпиады", "Профиль олимпиады", "Предоставляемое особое право"]
+    table = [
+        header,
+        ["1.", "Олимпиада по финансовой", "финансовая грамотность", "право на 100 баллов"],
+        [None, "грамотности", None, None],
+        ["2.", "Олимпиада Б", "физика", "право на 100 баллов"],
+    ]
+    done = run(loaded_from([("Приём", [table])]))
+    assert [r.olympiad for r in done.records] == [
+        "Олимпиада по финансовой грамотности",
+        "Олимпиада Б",
+    ]
+
+
+def test_page_break_rows_take_olympiad_and_codes_from_previous_page() -> None:
+    header = ["№ п/п", "Название олимпиады", "Направления", "Профиль олимпиады", "Уровень"]
+    first = [header, ["1", "Олимпиада А", "01.03.02 Математика", "алгебра", "II"]]
+    second = [
+        ["", "", "02.03.01 Информатика", "", ""],  # только продолжение списка направлений
+        ["", "", "09.03.01 Информатика", "геометрия", "III"],  # своя строка без названия
+    ]
+    done = run(
+        loaded_from(
+            [("Без вступительных испытаний", [first]), ("", [second[0:1]]), ("", [second[1:]])]
+        )
+    )
+    got = [(r.program_code, r.olympiad, r.profile, r.source.page) for r in done.records]
+    assert got == [
+        ("01.03.02", "Олимпиада А", "алгебра", 1),
+        ("02.03.01", "Олимпиада А", "алгебра", 2),
+        ("09.03.01", "Олимпиада А", "геометрия", 3),
+    ]
+    assert "олимпиаду предыдущей" in done.records[2].note
+
+
+def test_profile_cell_with_several_known_profiles_and_remarks() -> None:
+    assert cells.split_profiles("Математика, Физика, Труд (технология) Астрономия Экология") == [
+        "Математика",
+        "Физика",
+        "Труд (технология)",
+        "Астрономия",
+        "Экология",
+    ]
+    assert cells.split_profiles("Английский язык Французский язык") == [
+        "Английский язык",
+        "Французский язык",
+    ]
+    # не из перечня предметов — не делим
+    assert cells.split_profiles("Математика и механика") == ["Математика и механика"]
+    assert cells.split_profiles_noted(
+        "Спутниковые системы (учитывается только на программе А)"
+    ) == [("Спутниковые системы", "учитывается только на программе А")]
+    assert cells.split_profiles_noted("Труд (технология)") == [("Труд (технология)", "")]
+
+
+def test_latin_lookalikes_inside_russian_word_and_all_programs() -> None:
+    assert cells.unbreak("Искусcтвенный интеллект") == "Искусственный интеллект"
+    assert cells.unbreak("Olympiad") == "Olympiad"
+    header = ["№ п/п", "Название олимпиады", "Профиль олимпиады", "Направления"]
+    row = ["1", "Олимпиада А", "физика", "На все направления, где есть физика"]
+    done = run(loaded_from([("Без вступительных испытаний", [[header, row]])]))
+    assert [r.program_code for r in done.records] == ["*"]
+
+
+def test_remark_with_code_limits_profile_to_that_program() -> None:
+    header = ["Направления", "Название олимпиады", "Профиль олимпиады"]
+    rows = [
+        ["10.03.01 Безопасность 11.03.02 Связь", "Олимпиада А", "Игры (только на 11.03.02)"],
+    ]
+    done = run(loaded_from([("Без вступительных испытаний", [[header, *rows]])]))
+    assert [(r.program_code, r.profile) for r in done.records] == [("11.03.02", "Игры")]
+    assert done.records[0].note == "только на 11.03.02"
+
+
+def test_degrees_list_means_winners_and_prizewinners() -> None:
+    assert context.infer("Степень диплома: 1 (победитель), 2 (призёр), 3 (призёр)").role == "both"
 
 
 def test_exclusion_list_becomes_any_program_with_note() -> None:

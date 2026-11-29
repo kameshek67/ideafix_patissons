@@ -11,6 +11,8 @@ HEADER_WORDS = re.compile(
     re.IGNORECASE,
 )
 RE_BROKEN = re.compile(r"(?<=[А-Яа-яЁё])-\s+(?=[а-яё])")
+# окончание, отрезанное пробелом: «Общеобразовательн ый предмет»
+RE_ENDING = re.compile(r"(?<=[а-яё]) (?=(?:ый|ая|ое|ые|ых)\b)")
 
 # порядок важен: первое совпадение определяет роль
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -18,6 +20,10 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     for role, pattern in (
         ("skip", r"^(?:№|n\b|п/п|номер)"),
         ("skip", r"уровень\s+образовани"),
+        (
+            "skip",
+            r"^общеобразовательн\w+\s+вступительн\w+\s+испытан\w+,?\s+соответствующ\w+\s+профил",
+        ),
         ("skip", r"предмет\w*\s+(?:или|и)\s+специальност"),
         ("ege_min", r"колич\w+\s+баллов|минимальн\w+\s+балл|порог"),
         ("benefit", r"вид\s+особого\s+права|предоставляем\w+\s+(?:льгот|особ)|вид\s+льготы"),
@@ -43,7 +49,7 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 
 def normalize_header(cell: str) -> str:
     """Заголовок для сопоставления: без переносов в словах, а перевёрнутый текст (ИТМО) — прямой."""
-    text = RE_BROKEN.sub("", " ".join(cell.split())).lower()
+    text = RE_ENDING.sub("", RE_BROKEN.sub("", " ".join(cell.split()))).lower()
     if not text:
         return ""
     if not HEADER_WORDS.search(text) and HEADER_WORDS.search(text[::-1]):

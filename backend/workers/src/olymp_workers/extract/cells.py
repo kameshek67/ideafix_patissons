@@ -20,9 +20,26 @@ def tidy(text: str) -> str:
     return RE_WS.sub(" ", (text or "").replace("\xa0", " ")).strip()
 
 
+# латинские буквы, похожие на русские: «искусcтвенный» с латинской c внутри слова
+LATIN_LOOKALIKES = str.maketrans("aceopxyABCEHKMOPTXY", "асеорхуАВСЕНКМОРТХУ")
+RE_WORD = re.compile(r"[A-Za-zА-Яа-яЁё]+")
+
+
+def fix_lookalikes(text: str) -> str:
+    """Латинские двойники русских букв внутри русского слова становятся русскими."""
+
+    def word(match: re.Match[str]) -> str:
+        value = match.group(0)
+        if re.search(r"[А-Яа-яЁё]", value) and re.search(r"[A-Za-z]", value):
+            return value.translate(LATIN_LOOKALIKES)
+        return value
+
+    return RE_WORD.sub(word, text)
+
+
 def unbreak(text: str) -> str:
-    """Для названий: «бизнес- процессов» -> «бизнес-процессов»."""
-    return RE_BROKEN.sub("-", tidy(text))
+    """Для названий: «бизнес- процессов» -> «бизнес-процессов»; латинские двойники — русскими."""
+    return fix_lookalikes(RE_BROKEN.sub("-", tidy(text)))
 
 
 # ---------------------------------------------------------------- направления
@@ -124,6 +141,88 @@ SCHOOL_SUBJECTS = {
 }
 
 
+# профили ВсОШ: перечень общеобразовательных предметов олимпиады (профиль — предмет)
+KNOWN_PROFILES = {
+    squash(name): name
+    for name in [
+        "астрономия",
+        "биология",
+        "география",
+        "информатика",
+        "искусство (МХК)",
+        "история",
+        "литература",
+        "математика",
+        "обществознание",
+        "основы безопасности и защиты Родины",
+        "основы безопасности жизнедеятельности",
+        "право",
+        "русский язык",
+        "технология",
+        "труд (технология)",
+        "физика",
+        "физическая культура",
+        "химия",
+        "экология",
+        "экономика",
+        "английский язык",
+        "испанский язык",
+        "итальянский язык",
+        "китайский язык",
+        "немецкий язык",
+        "французский язык",
+    ]
+}
+MAX_PROFILE_WORDS = 6
+
+
+def is_profile_start(text: str) -> bool:
+    """Текст — начало названия профиля из перечня, но не целое название: «Основы безопасности»."""
+    key = squash(text)
+    return bool(key) and any(k.startswith(key) and k != key for k in KNOWN_PROFILES)
+
+
+def split_known_profiles(text: str) -> list[str]:
+    """«Математика, Физика Труд (технология) Астрономия» -> четыре профиля.
+
+    Ячейка из нескольких профилей склеена переносами строк: делим, только если весь текст
+    без остатка раскладывается на названия профилей из перечня предметов ВсОШ."""
+    words = [w.strip(",;/") for w in text.split()]
+    words = [w for w in words if w]
+    best: dict[int, list[str] | None] = {len(words): []}
+
+    def cut(i: int) -> list[str] | None:
+        if i in best:
+            return best[i]
+        best[i] = None
+        for j in range(min(len(words), i + MAX_PROFILE_WORDS), i, -1):
+            phrase = " ".join(words[i:j])
+            if squash(phrase) in KNOWN_PROFILES and (rest := cut(j)) is not None:
+                best[i] = [phrase, *rest]
+                break
+        return best[i]
+
+    pieces = cut(0)
+    return pieces if pieces is not None and len(pieces) > 1 else []
+
+
+RE_REMARK = re.compile(
+    r"\s*\(([^()]*(?:учитыва|только|на\s+программ|на\s+направлен)[^()]*)\)\s*$", re.I
+)
+
+
+def split_profiles_noted(text: str) -> list[tuple[str, str]]:
+    """Профили из ячейки с оговорками: «Спутниковые системы (учитывается только на …)» ->
+    («Спутниковые системы», «учитывается только на …»)."""
+    out: list[tuple[str, str]] = []
+    for profile in split_profiles(text):
+        match = RE_REMARK.search(profile)
+        out.append(
+            (profile[: match.start()].strip(), tidy(match.group(1))) if match else (profile, "")
+        )
+    return out
+
+
 def split_profiles(text: str) -> list[str]:
     """Профили из ячейки: через «;», а запятая делит, только если все части — названия предметов."""
     profiles: list[str] = []
@@ -131,6 +230,8 @@ def split_profiles(text: str) -> list[str]:
         pieces = split_top(part, ",")
         if len(pieces) > 1 and all(squash(p) in SCHOOL_SUBJECTS for p in pieces):
             profiles.extend(pieces)
+        elif known := split_known_profiles(part):
+            profiles.extend(known)
         else:
             profiles.append(part)
     return profiles

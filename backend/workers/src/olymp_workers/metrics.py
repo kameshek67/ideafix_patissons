@@ -150,16 +150,21 @@ def extraction_metrics(
     *,
     resamples: bool = True,
 ) -> dict[str, Any]:
-    """Метрики на наборе настройки и отложенном: извлечение из документов и старая таблица.
+    """Метрики на наборе настройки и двух отложенных: извлечение из документов и старая таблица.
 
     Старая таблица — база, собранная из одного XLSX без слоя document (old_conn)."""
     pred_files = load_dir(extracted_dir)
-    sets = {"development": eval_dir / "extraction", "holdout": eval_dir / "holdout"}
+    sets = {
+        "development": eval_dir / "extraction",
+        "holdout": eval_dir / "holdout",
+        "holdout2": eval_dir / "holdout2",
+    }
     out: dict[str, Any] = {}
     for set_name, gold_dir in sets.items():
         gold = load_dir(gold_dir)
         runs = {"extract": run(gold, relabel(pred_files, gold))}
-        if old_conn is not None:
+        # старую таблицу на новом отложенном наборе не прогоняли: он собран позже
+        if old_conn is not None and set_name != "holdout2":
             runs["old_table"] = run(gold, None, conn=old_conn)
         out[set_name] = {
             "documents_in_set": len(gold),

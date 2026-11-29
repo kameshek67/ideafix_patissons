@@ -12,6 +12,7 @@ RE_BVI = re.compile(
 )
 RE_100 = re.compile(r"\b100\s+баллов|приравнива\w+\s+к\s+лицам", re.IGNORECASE)
 RE_BOTH_ROLES = re.compile(r"победител\w+\s+(?:и|или|и/или)\s+призер\w+", re.IGNORECASE)
+RE_DEGREES = re.compile(r"победител\w*\s*\)\s*,?\s*\d\s*\(\s*призер", re.IGNORECASE)
 RE_ONLY_WINNERS = re.compile(
     r"только\s+победител|победител\w+\s*,?\s+но\s+не\s+призер", re.IGNORECASE
 )
@@ -47,7 +48,10 @@ def infer(text: str) -> Context:
     bvi, hundred = bool(RE_BVI.search(text)), bool(RE_100.search(text))
     if bvi != hundred:
         ctx.benefit = "bvi" if bvi else "100"
-    if RE_BOTH_ROLES.search(text) and not RE_ONLY_WINNERS.search(text):
+    text_e = text.replace("ё", "е").replace("Ё", "Е")
+    if (RE_BOTH_ROLES.search(text_e) or RE_DEGREES.search(text_e)) and not RE_ONLY_WINNERS.search(
+        text_e
+    ):
         ctx.role = "both"
     mins = {int(m.group(1) or m.group(2)) for m in RE_MIN.finditer(text)}
     mins = {m for m in mins if 40 <= m <= 100}
