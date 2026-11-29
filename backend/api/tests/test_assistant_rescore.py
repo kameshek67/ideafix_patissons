@@ -169,3 +169,19 @@ def test_quality_summary_marks_past_runs_of_same_model(tmp_path: Path) -> None:
     assert [m["model"] for m in data["models"]] == ["model-a (2026-11-29)", "model-a"]
     # прошлый прогон той же модели дешевле, но выбирается последний
     assert data["selected"] == "model-a" and data["summary"]["passed_share"] == 0.69
+
+
+def test_split_cases_is_stable_and_stratified() -> None:
+    cases = evaluate.load_cases(*evaluate.DEFAULT_SETS)
+    dev = evaluate.split_cases(cases, "dev")
+    test = evaluate.split_cases(cases, "test")
+    assert {c.id for c in dev}.isdisjoint(c.id for c in test)
+    assert len(dev) + len(test) == len(cases)
+    assert [c.id for c in dev] == [c.id for c in evaluate.split_cases(cases, "dev")]
+    for kind in {c.kind for c in cases}:
+        in_dev = sum(c.kind == kind for c in dev)
+        in_test = sum(c.kind == kind for c in test)
+        assert abs(in_dev - in_test) <= 1
+    assert [c.id for c in evaluate.select_cases(cases, split="test")] == [c.id for c in test]
+    with pytest.raises(ValueError):
+        evaluate.split_cases(cases, "all")

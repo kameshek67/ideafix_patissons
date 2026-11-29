@@ -21,7 +21,11 @@ delta, без оговорки notice) уходит в историю как с�
 (ответ показывается только целиком, после проверки) и до конца ответа.
 
 Флаги: --provider (профиль из OLYMP_LLM_PROFILES или `stub`), --model, --set, --only, --limit,
---pause, --out отчёт.json, --compare старый.json, --price-in/--price-out (за миллион токенов).
+--split dev|test, --pause, --out отчёт.json, --compare старый.json, --price-in/--price-out
+(за миллион токенов).
+
+Разбиение dev/test (`split_cases`): половина вопросов каждого вида, фиксированный seed. Промпт и код
+подбирают только по dev, а честную цифру даёт test, который при подборе не смотрят.
 Без --provider берутся настройки OLYMP_LLM_*. В CI проверяется только цепочка на подставной
 модели.
 """
@@ -30,6 +34,7 @@ import argparse
 import asyncio
 import json
 import math
+import random
 import sys
 import time
 from collections.abc import AsyncIterator
@@ -78,6 +83,8 @@ CASE_FIELDS = {
     "about",
 }
 # пороги включения помощника (docs/plan.md, «Качество помощника»)
+SPLIT_SEED = 2911
+SPLITS = ("dev", "test")
 GATE_OTHER_ERRORS = 0.05
 GATE_P95_SECONDS = 20.0
 ERROR_KINDS = ("entity", "number", "role", "benefit_type", "threshold", "not_listed")
@@ -612,7 +619,24 @@ def compare(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     return lines
 
 
-def select_cases(cases: list[Case], only: str = "", limit: int = 0) -> list[Case]:
+def split_cases(cases: list[Case], part: str, seed: int = SPLIT_SEED) -> list[Case]:
+    """Половина набора: dev или test. Вопросы каждого вида делятся поровну (нечётный лишний —
+    попеременно то в dev, то в test по порядку видов), порядок внутри вида случайный, но
+    фиксированный seed. Разбиение зависит только от id и вида: пересборка ожиданий его не меняет."""
+    if part not in SPLITS:
+        raise ValueError(f"разбиение {part!r}: нужно одно из {SPLITS}")
+    kinds = sorted({case.kind for case in cases})
+    dev: set[str] = set()
+    for number, kind in enumerate(kinds):
+        ids = sorted(case.id for case in cases if case.kind == kind)
+        random.Random(f"{seed}:{kind}").shuffle(ids)
+        dev.update(ids[: (len(ids) + (number % 2 == 0)) // 2])
+    return [case for case in cases if (case.id in dev) == (part == "dev")]
+
+
+def select_cases(cases: list[Case], only: str = "", limit: int = 0, split: str = "") -> list[Case]:
+    if split:
+        cases = split_cases(cases, split)
     if only:
         wanted = {item.strip() for item in only.split(",") if item.strip()}
         cases = [case for case in cases if case.id in wanted]
@@ -670,6 +694,7 @@ async def main() -> int:
     parser.add_argument("--model", help="подменить модель профиля или OLYMP_LLM_MODEL")
     parser.add_argument("--only", default="", help="id случаев через запятую")
     parser.add_argument("--limit", type=int, default=0, help="сколько случаев прогнать")
+    parser.add_argument("--split", choices=SPLITS, help="только половину набора: dev или test")
     parser.add_argument("--pause", type=float, default=4, help="пауза между случаями, секунд")
     parser.add_argument("--price-in", type=float, help="цена миллиона токенов запроса")
     parser.add_argument("--price-out", type=float, help="цена миллиона токенов ответа")
@@ -698,7 +723,7 @@ async def main() -> int:
     price_out = args.price_out if args.price_out is not None else profile and profile.price_out
 
     paths = args.set or DEFAULT_SETS
-    cases = select_cases(load_cases(*paths), args.only, args.limit)
+    cases = select_cases(load_cases(*paths), args.only, args.limit, args.split or "")
     factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
     data = await run(
         cases,

@@ -23,6 +23,7 @@ from olymp_api.settings import Settings
 
 from .claims import is_advice
 from .evaluate import (
+    SPLITS,
     TESTS,
     Case,
     Outcome,
@@ -30,6 +31,7 @@ from .evaluate import (
     judge,
     load_cases,
     report,
+    split_cases,
 )
 from .expectations import Assessment, assess
 from .factcheck import Entity, Violation, Vocabulary, load_vocabulary, university_names
@@ -90,7 +92,10 @@ def turn_of(row: dict[str, Any]) -> TurnResult:
 
 
 def rescore(
-    data: dict[str, Any], cases: Sequence[Case], vocab: Vocabulary | None = None
+    data: dict[str, Any],
+    cases: Sequence[Case],
+    vocab: Vocabulary | None = None,
+    split: str = "",
 ) -> dict[str, Any]:
     """Заново сверить сохранённые ответы с ожиданиями и пересчитать метрики отчёта.
 
@@ -99,7 +104,10 @@ def rescore(
     by_id = {case.id: case for case in cases}
     vocab = vocab or vocabulary(cases)
     outcomes: list[Outcome] = []
+    part = {case.id for case in split_cases(list(cases), split)} if split else set(by_id)
     for saved in data["cases"]:
+        if saved["id"] not in part:
+            continue
         case = by_id.get(saved["id"])
         if case is None:
             raise ValueError(f"нет ожиданий для случая {saved['id']}")
@@ -193,9 +201,11 @@ def cases_from(data: dict[str, Any]) -> list[Case]:
     return load_cases(*(paths or [TESTS / "assistant_cases.jsonl"]))
 
 
-def rescore_file(path: Path, out: Path, vocab: Vocabulary | None = None) -> dict[str, Any]:
+def rescore_file(
+    path: Path, out: Path, vocab: Vocabulary | None = None, split: str = ""
+) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    fresh = rescore(data, cases_from(data), vocab)
+    fresh = rescore(data, cases_from(data), vocab, split)
     out.write_text(json.dumps(fresh, ensure_ascii=False, indent=1), encoding="utf-8")
     return fresh
 
@@ -224,9 +234,12 @@ def main() -> int:
         action="store_true",
         help="словарь названий из базы (OLYMP_DATABASE_URL), а не из ожиданий набора",
     )
+    parser.add_argument(
+        "--split", choices=SPLITS, help="пересчитать только половину набора: dev или test"
+    )
     args = parser.parse_args()
     vocab = asyncio.run(database_vocabulary()) if args.database else None
-    fresh = rescore_file(args.report, args.out, vocab)
+    fresh = rescore_file(args.report, args.out, vocab, args.split or "")
     print(f"{args.out}: пройдено {fresh['summary']['passed']}/{fresh['summary']['cases']}")
     if args.summary:
         paths = sorted(args.out.parent.glob("*-rescored.json"))
