@@ -346,7 +346,9 @@ def database_metrics(
     total = {
         k: sum(x[k] for x in visible) for k in ("rows", "with_quote", "with_source", "with_both")
     }
-    universities = one("SELECT count(*) FROM universities")
+    # вузы из панели мониторинга без таблицы льгот в охват не входят: они только в справочнике
+    universities = one("SELECT count(*) FROM universities WHERE source = 'benefits'")
+    directory = one("SELECT count(*) FROM universities")
     with_document = one(
         """SELECT count(DISTINCT p.university_id) FROM benefits b
            JOIN programs p ON p.id = b.program_id WHERE b.layer = 'document'"""
@@ -365,6 +367,7 @@ def database_metrics(
     prize = prize_2027(load_links(conn))
     return {
         "universities": universities,
+        "universities_in_directory": directory,
         "programs": one("SELECT count(*) FROM programs"),
         "olympiads": one("SELECT count(*) FROM olympiads"),
         "benefit_rows": {

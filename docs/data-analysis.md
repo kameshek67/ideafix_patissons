@@ -195,6 +195,6 @@ just analysis --old-db-url postgresql+psycopg://olymp:olymp@localhost:5432/olymp
 just analysis --monitoring /путь/к/panel.xlsx
 ```
 
-Без `--monitoring` раздел `monitoring` в `results.json` остаётся прежним. Связка «наш вуз — ID панели» лежит в `data/monitoring/universities.csv`; новый вуз в базе нужно сопоставить вручную. Код раздела — `monitoring.py`, тесты — `workers/tests/test_monitoring.py`.
+Без `--monitoring` раздел `monitoring` в `results.json` остаётся прежним. Связка «наш вуз — ID панели» лежит в `data/monitoring/universities.csv`; новый вуз в базе нужно сопоставить вручную. Остальные организации панели (501 головная и 137 филиалов; в базе уже 49 из них) лежат в `data/monitoring/universities_all.csv`: название выводится из официального правилами в `monitoring_universities.py`, исключения — в его таблицах. Код раздела — `monitoring.py`, тесты — `workers/tests/test_monitoring.py`.
 
 Без `--old-db-url` п. 2 считается по основной базе и даёт заниженное число совпадений. Код — в `backend/workers/src/olymp_workers/analysis.py`, графики — в `analysis_charts.py`, тест — `workers/tests/test_analysis.py`.

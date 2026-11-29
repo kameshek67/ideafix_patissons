@@ -81,6 +81,7 @@ from .rsosh import apply_list as apply_rsosh_list
 from .rsosh import load as load_rsosh
 from .tables import clear_tables
 from .tls import is_web_url
+from .university_catalog import load_catalog, region_group
 from .university_pages import PAGES
 
 REPO = Path(__file__).resolve().parents[4]
@@ -1311,6 +1312,12 @@ class Ingestor:
         extra = load_extra_points(self.conn, DATA_DIR)
         log(f"      баллы за ИД: правил {extra['rules']}, лимитов {extra['limits']}")
 
+        catalog = load_catalog(self.conn, DATA_DIR)
+        log(
+            f"      вузы из панели мониторинга: {catalog['rows']} в справочнике, "
+            f"добавлено без таблицы льгот {catalog['added']}"
+        )
+
         intake = load_intake(self.conn, DATA_DIR)
         log(f"      набор олимпиадников: строк {intake['rows']}, вузов {intake['universities']}")
 
@@ -1492,12 +1499,7 @@ class Ingestor:
     # -- университеты -----------------------------------------------------
     @staticmethod
     def region_group(region: str) -> str:
-        r = clean_text(region)
-        if "Москва" in r and "область" not in r.lower():
-            return "Москва"
-        if "Петербург" in r:
-            return "Санкт-Петербург"
-        return "Регионы"
+        return region_group(clean_text(region))
 
     @staticmethod
     def short_university(name: str) -> str:
@@ -2603,7 +2605,9 @@ class Ingestor:
             self.sheet_log,
         )
         counts = {
-            "universities": "SELECT COUNT(*) FROM universities",
+            # вузы с данными о льготах; вузы из панели мониторинга считаются отдельно
+            "universities": "SELECT COUNT(*) FROM universities WHERE source = 'benefits'",
+            "universities_directory": "SELECT COUNT(*) FROM universities",
             "programs": "SELECT COUNT(*) FROM programs",
             # raw — исходные тексты, уже разложенные в строки; в витрине их нет
             "benefits": "SELECT COUNT(*) FROM benefits WHERE layer <> 'raw'",

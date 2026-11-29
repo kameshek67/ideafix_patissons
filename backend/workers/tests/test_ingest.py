@@ -34,8 +34,11 @@ from olymp_workers.olympiad_cards import CARDS_FILE, load_olympiad_cards
 #  - R4: документы ТГУ и СПбГУПТД (их заводит слой document; записи «все олимпиады перечня» раскрываются
 #    по профилю): +9562 строки (ТГУ 6665, СПбГУПТД 2897), вузов 44 -> 46, направлений 1097 -> 1207,
 #    documents_added 19274.
+#  - вузы из панели мониторинга (data/monitoring/universities_all.csv): +589 вузов без таблицы льгот
+#    (501 головных и 137 филиалов панели минус 49 уже в базе), строк льгот и направлений они не дают.
 EXPECTED = {
     "universities": "46",
+    "universities_directory": "635",
     "programs": "1207",
     "benefits": "72837",
     "benefits_bvi": "45583",
@@ -74,7 +77,9 @@ def test_no_dangling_links(built_database_url: str) -> None:
 def test_every_program_has_source(built_database_url: str) -> None:
     with psycopg.connect(psycopg_dsn(built_database_url)) as conn:
         missing = conn.execute("SELECT COUNT(*) FROM programs WHERE source_url = ''").fetchone()
-        pages = conn.execute("SELECT COUNT(*) FROM universities WHERE docs_url = ''").fetchone()
+        pages = conn.execute(
+            "SELECT COUNT(*) FROM universities WHERE docs_url = '' AND source = 'benefits'"
+        ).fetchone()
     assert missing == (0,)
     assert pages == (0,)
 

@@ -44,6 +44,9 @@ NAMING = {
 
 BENEFIT_TYPES = ("БВИ", "100 баллов", "Особое право (БВИ/100)", "Фаст-трек", "ИД (доп. баллы)")
 LAYERS = ("summary", "detailed", "derived", "raw", "document")
+# откуда вуз в справочнике: benefits — из таблицы льгот, monitoring — из панели мониторинга вузов
+# (вуз без таблицы: льгот по нему в базе нет, а не «льготы нет»)
+UNIVERSITY_SOURCES = ("benefits", "monitoring")
 
 CText = Text(collation="C")
 
@@ -70,6 +73,10 @@ def _in(values: tuple[str, ...]) -> str:
 
 class University(Base):
     __tablename__ = "universities"
+    __table_args__ = (
+        CheckConstraint(f"source IN ({_in(UNIVERSITY_SOURCES)})", name="source"),
+        Index(None, "head_id"),
+    )
 
     id: Mapped[int] = _pk()
     name: Mapped[str] = mapped_column(CText, unique=True)
@@ -86,6 +93,11 @@ class University(Base):
     docs_title: Mapped[str] = _text()
     # укрупнённый фильтр для фронта: Москва / Санкт-Петербург / Регионы
     region_group: Mapped[str] = _text("Регионы")
+    source: Mapped[str] = _text("benefits")
+    # ID организации в панели мониторинга (data/monitoring/universities_all.csv), если он один
+    panel_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    # головной вуз, если это филиал
+    head_id: Mapped[int | None] = mapped_column(ForeignKey("universities.id", ondelete="SET NULL"))
 
 
 class Program(Base):

@@ -54,6 +54,12 @@
   сводной панели «Мониторинг эффективности вузов» его строит `olymp-analysis --monitoring`),
   связка с панелью — `data/monitoring/universities.csv`. Загружает `olymp-ingest` в `university_intake`,
   API отдаёт строку последнего года в карточке и списке вуза (`intake`).
+- Справочник всех государственных вузов и филиалов панели: `data/monitoring/universities_all.csv`
+  (собирает `olymp-monitoring-universities путь/к/panel.xlsx`). `olymp-ingest` заводит из него вузы,
+  которых нет в базе, как «вузы без таблицы» (`universities.source = 'monitoring'`, направлений и строк
+  льгот нет) и проставляет филиалам головной вуз (`head_id`). На сайте такой вуз открывается экраном
+  «Пока нет информации о льготах», ссылку на документ можно предложить; `/v1/quality` считает
+  `directory` (всего в справочнике) отдельно от вузов с льготами.
 - Карточки олимпиад: `data/olympiad_cards.json`; черновики для них делает `olymp-ai-cards`.
 
 Таблицы пользователей и жалоб (`max_users`, `user_diplomas`, `user_ege_scores`, `share_links`,

@@ -234,7 +234,9 @@ def test_committed_files_are_consistent() -> None:
 def test_mapping_covers_the_database_and_intake_is_loaded(built_database_url: str) -> None:
     mapping = mon.load_mapping(DATA / "monitoring" / "universities.csv")
     with psycopg.connect(psycopg_dsn(built_database_url)) as conn:
-        names = {r[0] for r in conn.execute("SELECT name FROM universities")}
+        names = {
+            r[0] for r in conn.execute("SELECT name FROM universities WHERE source = 'benefits'")
+        }
         loaded = conn.execute("SELECT COUNT(*) FROM university_intake").fetchone()[0]
     assert {m["university"] for m in mapping} == names
     with (DATA / "monitoring" / "olympiad_intake.csv").open(encoding="utf-8", newline="") as fh:

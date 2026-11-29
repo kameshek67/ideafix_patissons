@@ -342,7 +342,7 @@ def coverage(conn: psycopg.Connection[Any]) -> dict[str, Any]:
                FROM passages GROUP BY source_type ORDER BY source_type"""
         )
         kinds = cur.fetchall()
-        cur.execute("SELECT count(*) FROM universities")
+        cur.execute("SELECT count(*) FROM universities WHERE source = 'benefits'")
         universities = cur.fetchone()
         cur.execute(
             """SELECT count(DISTINCT d.university_id) FROM university_documents d

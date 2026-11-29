@@ -311,7 +311,10 @@ def validate_sources(conn: psycopg.Connection, r: Report) -> None:
     def one(sql, *p):
         return conn.execute(sql, p or None).fetchone()[0]
 
-    no_page = q("SELECT name FROM universities WHERE docs_url = '' ORDER BY name")
+    # вузы из панели мониторинга (source = 'monitoring') без таблицы льгот: страницы у них нет
+    no_page = q(
+        "SELECT name FROM universities WHERE docs_url = '' AND source = 'benefits' ORDER BY name"
+    )
     r.check(
         bool(no_page),
         ERROR,
@@ -330,7 +333,7 @@ def validate_sources(conn: psycopg.Connection, r: Report) -> None:
 
     total_docs = one("SELECT COUNT(*) FROM university_documents")
     with_docs = one("""SELECT COUNT(DISTINCT university_id) FROM university_documents""")
-    total_unis = one("SELECT COUNT(*) FROM universities")
+    total_unis = one("SELECT COUNT(*) FROM universities WHERE source = 'benefits'")
     r.add(
         INFO,
         f"Файлов найдено автоматически: {total_docs} у {with_docs} из {total_unis} вузов",

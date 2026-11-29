@@ -40,6 +40,7 @@ olymp-export-dataset = "olymp_workers.export_dataset:main"
 olymp-passages = "olymp_workers.passages:main"
 olymp-analysis = "olymp_workers.analysis:main"
 olymp-metrics = "olymp_workers.metrics:main"
+olymp-monitoring-universities = "olymp_workers.monitoring_universities:main"
 
 [build-system]
 requires = ["hatchling"]
