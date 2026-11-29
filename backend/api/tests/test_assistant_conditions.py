@@ -146,10 +146,13 @@ async def test_universities_come_with_conditions(session: AsyncSession) -> None:
         assert university["benefits"]
         assert len(university["directions"]) <= tools.PROGRAMS_PER_UNIVERSITY
         for group in university["directions"]:
-            assert group["programs"]
-            assert group["conditions"], "вуз без условий: модель опять ответит «порога нет»"
-    lines = [c for u in universities for g in u["directions"] for c in g["conditions"]]
+            assert group["facts"], "вуз без условий: модель опять ответит «порога нет»"
+    lines = [c for u in universities for g in u["directions"] for c in g["facts"]]
     assert any("ЕГЭ" in line and "≥" in line for line in lines)
+    # строка готова к переносу в ответ: вуз и направление уже в ней
+    for university in universities:
+        for group in university["directions"]:
+            assert all(line.startswith(university["university"] + " · ") for line in group["facts"])
     assert len(raw.content.encode()) <= MAX_CONDITIONS_BYTES
     # id вузов и направлений теперь можно передать в benefit_conditions
     assert {u["university_id"] for u in universities} <= ctx.universities
@@ -187,7 +190,7 @@ async def test_benefit_conditions_by_university(session: AsyncSession) -> None:
         ctx, "benefit_conditions", olympiad_id=olympiad, university_id=university
     )
     assert result["programs"]
-    assert all(p["conditions"] for p in result["programs"])
+    assert all(p["facts"] for p in result["programs"])
     assert len(raw.content.encode()) <= MAX_CONDITIONS_BYTES
 
 
@@ -197,7 +200,7 @@ async def test_olympiads_for_program_have_conditions(session: AsyncSession) -> N
         ctx, "olympiads_for_program", university="вшэ", program_query="прикладная"
     )
     assert result["olympiads"]
-    assert all(o["conditions"] for o in result["olympiads"])
+    assert all(o["facts"] for o in result["olympiads"])
     assert result["data_year"] == 2026
     assert ctx.programs == {result["program_id"]}
     assert len(raw.content.encode()) <= MAX_CONDITIONS_BYTES
@@ -208,7 +211,7 @@ async def test_olympiads_for_program_have_conditions(session: AsyncSession) -> N
         olympiad_id=result["olympiads"][0]["olympiad_id"],
         program_id=result["program_id"],
     )
-    assert pair["programs"][0]["conditions"]
+    assert pair["programs"][0]["facts"]
 
 
 async def test_benefit_conditions_rejects_foreign_ids(session: AsyncSession) -> None:
@@ -287,4 +290,31 @@ async def test_condition_results_stay_under_limit(session: AsyncSession, query: 
     result, raw = await call(ctx, "universities_for_olympiad", olympiad_id=olympiad)
     assert len(raw.content.encode()) <= MAX_CONDITIONS_BYTES
     assert result["universities"], "после усечения должен остаться хотя бы один вуз с условиями"
-    assert result["universities"][0]["directions"][0]["conditions"]
+    assert result["universities"][0]["directions"][0]["facts"]
+
+
+async def test_university_without_program_query_lists_its_olympiads(session: AsyncSession) -> None:
+    """«Какие олимпиады принимает вуз»: без направления — олимпиады вуза, головной вуз, не филиалы."""
+    ctx = ToolContext(session=session, diplomas=[])
+    result, raw = await call(ctx, "olympiads_for_program", university="МИФИ", program_query="")
+    assert "филиал" not in result["university"]
+    assert len(result["olympiads"]) >= 3
+    assert all(
+        o["facts"] and o["facts"][0].startswith(result["university"]) for o in result["olympiads"]
+    )
+    assert {o["olympiad_id"] for o in result["olympiads"]} <= ctx.olympiads
+    assert len(raw.content.encode()) <= MAX_CONDITIONS_BYTES
+    # направления с таким названием нет — тоже олимпиады вуза, а не «нет данных»
+    other, _ = await call(
+        ctx, "olympiads_for_program", university="МИФИ", program_query="кулинария"
+    )
+    assert other["olympiads"]
+
+
+def test_truncated_university_name_is_replaced_by_full() -> None:
+    cut = {
+        "short_name": "Санкт-Петербургский горный универ…",
+        "name": "Санкт-Петербургский горный университет",
+    }
+    assert tools.university_name(cut) == "Санкт-Петербургский горный университет"
+    assert tools.university_name({"short_name": "МГУ", "name": "Московский университет"}) == "МГУ"

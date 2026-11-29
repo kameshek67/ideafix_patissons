@@ -267,7 +267,7 @@ async def test_diplomas_go_to_prompt_without_raw_strings() -> None:
     specs = ["высшаяпроба.математика.w.11.2025", "всош.физика.p.10.2026"]
     await harness.post(diplomas=specs)
     system = harness.fake.requests[0]["messages"][0]["content"]
-    assert prompt.PROMPT_VERSION == "9"
+    assert prompt.PROMPT_VERSION == "10"
     assert "Дипломы ученика (2)" in system
     assert "- высшаяпроба / математика, победитель, 11 класс, 2025" in system
     assert "- всош / физика, призёр, 10 класс, 2026" in system

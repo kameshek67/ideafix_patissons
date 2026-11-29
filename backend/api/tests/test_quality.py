@@ -8,6 +8,7 @@ import httpx
 import psycopg
 import pytest
 from olymp_db.session import psycopg_dsn
+from olymp_domain.admission_rules import data_dir
 
 
 async def get_quality(client: httpx.AsyncClient) -> dict:
@@ -155,7 +156,11 @@ async def test_rag_reach_and_monitoring_from_files(client: httpx.AsyncClient) ->
     assert rag["coverage"]["passages"] and rag["coverage"]["universities_with_documents"]
     assert data["reach"]["universities"] == 46 and data["reach"]["benefit_rows"] > 50000
     assert 0.5 < data["monitoring"]["share"] < 1 and data["monitoring"]["year"] >= 2024
-    assert data["assistant"]["error_share_raw"] > data["assistant"]["error_share"]
+    summary = json.loads((data_dir() / "eval" / "assistant" / "summary.json").read_text("utf-8"))
+    if summary["selected"] is None:  # ни одна модель не прошла порог включения: карточки нет
+        assert data["assistant"] is None
+    else:
+        assert data["assistant"]["error_share_raw"] > data["assistant"]["error_share"]
 
 
 async def test_rag_without_baseline_and_broken_files(

@@ -171,6 +171,26 @@ def test_quality_summary_marks_past_runs_of_same_model(tmp_path: Path) -> None:
     assert data["selected"] == "model-a" and data["summary"]["passed_share"] == 0.69
 
 
+def test_quality_summary_tells_apart_two_past_runs_of_one_day(tmp_path: Path) -> None:
+    paths = []
+    for name, date in (
+        ("a", "2026-11-28T21:51:00+00:00"),
+        ("b", "2026-11-28T22:24:00+00:00"),
+        ("c", "2026-11-29T10:17:00+00:00"),
+    ):
+        saved = {
+            "date": date,
+            "model": "model-a",
+            "summary": {"cases": 70, "passed_share": 0.7, "cost_per_answer": 0.001},
+            "gate": {"passed": True},
+        }
+        path = tmp_path / f"{name}-rescored.json"
+        path.write_text(json.dumps(saved), encoding="utf-8")
+        paths.append(path)
+    names = [m["model"] for m in rescore.quality_summary(paths)["models"]]
+    assert len(set(names)) == 3 and names[-1] == "model-a"
+
+
 def test_split_cases_is_stable_and_stratified() -> None:
     cases = evaluate.load_cases(*evaluate.DEFAULT_SETS)
     dev = evaluate.split_cases(cases, "dev")

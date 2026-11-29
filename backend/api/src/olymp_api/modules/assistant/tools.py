@@ -31,11 +31,13 @@ from olymp_api.db import fetch_all, fetch_one
 from olymp_api.modules.achievements import service as achievements
 from olymp_api.modules.catalog import service as catalog
 from olymp_api.modules.search import service as search
+from olymp_api.olympiads import BENEFIT_FIELDS, serialize_benefit
 
 from .conditions import (
     BY_PROFILE_LEGEND,
     DATA_NOTICE,
     DATA_YEAR,
+    Summary,
     squeeze,
     summarize,
 )
@@ -44,13 +46,14 @@ log = structlog.get_logger()
 
 MAX_RESULT_BYTES = 4096
 # ответы с условиями льгот длиннее: пять вузов с условиями полезнее двенадцати без них
-MAX_CONDITIONS_BYTES = 8192
+MAX_CONDITIONS_BYTES = 10240
 MAX_REFERENCE_BYTES = 10240
 UNIVERSITIES_SHOWN = 8  # вузов с условиями; остальные — только названием
 PROGRAMS_PER_UNIVERSITY = 3
 LINES_PER_PROGRAM = 3
 LINES_PER_OLYMPIAD = 3
 OLYMPIADS_FOR_PROGRAM = 8
+OLYMPIADS_FOR_UNIVERSITY = 12
 LINES_PER_PAIR = 12
 PAIR_PROGRAMS = 6
 OTHER_UNIVERSITIES = 8
@@ -157,7 +160,9 @@ def optional_int(args: dict[str, Any], key: str) -> int | None:
 
 
 def university_name(u: dict[str, Any]) -> str:
-    return str(u.get("short_name") or u.get("name") or "")
+    """Короткое название вуза; обрезанное в базе («Санкт-Петербургский горный универ…») — полное."""
+    short = str(u.get("short_name") or "")
+    return str(u.get("name") or short) if short.endswith("…") or not short else short
 
 
 def no_data(u: dict[str, Any]) -> dict[str, bool]:
@@ -331,17 +336,31 @@ def with_notice(payload: dict[str, Any], by_profile: bool) -> dict[str, Any]:
     return payload
 
 
-def condition_groups(programs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
-    """Направления вуза с одинаковыми условиями сливаются в одну запись: так короче."""
-    merged: dict[tuple[Any, ...], dict[str, Any]] = {}
+def direction_label(names: list[str]) -> str:
+    """Направления группы одной строкой: первые два, остальные числом."""
+    shown = "; ".join(squeeze(name, 60) for name in names[:2])
+    return f"{shown} и ещё {len(names) - 2}" if len(names) > 2 else shown
+
+
+def condition_groups(
+    programs: list[dict[str, Any]], university: str
+) -> tuple[list[dict[str, Any]], bool]:
+    """Направления вуза с одинаковыми условиями сливаются в одну запись: так короче. Строки
+    условий готовые (`facts`): вуз · направления · льгота · кому · класс · порог ЕГЭ. Олимпиада
+    в строке не повторяется: она одна на весь ответ инструмента."""
+    merged: dict[tuple[Any, ...], tuple[Summary, list[str]]] = {}
     by_profile = False
     for program in programs:
         summary = summarize(program["benefits"], LINES_PER_PROGRAM)
         by_profile = by_profile or summary.by_profile
         key = (tuple(summary.lines), summary.conflict, summary.more)
-        entry = merged.setdefault(key, {"programs": [], **summary.as_fields()})
-        entry["programs"].append(squeeze(program["program"]["faculty_or_direction"], 120))
-    return list(merged.values()), by_profile
+        names = merged.setdefault(key, (summary, []))[1]
+        names.append(squeeze(program["program"]["faculty_or_direction"], 120))
+    groups = [
+        summary.fact_fields(f"{university} · {direction_label(names)}")
+        for summary, names in merged.values()
+    ]
+    return groups, by_profile
 
 
 def program_source(program: dict[str, Any]) -> dict[str, Any] | None:
@@ -390,7 +409,7 @@ async def universities_for_olympiad(ctx: ToolContext, args: dict[str, Any]) -> T
         # сначала направления, где есть БВИ; порядок остальных сохраняется
         ranked = sorted(result["programs"], key=lambda p: "БВИ" not in p["types"])
         shown = ranked[:PROGRAMS_PER_UNIVERSITY]
-        groups, derived = condition_groups(shown)
+        groups, derived = condition_groups(shown, name)
         by_profile = by_profile or derived
         items.append(
             {
@@ -494,16 +513,84 @@ async def olympiad_card(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
     )
 
 
+async def university_olympiads(ctx: ToolContext, university: dict[str, Any]) -> ToolResult:
+    """Олимпиады вуза в целом: те, что вуз назвал прямо, и охватывающие больше направлений первыми."""
+    name = university_name(university)
+    ranked = await fetch_all(
+        ctx.session,
+        """SELECT o.id, o.short_name, count(DISTINCT p.id) AS programs,
+                  count(*) FILTER (WHERE b.layer <> 'derived') AS direct,
+                  bool_or(b.benefit_type = 'БВИ') AS bvi
+           FROM benefits b
+                JOIN programs p ON p.id = b.program_id
+                JOIN benefit_olympiads bo ON bo.benefit_id = b.id
+                JOIN olympiads o ON o.id = bo.olympiad_id
+           WHERE p.university_id = :university AND b.layer <> 'raw'
+           GROUP BY o.id, o.short_name
+           ORDER BY (count(*) FILTER (WHERE b.layer <> 'derived') > 0) DESC, bool_or(b.benefit_type = 'БВИ') DESC,
+                    count(DISTINCT p.id) DESC, o.id
+           LIMIT :limit""",
+        {"university": university["id"], "limit": OLYMPIADS_FOR_UNIVERSITY},
+    )
+    rows = await fetch_all(
+        ctx.session,
+        f"""SELECT {BENEFIT_FIELDS}, bo.olympiad_id
+            FROM benefits b
+                 JOIN programs p ON p.id = b.program_id
+                 JOIN benefit_olympiads bo ON bo.benefit_id = b.id
+            WHERE p.university_id = :university AND b.layer <> 'raw'
+                  AND bo.olympiad_id = ANY(:ids)""",
+        {"university": university["id"], "ids": [r["id"] for r in ranked]},
+    )
+    of: dict[int, list[dict[str, Any]]] = {}
+    for row in rows:
+        of.setdefault(row["olympiad_id"], []).append(serialize_benefit(row))
+    ctx.olympiads.update(r["id"] for r in ranked)
+    ctx.universities.add(university["id"])
+    items, by_profile = [], False
+    for r in ranked:
+        summary = summarize(of.get(r["id"], []), LINES_PER_OLYMPIAD)
+        by_profile = by_profile or summary.by_profile
+        items.append(
+            {
+                "olympiad_id": r["id"],
+                "olympiad": r["short_name"],
+                "programs": r["programs"],
+                **summary.fact_fields(f"{name} · {r['short_name']}"),
+            }
+        )
+    payload: dict[str, Any] = {
+        "university": name,
+        "university_id": university["id"],
+        "olympiads_shown": len(items),
+        "olympiads": items,
+        "hint": (
+            "это олимпиады вуза в целом; условия по конкретному направлению — "
+            "olympiads_for_program с program_query, по паре — benefit_conditions"
+        ),
+    }
+    if not items:
+        payload["note"] = NO_DATA
+    return ToolResult(
+        compact(with_notice(payload, by_profile), "olympiads", MAX_CONDITIONS_BYTES),
+        entities=[
+            entity("university", university["id"], name, None, str(university.get("name") or "")),
+            *[entity("olympiad", r["id"], r["short_name"]) for r in ranked],
+        ],
+    )
+
+
 async def olympiads_for_program(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
     needle = squash(str(args.get("university") or ""))
     query = str(args.get("program_query") or "").strip()
     query_key = squash(query)
-    if len(needle) < 2 or not query_key:
-        raise ValueError("нужны university и program_query")
+    if len(needle) < 2:
+        raise ValueError("нужен university")
     universities = (await catalog.universities(ctx.session, None, None))["items"]
     exact = [u for u in universities if squash(u["short_name"] or "") == needle]
     near = [u for u in universities if needle in squash(f"{u['short_name']} {u['name']}")]
-    matched = exact or near
+    # головной вуз раньше филиалов («НИЯУ МИФИ» раньше «НИЯУ МИФИ — филиалы»), порядок каталога прежний
+    matched = exact or sorted(near, key=lambda u: " — " in str(u["short_name"] or u["name"]))
     if not matched:
         return ToolResult(dumps({"note": f"Вуз не найден. {NO_DATA}"}))
     university = matched[0]
@@ -524,6 +611,8 @@ async def olympiads_for_program(ctx: ToolContext, args: dict[str, Any]) -> ToolR
                 }
             ],
         )
+    if not query_key:
+        return await university_olympiads(ctx, university)
     programs = (await catalog.programs(ctx.session, university["id"], None, 1000))["items"]
     fitting = [
         p
@@ -532,11 +621,7 @@ async def olympiads_for_program(ctx: ToolContext, args: dict[str, Any]) -> ToolR
         or query == p["code"]
     ]
     if not fitting:
-        return ToolResult(
-            dumps(
-                {"university": university_name(university), "note": f"Нет направления. {NO_DATA}"}
-            )
-        )
+        return await university_olympiads(ctx, university)
     program = max(fitting, key=lambda p: p["benefits"])
     data = await search.by_program(ctx.session, program["id"])
     # строки условий каждой олимпиады; одна строка вуза может относиться к нескольким олимпиадам
@@ -564,7 +649,7 @@ async def olympiads_for_program(ctx: ToolContext, args: dict[str, Any]) -> ToolR
                 "olympiad_id": o["id"],
                 "olympiad": o["short_name"],
                 "types": o["types"],
-                **summary.as_fields(),
+                **summary.fact_fields(f"{name} · {o['short_name']} · {squeeze(title, 70)}"),
             }
         )
     payload: dict[str, Any] = {
@@ -647,7 +732,9 @@ async def benefit_conditions(ctx: ToolContext, args: dict[str, Any]) -> ToolResu
                 "program_id": meta["id"],
                 "program": squeeze(meta["faculty_or_direction"], 120),
                 "code": meta["code"],
-                **summary.as_fields(),
+                **summary.fact_fields(
+                    f"{name} · {olympiad['short_name']} · {squeeze(meta['faculty_or_direction'], 70)}"
+                ),
                 "document": squeeze(meta["source_title"] or first.get("source_title"), 120),
             }
             if meta.get("note"):
@@ -913,17 +1000,18 @@ TOOLS: list[dict[str, Any]] = [
             "olympiad_id": _INTEGER,
             "profile_id": _INTEGER,
             "benefit_type": _BENEFIT,
-            "region": _STRING,
+            "region": {"type": "string", "enum": ["Москва", "Санкт-Петербург", "Регионы"]},
         },
         "olympiad_id",
     ),
     _tool(
         "olympiads_for_program",
         "Какие олимпиады дают льготы на направление вуза, с условиями каждой: кому, класс, "
-        "предмет и порог ЕГЭ.",
+        "предмет и порог ЕГЭ. program_query — часть названия или код направления; без него (или "
+        "если такого направления нет) вернёт олимпиады вуза в целом: на вопросы «какие олимпиады "
+        "принимает вуз», «что даёт вуз» вызывай сразу без program_query.",
         {"university": _STRING, "program_query": _STRING},
         "university",
-        "program_query",
     ),
     _tool(
         "benefit_conditions",

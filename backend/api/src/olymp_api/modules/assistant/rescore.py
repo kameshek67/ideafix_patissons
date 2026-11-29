@@ -166,10 +166,15 @@ def quality_summary(paths: Sequence[Path]) -> dict[str, Any]:
     for model, stamp in zip(models, stamps, strict=True):
         latest[model["model"]] = max(latest.get(model["model"], ""), stamp)
     current = []
+    names = {model["model"] for model in models}
     for model, stamp in zip(models, stamps, strict=True):
         current.append(stamp == latest[model["model"]])
         if stamp != latest[model["model"]]:
-            model["model"] = f"{model['model']} ({stamp[:10]})"
+            label = f"{model['model']} ({stamp[:10]})"
+            if label in names:  # два прошлых прогона за одни сутки: различаем по времени
+                label = f"{model['model']} ({stamp[:16].replace('T', ' ')})"
+            names.add(label)
+            model["model"] = label
     # выбираем только из прогонов на полном наборе: пять вопросов ничего не говорят о модели
     full = max((m["cases"] or 0 for m in models), default=0)
     # выбираем из последних прогонов каждой модели: прошлый прогон той же модели не побеждает

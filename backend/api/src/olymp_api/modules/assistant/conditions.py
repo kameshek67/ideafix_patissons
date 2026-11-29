@@ -172,6 +172,14 @@ class Summary:
             fields["more_conditions"] = self.more
         return fields
 
+    def fact_fields(self, subject: str) -> dict[str, Any]:
+        """Те же поля, но строки условий готовы к переносу в ответ: перед каждой — о чём она
+        (вуз · олимпиада · направление). Модель копирует такую строку целиком, а не собирает
+        вуз, вид льготы, «кому» и порог из разных мест."""
+        fields = self.as_fields()
+        lines = fields.pop("conditions")
+        return {"facts": [f"{subject} · {line}" for line in lines], **fields}
+
 
 def summarize(benefits: Sequence[dict[str, Any]], cap: int) -> Summary:
     """Строки условий по набору льгот одной программы (и олимпиады): без дублей, не больше cap.
