@@ -181,7 +181,7 @@ CI (`.github/workflows/ci.yml`) на каждый пуш и PR:
 ## Эталон и извлечение
 
 - `data/eval/extraction/` — размеченные документы (десять вузов) с цитатами и схема `schema.json`.
-- `data/eval/holdout/` — отложенные разметки тех же документов.
+- `data/eval/holdout/` — отложенные разметки тех же документов; `data/eval/holdout2/` — другие документы (ДВФУ, ННГУ, МИИТ, Герцена, ЧелГУ).
 - `data/extracted/` — результат `olymp-extract`.
 - `baseline-extract.json` и `baseline-xlsx.json` — метрики кода и старого XLSX для сравнения.
 

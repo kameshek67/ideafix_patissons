@@ -1,32 +1,32 @@
 {
  "database": {
-  "links": 71420,
-  "programs": 1112,
+  "links": 79745,
+  "programs": 1123,
   "universities": 37
  },
  "prize_2027": {
-  "bvi_rows": 45405,
-  "prize_bvi_rows": 36427,
-  "prize_bvi_programs": 781,
-  "to_hundred_rows": 33702,
-  "to_hundred_rows_share": 0.9252,
-  "to_hundred_programs": 532,
-  "to_hundred_programs_share": 0.6812,
-  "fully_to_hundred_programs": 201,
-  "fully_to_hundred_programs_share": 0.2574,
+  "bvi_rows": 53082,
+  "prize_bvi_rows": 37932,
+  "prize_bvi_programs": 860,
+  "to_hundred_rows": 34426,
+  "to_hundred_rows_share": 0.9076,
+  "to_hundred_programs": 543,
+  "to_hundred_programs_share": 0.6314,
+  "fully_to_hundred_programs": 131,
+  "fully_to_hundred_programs_share": 0.1523,
   "to_hundred_universities": 18,
-  "check_rows": 629,
-  "role_unstated_rows": 7971,
+  "check_rows": 929,
+  "role_unstated_rows": 14143,
   "to_hundred_links_by_kind": {
    "other": 25,
-   "rsosh": 33677
+   "rsosh": 34401
   },
   "top_universities": [
    {
     "name": "КФУ",
-    "programs": 122,
+    "programs": 133,
     "prize_programs": 134,
-    "share": 0.9104
+    "share": 0.9925
    },
    {
     "name": "Уральский федеральный университет…",
@@ -37,8 +37,8 @@
    {
     "name": "ТГУ",
     "programs": 70,
-    "prize_programs": 70,
-    "share": 1.0
+    "prize_programs": 75,
+    "share": 0.9333
    },
    {
     "name": "НИЯУ МИФИ — филиалы",
@@ -109,6 +109,12 @@
     "universities": 18
    },
    {
+    "name": "«Формула Единства»/«Третье тысячелетие»",
+    "programs": 361,
+    "rows": 551,
+    "universities": 16
+   },
+   {
     "name": "«Покори Воробьёвы горы!»",
     "programs": 345,
     "rows": 741,
@@ -127,22 +133,16 @@
     "universities": 18
    },
    {
+    "name": "НТО",
+    "programs": 306,
+    "rows": 5241,
+    "universities": 11
+   },
+   {
     "name": "«Шаг в будущее»",
     "programs": 305,
     "rows": 972,
     "universities": 17
-   },
-   {
-    "name": "Предметные олимпиады КФУ",
-    "programs": 300,
-    "rows": 769,
-    "universities": 16
-   },
-   {
-    "name": "«Физтех»",
-    "programs": 297,
-    "rows": 956,
-    "universities": 18
    }
   ]
  },
@@ -623,70 +623,86 @@
  "list_2026_27": {
   "olympiads_in_list_with_rows": 59,
   "olympiads_out_of_list_with_rows": 36,
-  "rsosh_rows": 66174,
-  "out_rows": 6893,
-  "out_rows_share": 0.1042,
-  "out_programs": 711,
+  "rsosh_rows": 73405,
+  "out_rows": 7734,
+  "out_rows_share": 0.1054,
+  "out_programs": 813,
   "out_universities": 30,
-  "bvi_out_rows": 4335,
-  "bvi_out_programs": 570,
-  "bvi_lost_programs": 3,
+  "bvi_out_rows": 5176,
+  "bvi_out_programs": 677,
+  "bvi_lost_programs": 7,
   "top": [
    {
     "name": "«Формула Единства»/«Третье тысячелетие»",
-    "rows": 1008,
-    "programs": 438,
+    "rows": 1246,
+    "programs": 615,
     "universities": 23,
-    "bvi_programs": 315,
-    "bvi_rows": 560
+    "bvi_programs": 492,
+    "bvi_rows": 798
    },
    {
     "name": "Вузовско-академическая (информатика)",
-    "rows": 426,
-    "programs": 337,
+    "rows": 451,
+    "programs": 362,
     "universities": 22,
-    "bvi_programs": 288,
-    "bvi_rows": 289
+    "bvi_programs": 313,
+    "bvi_rows": 314
    },
    {
     "name": "«Когнитивные технологии»",
-    "rows": 406,
-    "programs": 314,
+    "rows": 446,
+    "programs": 354,
     "universities": 21,
-    "bvi_programs": 258,
-    "bvi_rows": 264
+    "bvi_programs": 298,
+    "bvi_rows": 304
    },
    {
-    "name": "«Юниор»",
-    "rows": 530,
-    "programs": 216,
-    "universities": 15,
-    "bvi_programs": 213,
-    "bvi_rows": 502
+    "name": "«Финатлон»",
+    "rows": 324,
+    "programs": 307,
+    "universities": 18,
+    "bvi_programs": 276,
+    "bvi_rows": 278
    },
    {
     "name": "«Океан знаний»",
-    "rows": 694,
-    "programs": 414,
+    "rows": 780,
+    "programs": 476,
     "universities": 22,
-    "bvi_programs": 208,
-    "bvi_rows": 288
+    "bvi_programs": 270,
+    "bvi_rows": 374
+   },
+   {
+    "name": "«Юниор»",
+    "rows": 595,
+    "programs": 240,
+    "universities": 15,
+    "bvi_programs": 237,
+    "bvi_rows": 567
    },
    {
     "name": "«Робофест»",
-    "rows": 376,
-    "programs": 230,
+    "rows": 392,
+    "programs": 246,
     "universities": 20,
-    "bvi_programs": 206,
-    "bvi_rows": 274
+    "bvi_programs": 222,
+    "bvi_rows": 290
    },
    {
     "name": "«Твой путь в настоящую науку»",
-    "rows": 278,
-    "programs": 194,
+    "rows": 298,
+    "programs": 214,
     "universities": 19,
-    "bvi_programs": 172,
-    "bvi_rows": 179
+    "bvi_programs": 192,
+    "bvi_rows": 199
+   },
+   {
+    "name": "Оборонно-техническая",
+    "rows": 218,
+    "programs": 216,
+    "universities": 13,
+    "bvi_programs": 189,
+    "bvi_rows": 189
    },
    {
     "name": "Многопрофильная РТУ МИРЭА",
@@ -695,109 +711,113 @@
     "universities": 8,
     "bvi_programs": 164,
     "bvi_rows": 384
-   },
-   {
-    "name": "«САММАТ»",
-    "rows": 284,
-    "programs": 191,
-    "universities": 10,
-    "bvi_programs": 153,
-    "bvi_rows": 154
-   },
-   {
-    "name": "Оборонно-техническая",
-    "rows": 160,
-    "programs": 158,
-    "universities": 13,
-    "bvi_programs": 131,
-    "bvi_rows": 131
    }
   ]
  },
  "concentration": {
-  "bvi_links": 19555,
+  "bvi_links": 22522,
   "olympiads_with_bvi": 111,
-  "role_unstated_rows": 7971,
+  "role_unstated_rows": 14143,
   "top_olympiads": [
    {
     "name": "ВсОШ",
-    "links": 701
+    "links": 801
    },
    {
     "name": "«Высшая проба»",
-    "links": 600
-   },
-   {
-    "name": "Олимпиада СПбГУ",
-    "links": 541
+    "links": 661
    },
    {
     "name": "«Ломоносов»",
-    "links": 536
+    "links": 610
+   },
+   {
+    "name": "Олимпиада СПбГУ",
+    "links": 609
    },
    {
     "name": "МОШ",
-    "links": 513
+    "links": 589
    },
    {
     "name": "«Покори Воробьёвы горы!»",
-    "links": 452
+    "links": 524
    },
    {
-    "name": "Предметные олимпиады КФУ",
-    "links": 406
+    "name": "«Формула Единства»/«Третье тысячелетие»",
+    "links": 492
    },
    {
     "name": "Турнир Ломоносова",
-    "links": 397
+    "links": 475
+   },
+   {
+    "name": "Предметные олимпиады КФУ",
+    "links": 454
    },
    {
     "name": "Всесибирская олимпиада",
-    "links": 386
-   },
-   {
-    "name": "«Шаг в будущее»",
-    "links": 369
+    "links": 436
    }
   ],
-  "top10_share": 0.2506,
+  "top10_share": 0.2509,
   "olympiads_for_50": 25,
   "olympiads_for_80": 48,
   "cumulative": [
-   0.0358,
-   0.0665,
-   0.0942,
-   0.1216,
-   0.1478,
-   0.171,
-   0.1917,
-   0.212,
-   0.2318,
-   0.2506,
-   0.2692,
-   0.2874,
-   0.3056,
-   0.3235,
-   0.3411,
-   0.3584,
-   0.3756,
-   0.3924,
-   0.4089,
-   0.4253,
-   0.4416,
-   0.4577,
-   0.4738,
-   0.4895,
-   0.5051,
-   0.5207,
-   0.5361,
-   0.5514,
-   0.5662,
+   0.0356,
+   0.0649,
+   0.092,
+   0.119,
+   0.1452,
+   0.1685,
+   0.1903,
+   0.2114,
+   0.2316,
+   0.2509,
+   0.2699,
+   0.2882,
+   0.3064,
+   0.3246,
+   0.3418,
+   0.3588,
+   0.3758,
+   0.3926,
+   0.4095,
+   0.4261,
+   0.4425,
+   0.4587,
+   0.4747,
+   0.4903,
+   0.5058,
+   0.5212,
+   0.5365,
+   0.5516,
+   0.5664,
    0.5809
   ],
   "winners": {
-   "pairs": 582,
+   "pairs": 587,
    "top": [
+    {
+     "olympiad": "«Формула Единства»/«Третье тысячелетие»",
+     "profile": "математика",
+     "programs": 346
+    },
+    {
+     "olympiad": "НТО",
+     "profile": "автоматизация бизнес-процессов",
+     "programs": 286
+    },
+    {
+     "olympiad": "НТО",
+     "profile": "автономные транспортные системы",
+     "programs": 285
+    },
+    {
+     "olympiad": "ВсОШ",
+     "profile": "(профиль не указан)",
+     "programs": 272
+    },
     {
      "olympiad": "«Высшая проба»",
      "profile": "математика",
@@ -852,33 +872,33 @@
      "olympiad": "Вузовско-академическая (информатика)",
      "profile": "информатика",
      "programs": 241
-    },
-    {
-     "olympiad": "«Физтех»",
-     "profile": "математика",
-     "programs": 238
-    },
-    {
-     "olympiad": "Олимпиада СПбГУ",
-     "profile": "информатика",
-     "programs": 238
-    },
-    {
-     "olympiad": "Открытая олимпиада школьников (ИТМО)",
-     "profile": "информатика",
-     "programs": 238
-    },
-    {
-     "olympiad": "Информатика и программирование",
-     "profile": "информатика",
-     "programs": 237
     }
    ],
-   "top15_share": 0.1006
+   "top15_share": 0.1029
   },
   "prizes": {
-   "pairs": 572,
+   "pairs": 578,
    "top": [
+    {
+     "olympiad": "«Формула Единства»/«Третье тысячелетие»",
+     "profile": "математика",
+     "programs": 334
+    },
+    {
+     "olympiad": "НТО",
+     "profile": "автоматизация бизнес-процессов",
+     "programs": 283
+    },
+    {
+     "olympiad": "НТО",
+     "profile": "автономные транспортные системы",
+     "programs": 283
+    },
+    {
+     "olympiad": "ВсОШ",
+     "profile": "(профиль не указан)",
+     "programs": 271
+    },
     {
      "olympiad": "«Высшая проба»",
      "profile": "математика",
@@ -933,46 +953,26 @@
      "olympiad": "Олимпиада СПбГУ",
      "profile": "информатика",
      "programs": 233
-    },
-    {
-     "olympiad": "«Innopolis Open»",
-     "profile": "математика",
-     "programs": 232
-    },
-    {
-     "olympiad": "«Физтех»",
-     "profile": "математика",
-     "programs": 232
-    },
-    {
-     "olympiad": "Открытая олимпиада школьников (ИТМО)",
-     "profile": "информатика",
-     "programs": 232
-    },
-    {
-     "olympiad": "Всесибирская олимпиада",
-     "profile": "информатика",
-     "programs": 231
     }
    ],
-   "top15_share": 0.0989
+   "top15_share": 0.1014
   }
  },
  "ai": {
   "extraction": {
    "dev_extract": {
     "gold": 1000,
-    "pred": 955,
-    "matched": 953,
-    "precision": 0.9979,
-    "recall": 0.953,
+    "pred": 995,
+    "matched": 982,
+    "precision": 0.9869,
+    "recall": 0.982,
     "role_wrong": 0,
     "fields": {
      "winner_role": 1.0,
      "levels": 1.0,
-     "grades": 1.0,
+     "grades": 0.9623,
      "ege_min": 1.0,
-     "ege_subjects": 0.9948
+     "ege_subjects": 0.9898
     }
    },
    "dev_table": {
@@ -992,17 +992,17 @@
    },
    "holdout_extract": {
     "gold": 543,
-    "pred": 446,
-    "matched": 401,
-    "precision": 0.8991,
-    "recall": 0.7385,
+    "pred": 535,
+    "matched": 534,
+    "precision": 0.9981,
+    "recall": 0.9834,
     "role_wrong": 0,
     "fields": {
      "winner_role": 1.0,
-     "levels": 0.995,
-     "grades": 0.9925,
+     "levels": 0.9963,
+     "grades": 0.9831,
      "ege_min": 1.0,
-     "ege_subjects": 0.9701
+     "ege_subjects": 0.9775
     }
    },
    "holdout_table": {
@@ -1138,9 +1138,24 @@
     {
      "model": "deepseek-flash",
      "cases": 70,
-     "passed_share": 0.686,
+     "passed_share": 0.8,
+     "error_share_raw": 0.216,
+     "error_share_final": 0.0,
+     "answer_p95": 14.7,
+     "cost_per_answer": 0.0053,
+     "cost_per_student_year": {
+      "3": 0.0159,
+      "10": 0.053,
+      "30": 0.159
+     },
+     "gate_passed": true
+    },
+    {
+     "model": "deepseek-flash (2026-11-28)",
+     "cases": 70,
+     "passed_share": 0.714,
      "error_share_raw": 0.054,
-     "error_share_final": 0.014,
+     "error_share_final": 0.0,
      "answer_p95": 13.6,
      "cost_per_answer": 0.0051,
      "cost_per_student_year": {
@@ -1153,14 +1168,14 @@
    ],
    "selected_summary": {
     "cases": 70,
-    "passed_share": 0.686,
-    "error_share_raw": 0.054,
-    "error_share_final": 0.014,
-    "answer_p95": 13.6244,
-    "cost_per_answer": 0.0051
+    "passed_share": 0.8,
+    "error_share_raw": 0.216,
+    "error_share_final": 0.0,
+    "answer_p95": 14.6582,
+    "cost_per_answer": 0.0053
    },
-   "selected_cost_per_student_year": 0.051,
-   "selected_cost_per_1000_students": 51.0
+   "selected_cost_per_student_year": 0.053,
+   "selected_cost_per_1000_students": 53.0
   }
  },
  "monitoring": {
