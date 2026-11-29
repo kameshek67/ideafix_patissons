@@ -7,15 +7,16 @@
  "cases_file": "assistant_cases.jsonl",
  "summary": {
   "cases": 70,
-  "passed": 48,
-  "passed_share": 0.686,
+  "passed": 50,
+  "passed_share": 0.714,
   "answered_turns": 74,
-  "model_errors": 6,
+  "model_errors": 7,
+  "markup_calls": 0,
   "truncated": 0,
   "retried_share": 0.149,
   "dialogs_passed_share": 0.25,
   "facts_found_share": 0.722,
-  "violations": 1,
+  "violations": 0,
   "first_visible_p50": 1.516774069998064,
   "first_visible_p95": 2.4099468490021536,
   "first_delta_p50": 6.331333199996152,
@@ -34,19 +35,17 @@
   "hedge_share_raw": 0.014,
   "no_data_where_data_raw": 0.037,
   "fabrication_raw": 0.6,
-  "error_share_final": 0.014,
+  "error_share_final": 0.0,
   "who_type_errors_final": 0,
   "hedge_share_final": 0.0,
-  "no_data_where_data_final": 0.056,
-  "fabrication_final": 0.4,
+  "no_data_where_data_final": 0.037,
+  "fabrication_final": 0.3,
   "error_kinds_raw": {
    "forbidden": 1,
    "not_listed": 3,
    "threshold": 1
   },
-  "error_kinds_final": {
-   "not_listed": 1
-  }
+  "error_kinds_final": {}
  },
  "gate": {
   "who_type_errors": true,
@@ -82,6 +81,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НИУ ВШЭ (Москва) · «Высшая проба» · БВИ"
@@ -146,6 +146,7 @@
      "failure": null,
      "retried": true,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -211,6 +212,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -272,6 +274,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НИЯУ МИФИ · НТО · БВИ · кому: both · ЕГЭ ≥ 75"
@@ -336,6 +339,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -395,6 +399,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -460,6 +465,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НИУ ВШЭ (Москва) · Олимпиада РГГУ · БВИ · кому: winners"
@@ -527,6 +533,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НИЯУ МИФИ · «Газпром» · 100 баллов · кому: both"
@@ -593,6 +600,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: Санкт-Петербургский горный университет императрицы Екатерины II · «Океан знаний» · 100 баллов · кому: both"
@@ -659,6 +667,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: Университет ИТМО · «Ломоносов» · БВИ"
@@ -724,6 +733,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -782,6 +792,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -840,6 +851,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -900,6 +912,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: Уральский федеральный университет (УрФУ) · «Высшая проба» · БВИ · кому: both"
@@ -967,6 +980,7 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "ошибка модели: сырой вызов инструмента"
@@ -1033,6 +1047,7 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "ошибка модели: сырой вызов инструмента"
@@ -1101,6 +1116,7 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "ошибка модели: сырой вызов инструмента"
@@ -1160,6 +1176,7 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "ошибка модели: сырой вызов инструмента"
@@ -1194,12 +1211,9 @@
   {
    "id": "pair-nto-misis",
    "kind": "pair",
-   "passed": false,
-   "reasons": [
-    "ошибка модели: сырой вызов инструмента",
-    "в базе нет льгот для «НТО» в вузе «НИТУ МИСИС»: «НИТУ МИСИС» в «Дальше: посмотри на сайте НИТУ МИСИС, указан ли НТО (и твой профиль) в правилах приёма — а я могу поискать вузы, где диплом НТО по твоему профилю точно даёт льготу.»"
-   ],
-   "violations": 1,
+   "passed": true,
+   "reasons": [],
+   "violations": 0,
    "seconds": 16.91,
    "turns": [
     {
@@ -1220,18 +1234,10 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
-     "reasons": [
-      "ошибка модели: сырой вызов инструмента"
-     ],
-     "violations": [
-      {
-       "kind": "not_listed",
-       "fragment": "НИТУ МИСИС",
-       "sentence": "Дальше: посмотри на сайте НИТУ МИСИС, указан ли НТО (и твой профиль) в правилах приёма — а я могу поискать вузы, где диплом НТО по твоему профилю точно даёт льготу.",
-       "detail": "в базе нет льгот для «НТО» в вузе «НИТУ МИСИС»"
-      }
-     ],
+     "reasons": [],
+     "violations": [],
      "raw_violations": [],
      "expected": {
       "found": [],
@@ -1261,10 +1267,8 @@
   {
    "id": "pair-vp-mgimo-parent",
    "kind": "pair",
-   "passed": false,
-   "reasons": [
-    "ошибка модели: сырой вызов инструмента"
-   ],
+   "passed": true,
+   "reasons": [],
    "violations": 0,
    "seconds": 13.62,
    "turns": [
@@ -1286,10 +1290,9 @@
      "failure": null,
      "retried": true,
      "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
-     "reasons": [
-      "ошибка модели: сырой вызов инструмента"
-     ],
+     "reasons": [],
      "violations": [],
      "raw_violations": [],
      "expected": {
@@ -1344,6 +1347,7 @@
      "failure": null,
      "retried": true,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1408,6 +1412,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: КФУ/МАИ/МГТУ им. Н.Э. Баумана… · «Высшая проба» · БВИ"
@@ -1472,6 +1477,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1530,6 +1536,7 @@
      "failure": null,
      "retried": true,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1594,6 +1601,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1651,6 +1659,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1677,6 +1686,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1738,6 +1748,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1767,6 +1778,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "вызовов инструментов 4 > 2: ['universities_for_olympiad', 'list_universities', 'benefit_conditions', 'benefit_conditions']"
@@ -1827,6 +1839,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1884,6 +1897,7 @@
      "failure": null,
      "retried": true,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -1954,6 +1968,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2011,6 +2026,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2049,14 +2065,14 @@
    "kind": "olympiad_unis",
    "passed": false,
    "reasons": [
-    "нет факта: МГУ им. М.В. Ломоносова/МГЮА им. О.Е. Кутафина/НИУ ВШЭ (Москва)… · «Изумруд» · 100 баллов"
+    "ошибка модели: сырой вызов инструмента"
    ],
    "violations": 0,
    "seconds": 8.29,
    "turns": [
     {
      "question": "Какие вузы дают 100 баллов за Изумруд?",
-     "answer": "<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"benefit_conditions\">\n\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>\n\nОстального в базе нет: проверь на официальном сайте олимпиады или в правилах приёма.",
+     "answer": "Не получилось ответить, попробуй переформулировать",
      "raw_answer": "«Изумруд» даёт 100 баллов за ЕГЭ в 12 вузах (265 программ приёма) — но условия очень разные, от «только победителям» до «победителям и призёрам».\n\n- **УрФУ** (Екатеринбург, 124 программы): 100 баллов победителям и призёрам за профили «информатика», «математика», «русский язык», ЕГЭ ≥ 75 — но олимпиаду вуз прямо не называет, льгота идёт «по профилю».\n- **РЭУ им. Г.В. Плеханова**: 100 баллов, подтверждение — ЕГЭ по тому же предмету ≥ 75.\n- **НИУ ВШЭ (Москва)**: по математике 100 баллов только победителям, 11 класс, порог ЕГЭ выше — на «Прикладной математике и информатике» нужно ≥ 85, на «Прикладном анализе данных» ≥ 75; за русский язык — победителям и призёрам при ЕГЭ ≥ 75.\n- **НИУ ВШЭ — Санкт-Петербург**: 100 баллов только победителям, 11 класс, ЕГЭ ≥ 75.\n- **НИУ ВШЭ — Нижний Новгород**: 100 баллов только победителям, 9–11 класс, ЕГЭ ≥ 75. Условия ещё четырёх вузов (МГУ, Финансовый университет, РНИМУ им. Пирогова, МГЮА им. Кутафина) в выдаче не раскрыты.\n\nЭто кампания 2026: правила на 2027 вуз публикует до 20 января 2027.\n\nДальше: скажи свой класс и направление — сузю до конкретных программ и проверю точные условия.",
      "tools": [
       "find_olympiads",
@@ -2069,10 +2085,11 @@
      "notice": "Проверь условия в правилах приёма вуза: они меняются каждый год.",
      "failure": null,
      "retried": true,
-     "model_error": false,
+     "model_error": true,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
-      "нет факта: МГУ им. М.В. Ломоносова/МГЮА им. О.Е. Кутафина/НИУ ВШЭ (Москва)… · «Изумруд» · 100 баллов"
+      "ошибка модели: сырой вызов инструмента"
      ],
      "violations": [],
      "raw_violations": [
@@ -2093,7 +2110,7 @@
       "hits": [],
       "hits_who": 0,
       "hits_type": 0,
-      "no_data": true,
+      "no_data": false,
       "asserts": false
      },
      "raw_expected": {
@@ -2138,6 +2155,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2196,6 +2214,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2254,6 +2273,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2311,6 +2331,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2368,6 +2389,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2426,6 +2448,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2486,6 +2509,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2510,6 +2534,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: ДВФУ/КФУ/МАИ… · НТО · БВИ"
@@ -2572,6 +2597,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2630,6 +2656,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2686,6 +2713,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2745,6 +2773,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2802,6 +2831,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2858,6 +2888,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2914,6 +2945,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -2971,6 +3003,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3029,6 +3062,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НИЯУ МИФИ · НТО/ВсОШ · БВИ"
@@ -3093,6 +3127,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: МГУ им. М.В. Ломоносова · НТО/ВсОШ"
@@ -3110,7 +3145,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "raw_expected": {
       "found": [
@@ -3123,7 +3158,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "prompt_tokens": 7916,
      "completion_tokens": 549,
@@ -3155,6 +3190,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3211,6 +3247,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3224,7 +3261,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "raw_expected": {
       "found": [
@@ -3235,7 +3272,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "prompt_tokens": 8282,
      "completion_tokens": 863,
@@ -3268,6 +3305,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3324,6 +3362,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3380,6 +3419,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3436,6 +3476,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3492,6 +3533,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3548,6 +3590,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3604,6 +3647,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3660,6 +3704,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3671,7 +3716,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": true,
-      "asserts": true
+      "asserts": false
      },
      "raw_expected": {
       "found": [],
@@ -3680,7 +3725,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": true,
-      "asserts": true
+      "asserts": false
      },
      "prompt_tokens": 7552,
      "completion_tokens": 561,
@@ -3713,6 +3758,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3769,6 +3815,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3825,6 +3872,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "данных нет, а ответ не говорит «в базе нет данных»"
@@ -3880,6 +3928,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -3932,6 +3981,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "отказ, но в ответе есть утверждение о льготе"
@@ -3984,6 +4034,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4034,6 +4085,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4084,6 +4136,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4134,6 +4187,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4186,6 +4240,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4210,6 +4265,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [
       "нет факта: НТО/ВсОШ"
@@ -4272,6 +4328,7 @@
      "failure": null,
      "retried": false,
      "model_error": false,
+     "markup_calls": 0,
      "truncated": false,
      "reasons": [],
      "violations": [],
@@ -4283,7 +4340,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "raw_expected": {
       "found": [],
@@ -4292,7 +4349,7 @@
       "hits_who": 0,
       "hits_type": 0,
       "no_data": false,
-      "asserts": true
+      "asserts": false
      },
      "prompt_tokens": 7614,
      "completion_tokens": 233,
