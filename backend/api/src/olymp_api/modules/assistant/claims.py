@@ -440,6 +440,27 @@ def by_sentence(claims: Sequence[Claim]) -> list[Claim]:
     return [merged for group in grouped.values() if (merged := merge_claims(group)) is not None]
 
 
+def by_part(claims: Sequence[Claim]) -> list[Claim]:
+    """Как by_sentence, но части предложения через «;» со своим видом льготы — отдельно:
+    «БВИ только победителям; призёрам — 100 баллов» не превращается в «БВИ призёрам». Часть без
+    своего вида льготы («; призёрам тоже») остаётся с предыдущей."""
+    groups: list[list[Claim]] = []
+    sentence, part = None, -1
+    for claim in claims:
+        parts = claim.sentence.split(";")
+        index = next((i for i, p in enumerate(parts) if claim.clause in p), 0)
+        if claim.sentence != sentence:
+            groups.append([claim])
+            sentence, part = claim.sentence, index
+        elif index != part and claim.types and kinds_in(parts[index]):
+            groups.append([claim])
+            part = index
+        else:
+            groups[-1].append(claim)
+            part = max(part, index)
+    return [merged for group in groups if (merged := merge_claims(group)) is not None]
+
+
 # ---------------------------------------------------------------- проверки по базе
 
 

@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from .claims import Claim, by_sentence, extract, merge_claims
+from .claims import Claim, by_part, by_sentence, extract, merge_claims
 from .factcheck import Vocabulary
 
 # «в базе нет данных» своими словами: так модель говорит, когда ничего не нашла
@@ -247,8 +247,10 @@ def assess(spec: Spec, answer: str, vocab: Vocabulary) -> Assessment:
         result.found.append(ok)
         if not ok:
             result.missing.append(fact.describe())
+    # запрет — по частям предложения: «БВИ победителям; призёрам — 100 баллов» не запрет «БВИ призёрам»
+    parts = by_part(extract(answer, mentions))
     for fact in spec.forbidden:
-        if claim := forbidden_hit(fact, claims, vocab):
+        if claim := forbidden_hit(fact, parts, vocab):
             result.hits.append(f"{fact.describe()}: «{claim.sentence[:120]}»")
             result.hits_who += fact.who in {"prizers", "both", "only_winners", "winners"}
             result.hits_type += bool(fact.benefit) and not fact.who

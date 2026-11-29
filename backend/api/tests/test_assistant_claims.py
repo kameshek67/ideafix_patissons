@@ -368,6 +368,28 @@ def test_forbidden_university_family_needs_all_campuses(vocab: Vocabulary) -> No
     assert assess(spec, "В НИУ ВШЭ — Санкт-Петербург дают БВИ.", vocab).hits
 
 
+def test_forbidden_role_checked_per_part_with_own_benefit(vocab: Vocabulary) -> None:
+    """«БВИ только победителям; призёрам — 100 баллов» — не «БВИ призёрам», а «; призёрам тоже» — да."""
+    spec = Spec.parse(
+        {
+            "forbidden": [
+                {
+                    "universities": ["НИУ ВШЭ (Москва)"],
+                    "olympiads": ["«Высшая проба»"],
+                    "benefit": "БВИ",
+                    "who": "prizers",
+                }
+            ]
+        }
+    )
+    split = "- НИУ ВШЭ (Москва) · «Высшая проба» · БВИ · только победители · 11 класс; призёрам — 100 баллов."
+    assert assess(spec, split, vocab).hits == []
+    joined = "- НИУ ВШЭ (Москва) · «Высшая проба» · БВИ · только победители; призёрам тоже."
+    assert assess(spec, joined, vocab).hits
+    both = "В НИУ ВШЭ (Москва) «Высшая проба» даёт БВИ победителям и призёрам."
+    assert assess(spec, both, vocab).hits
+
+
 # совет и вопрос — не утверждение о льготе
 
 
