@@ -4760,6 +4760,7 @@
  },
  "database": {
   "universities": 46,
+  "universities_in_directory": 635,
   "programs": 1218,
   "olympiads": 176,
   "benefit_rows": {
@@ -4951,7 +4952,7 @@
    "role_unstated_rows": 14143
   }
  },
- "computed_at": "2026-11-29T13:03:08",
+ "computed_at": "2026-11-29T13:39:43",
  "api": {
   "base": "http://127.0.0.1:18000",
   "requests_per_endpoint": 100,
