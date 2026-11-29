@@ -607,9 +607,10 @@ def check(answer: str, facts: Facts, vocab: Vocabulary) -> list[Violation]:
         )
         if factual:
             violations.append(Violation("hedge", match.group(0), sentence.strip(), "догадка"))
-    unique: dict[tuple[str, str], Violation] = {}
+    # по предложению: иначе второе нарушение с тем же названием или числом не вырезается
+    unique: dict[tuple[str, str, str], Violation] = {}
     for item in violations:
-        unique.setdefault((item.kind, item.fragment.lower()), item)
+        unique.setdefault((item.kind, item.fragment.lower(), item.sentence), item)
     return list(unique.values())
 
 

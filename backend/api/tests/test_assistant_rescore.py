@@ -86,6 +86,38 @@ async def test_rescore_recounts_expectations_and_model_errors(
     assert shown["cases"] == 2 and shown["passed_share"] == fresh["summary"]["passed_share"]
 
 
+async def test_rescore_applies_markup_filter_and_advice_rule(
+    tmp_path: Path, vocab: Vocabulary
+) -> None:
+    cases_file = tmp_path / "cases.jsonl"
+    cases_file.write_text(
+        json.dumps({"id": "a", "question": "Что даёт Высшую пробу в ВШЭ?", "expect": FACT}) + "\n",
+        encoding="utf-8",
+    )
+    cases = evaluate.load_cases(cases_file)
+    answer = "«Высшая проба» в НИУ ВШЭ (Москва): БВИ, кому: победители."
+    outcome = await evaluate.run_case(cases[0], FakeProvider([[TextDelta(answer)]]), None, vocab)
+    saved = evaluate.report([outcome], "fake", cases_file=str(cases_file))
+    turn = saved["cases"][0]["turns"][0]
+    # в итог попала разметка, а в нарушениях — совет «посмотри на сайте вуза, указан ли …»
+    advice = "Дальше: посмотри на сайте НИУ ВШЭ (Москва), указан ли НТО."
+    turn["answer"] = f'{answer}\n\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="x">'
+    turn["violations"] = [
+        {"kind": "not_listed", "fragment": "НИУ ВШЭ", "sentence": advice, "detail": ""},
+        {"kind": "role", "fragment": "призёр", "sentence": "Призёрам тоже дают.", "detail": ""},
+    ]
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+
+    fresh = rescore.rescore_file(path, tmp_path / "out.json")
+
+    result = fresh["cases"][0]["turns"][0]
+    assert result["answer"] == answer  # разметка вырезана, ответ остался
+    assert result["model_error"]
+    assert [v["kind"] for v in result["violations"]] == ["role"]
+    assert fresh["cases"][0]["passed"] is False  # настоящее нарушение осталось
+
+
 def test_quality_summary_without_gate_winner(tmp_path: Path) -> None:
     saved = {
         "date": "2026-11-26T14:00:00+00:00",
@@ -110,7 +142,7 @@ def test_quality_summary_without_gate_winner(tmp_path: Path) -> None:
 
 
 def test_quality_summary_marks_past_runs_of_same_model(tmp_path: Path) -> None:
-    def report(date: str, cases: int, passed: float) -> dict[str, object]:
+    def report(date: str, cases: int, passed: float, cost: float = 0.001) -> dict[str, object]:
         return {
             "date": date,
             "model": "model-a",
@@ -120,19 +152,20 @@ def test_quality_summary_marks_past_runs_of_same_model(tmp_path: Path) -> None:
                 "error_share_raw": 0.1,
                 "error_share_final": 0.0,
                 "answer_p95": 10.0,
-                "cost_per_answer": 0.001,
+                "cost_per_answer": cost,
             },
             "gate": {"passed": True},
         }
 
     paths = []
     for name, saved in (
-        ("a", report("2026-11-26T14:00:00+00:00", 69, 0.68)),
+        ("a", report("2026-11-29T08:00:00+00:00", 70, 0.68, cost=0.0005)),
         ("b", report("2026-11-29T10:00:00+00:00", 70, 0.69)),
     ):
         path = tmp_path / f"{name}-rescored.json"
         path.write_text(json.dumps(saved), encoding="utf-8")
         paths.append(path)
     data = rescore.quality_summary(paths)
-    assert [m["model"] for m in data["models"]] == ["model-a (2026-11-26)", "model-a"]
-    assert data["selected"] == "model-a" and data["summary"]["cases"] == 70
+    assert [m["model"] for m in data["models"]] == ["model-a (2026-11-29)", "model-a"]
+    # прошлый прогон той же модели дешевле, но выбирается последний
+    assert data["selected"] == "model-a" and data["summary"]["passed_share"] == 0.69

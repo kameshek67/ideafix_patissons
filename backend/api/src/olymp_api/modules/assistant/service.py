@@ -24,7 +24,16 @@ import structlog
 from olymp_domain.diplomas import DiplomaSpec
 from olymp_domain.pii import mask_personal_data
 
-from olymp_api.llm import Finish, LLMError, LLMProvider, TextDelta, ToolCalls, is_tool_markup
+from olymp_api.llm import (
+    Finish,
+    LLMError,
+    LLMProvider,
+    TextDelta,
+    ToolCalls,
+    is_tool_markup,
+    parse_markup_calls,
+    strip_tool_markup,
+)
 
 from .actions import build_actions
 from .claims import Ledger, check_claims
@@ -36,6 +45,7 @@ from .prompt import (
     DIPLOMAS_NOTE,
     FIX_CLAIMS_NOTE,
     FIX_NOTE,
+    NO_TOOLS_NOTE,
     PROMPT_VERSION,
     STAGE_REGIONAL,
     SYSTEM_PROMPT,
@@ -77,6 +87,7 @@ BAD_ANSWER = "Не получилось ответить, попробуй пе�
 CUT_NOTE = "Остального в базе нет: проверь на официальном сайте олимпиады или в правилах приёма."
 # ответ упёрся в лимит токенов: незаконченный хвост отрезан
 TRUNCATED_NOTE = "Ответ получился длинным — спроси уточнение, продолжу."
+NO_TOOLS_MESSAGE = {"role": "system", "content": NO_TOOLS_NOTE}
 MAX_FIX_ITEMS = 8
 # нарушения фактов диалога и нарушения по базе (claims): повтор получает разные подсказки
 FACT_KINDS = frozenset({"entity", "number", "hedge"})
@@ -158,6 +169,7 @@ class Trace:
     retry_answer: str | None = None
     retry_problems: list[Violation] = field(default_factory=list)
     model_error: bool = False  # модель вернула разметку вызова инструмента вместо ответа
+    markup_calls: int = 0  # вызовы, которые модель написала текстом: сервер разобрал и выполнил
     truncated: bool = False  # ответ оборвался по длине и обрезан до границы предложения
     ledger: Ledger | None = None  # чтобы оценка проверила итоговый ответ тем же набором строк
     facts: Facts | None = None
@@ -218,7 +230,7 @@ async def regenerate(checker: Review, answer: str, problems: list[Violation]) ->
     history = [
         *checker.history,
         {"role": "assistant", "content": answer},
-        {"role": "system", "content": fix_request(problems)},
+        {"role": "system", "content": f"{fix_request(problems)} {NO_TOOLS_NOTE}"},
     ]
     text = ""
     try:
@@ -228,7 +240,26 @@ async def regenerate(checker: Review, answer: str, problems: list[Violation]) ->
     except LLMError as exc:
         log.warning("assistant_llm_failed", reason=str(exc), stage="factcheck")
         return ""
+    if is_tool_markup(text):
+        # повтор вместо ответа выдал вызов инструмента: он не годится ни в показ, ни в проверку
+        log.warning("assistant_raw_tool_call", stage="factcheck")
+        return ""
     return text.strip()
+
+
+def clean_answer(answer: str, trace: Trace | None) -> str:
+    """Последний фильтр перед показом: разметка вызова инструмента до ученика не доходит.
+
+    Вырезаем её; не осталось ничего, кроме служебных приписок, — короткий отказ.
+    """
+    if not is_tool_markup(answer):
+        return answer
+    log.warning("assistant_markup_filtered", chars=len(answer))
+    if trace is not None:
+        trace.model_error = True
+    kept = strip_tool_markup(answer)
+    body = kept.replace(CUT_NOTE, "").replace(TRUNCATED_NOTE, "").strip()
+    return kept if body and not is_tool_markup(kept) else BAD_ANSWER
 
 
 async def review(answer: str, checker: Review) -> str:
@@ -366,7 +397,10 @@ async def conversation(
         cut_short = False
         calls: tuple[Any, ...] = ()
         try:
-            async for event in provider.stream(history, [] if last else TOOLS):
+            # последний раунд без инструментов: модель, привыкшая к ним, иначе пишет вызов
+            # текстом, поэтому ей прямо сказано отвечать по найденному
+            request = [*history, NO_TOOLS_MESSAGE] if last and results else history
+            async for event in provider.stream(request, [] if last else TOOLS):
                 if isinstance(event, TextDelta):
                     answer += event.text
                     if not writing and answer.strip():
@@ -380,6 +414,13 @@ async def conversation(
             log.warning("assistant_llm_failed", reason=str(exc), rounds=rounds)
             yield "error", {"code": "unavailable"}
             return
+        if not calls and not last and is_tool_markup(answer):
+            # вызов написан текстом вместо tool_calls: разбираем и выполняем как обычный
+            calls = parse_markup_calls(answer, calls_used + 1)
+            if calls:
+                log.info("assistant_markup_calls", calls=len(calls), rounds=rounds)
+                if trace is not None:
+                    trace.markup_calls += len(calls)
         if not calls or last:
             break
 
@@ -430,7 +471,7 @@ async def conversation(
         if await spend():
             rounds += 1
             try:
-                async for event in provider.stream(history, []):
+                async for event in provider.stream([*history, NO_TOOLS_MESSAGE], []):
                     if isinstance(event, TextDelta):
                         retried += event.text
             except LLMError as exc:
@@ -451,6 +492,7 @@ async def conversation(
         answer = (await review(answer, checker)).strip()
     if truncated:
         answer = f"{answer}\n\n{TRUNCATED_NOTE}"
+    answer = clean_answer(answer, trace)
     for part in chunks(answer):
         yield "delta", {"text": part}
     if calls_used:

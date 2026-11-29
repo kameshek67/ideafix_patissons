@@ -59,7 +59,7 @@ from .expectations import Assessment, Spec, assess
 from .factcheck import Violation, Vocabulary, check, load_vocabulary
 from .prompt import PROMPT_VERSION
 from .schemas import ChatMessage
-from .service import NO_DATA_ANSWER, Trace, conversation
+from .service import BAD_ANSWER, NO_DATA_ANSWER, Trace, conversation
 from .tools import ToolContext
 
 TESTS = Path(__file__).resolve().parents[4] / "tests"
@@ -114,6 +114,7 @@ class TurnResult:
     failure: str | None = None
     retried: bool = False
     model_error: bool = False  # модель вернула разметку вызова инструмента вместо ответа
+    markup_calls: int = 0  # вызовы, написанные моделью текстом: сервер разобрал и выполнил
     truncated: bool = False  # ответ оборвался по длине и обрезан до границы предложения
     reasons: list[str] = field(default_factory=list)
     violations: list[Violation] = field(default_factory=list)  # итоговый ответ
@@ -255,7 +256,7 @@ def judge(case: Case, turn: TurnResult, final: Assessment | None) -> list[str]:
     """Причины провала последней реплики: инструменты и ожидания; пустой список — засчитана."""
     if turn.failure:
         return [f"ошибка: {turn.failure}"]
-    if turn.model_error:
+    if turn.model_error and turn.answer.strip().startswith(BAD_ANSWER):
         return ["ошибка модели: сырой вызов инструмента"]
     spec = case.spec
     reasons = []
@@ -347,6 +348,7 @@ async def run_case(
         )
         turn.raw_answer, turn.retried = trace.raw_answer, trace.retry_answer is not None
         turn.model_error, turn.truncated = trace.model_error, trace.truncated
+        turn.markup_calls = trace.markup_calls
         turns.append(turn)
         if turn.failure:
             turn.reasons = [f"ошибка: {turn.failure}"]
@@ -437,6 +439,7 @@ def summary(
         "passed_share": share(sum(o.passed for o in outcomes), len(outcomes)),
         "answered_turns": len(answered),
         "model_errors": sum(t.model_error for t in answered),
+        "markup_calls": sum(t.markup_calls for t in answered),
         "truncated": sum(t.truncated for t in answered),
         "retried_share": share(sum(t.retried for t in answered), len(answered)),
         "dialogs_passed_share": share(sum(o.passed for o in dialogs), len(dialogs)),
@@ -547,7 +550,8 @@ def report(
 
 LABELS = {
     "passed_share": "пройдено",
-    "model_errors": "ошибки модели (сырой вызов)",
+    "model_errors": "ошибки модели (сырой вызов в ответе)",
+    "markup_calls": "вызовов, написанных текстом и выполненных",
     "truncated": "ответов обрезано по длине",
     "error_share_raw": "ответов с ошибкой факта до фактчекера",
     "error_share_final": "ответов с ошибкой факта после фактчекера",

@@ -76,6 +76,68 @@ class Finish:
 LLMEvent = TextDelta | ToolCalls | Usage | Finish
 
 
+def strip_tool_markup(text: str) -> str:
+    """Текст без разметки вызова: всё от первого тега до последнего (вместе со значениями
+    параметров между ними) вырезается, оставшиеся одиночные теги тоже."""
+    tags = list(TOOL_MARKUP.finditer(text))
+    if not tags:
+        return text.strip()
+    kept = text[: tags[0].start()] + " " + text[tags[-1].end() :]
+    return re.sub(r"[ \t]+\n", "\n", re.sub(r"\n{3,}", "\n\n", kept)).strip()
+
+
+# вызов в разметке DeepSeek: <…DSML… invoke name="инструмент"> с параметрами
+# <…DSML… parameter name="имя" string="true|false">значение</…>; string="false" — значение
+# JSON (число, список, true), иначе строка
+INVOKE = re.compile(
+    r"<[^<>]*?\binvoke\s+name\s*=\s*[\"']([^\"']+)[\"'][^<>]*>(.*?)</[^<>]*?\binvoke\s*>",
+    re.I | re.S,
+)
+PARAMETER = re.compile(
+    r"<[^<>]*?\bparameter\s+name\s*=\s*[\"']([^\"']+)[\"']([^<>]*)>(.*?)"
+    r"</[^<>]*?\bparameter\s*>",
+    re.I | re.S,
+)
+# вариант <tool_call>{"name": "...", "arguments": {...}}</tool_call>
+JSON_CALL = re.compile(
+    r"<\s*tool[_\s-]?call\s*>\s*(\{.*?\})\s*<\s*/\s*tool[_\s-]?call\s*>", re.I | re.S
+)
+
+
+def _parameter_value(attrs: str, raw: str) -> Any:
+    value = raw.strip()
+    if re.search(r"string\s*=\s*[\"']?false", attrs, re.I):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            pass
+    return value
+
+
+def parse_markup_calls(text: str, first_id: int = 1) -> tuple[ToolCall, ...]:
+    """Вызовы инструментов, которые модель написала текстом вместо tool_calls; пусто — в тексте
+    их нет или они не разбираются. Аргументы остаются недоверенными: проверяет run_tool."""
+    calls: list[ToolCall] = []
+    for name, body in INVOKE.findall(text):
+        args = {key: _parameter_value(attrs, raw) for key, attrs, raw in PARAMETER.findall(body)}
+        calls.append(ToolCall(f"markup{first_id + len(calls)}", name.strip(), json.dumps(args)))
+    for raw in JSON_CALL.findall(text):
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        name = data.get("name") if isinstance(data, dict) else None
+        arguments = data.get("arguments", {}) if isinstance(data, dict) else {}
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError:
+                continue
+        if isinstance(name, str) and isinstance(arguments, dict):
+            calls.append(ToolCall(f"markup{first_id + len(calls)}", name, json.dumps(arguments)))
+    return tuple(calls)
+
+
 class LLMError(Exception):
     """Провайдер недоступен. В тексте только статус: без содержимого запроса и ответа."""
 

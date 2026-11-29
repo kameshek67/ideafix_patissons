@@ -12,7 +12,9 @@ from .gateway import (
     Usage,
     complete,
     is_tool_markup,
+    parse_markup_calls,
     provider_from_env,
+    strip_tool_markup,
 )
 
 __all__ = [
@@ -27,5 +29,7 @@ __all__ = [
     "Usage",
     "complete",
     "is_tool_markup",
+    "parse_markup_calls",
     "provider_from_env",
+    "strip_tool_markup",
 ]

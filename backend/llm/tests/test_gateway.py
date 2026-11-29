@@ -12,7 +12,9 @@ from olymp_llm import (
     Usage,
     complete,
     is_tool_markup,
+    parse_markup_calls,
     provider_from_env,
+    strip_tool_markup,
 )
 from olymp_llm import gateway as gateway_module
 from olymp_llm.fake import FakeProvider
@@ -30,6 +32,46 @@ def test_raw_tool_markup_is_not_an_answer() -> None:
         assert is_tool_markup(text), text
     assert not is_tool_markup("БВИ дают только победителям.")
     assert not is_tool_markup("Найди олимпиаду и расскажи про БВИ.")
+
+
+def test_markup_calls_are_parsed() -> None:
+    text = (
+        "<｜｜DSML｜｜ calls>\n"
+        '<｜｜DSML｜｜ invoke name="benefit_conditions">\n'
+        '<｜｜DSML｜｜ parameter name="olympiad_id" string="false">11</｜｜DSML｜｜ parameter>\n'
+        '<｜｜DSML｜｜ parameter name="university" string="true">МФТИ</｜｜DSML｜｜ parameter>\n'
+        '<｜｜DSML｜｜ parameter name="empty" string="true"></｜｜DSML｜｜ parameter>\n'
+        "</｜｜DSML｜｜ invoke>\n"
+        '<｜｜DSML｜｜ invoke name="list_universities">\n</｜｜DSML｜｜ invoke>\n'
+        "</｜｜DSML｜｜ calls>"
+    )
+    first, second = parse_markup_calls(text, first_id=3)
+    assert (first.id, first.name) == ("markup3", "benefit_conditions")
+    assert json.loads(first.arguments) == {"olympiad_id": 11, "university": "МФТИ", "empty": ""}
+    assert (second.id, second.name, json.loads(second.arguments)) == (
+        "markup4",
+        "list_universities",
+        {},
+    )
+
+
+def test_markup_json_call_is_parsed() -> None:
+    text = '<tool_call>{"name": "find_olympiads", "arguments": {"query": "НТО"}}</tool_call>'
+    (call,) = parse_markup_calls(text)
+    assert call.name == "find_olympiads" and json.loads(call.arguments) == {"query": "НТО"}
+
+
+def test_markup_that_does_not_parse_gives_no_calls() -> None:
+    assert parse_markup_calls('<｜｜DSML｜｜ invoke name="find_olympiads">') == ()
+    assert parse_markup_calls("<tool_call>find_olympiads</tool_call>") == ()
+    assert parse_markup_calls("БВИ дают победителям.") == ()
+
+
+def test_strip_tool_markup() -> None:
+    block = '<｜｜DSML｜｜ calls><｜｜DSML｜｜ invoke name="a">x</｜｜DSML｜｜ invoke></｜｜DSML｜｜ calls>'
+    assert strip_tool_markup(f"Ответ.\n\n{block}") == "Ответ."
+    assert strip_tool_markup(block) == ""
+    assert strip_tool_markup("Только текст.") == "Только текст."
 
 
 def sse(*chunks: object) -> bytes:

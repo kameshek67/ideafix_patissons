@@ -14,6 +14,8 @@ from olymp_llm import (
     ToolCalls,
     Usage,
     is_tool_markup,
+    parse_markup_calls,
+    strip_tool_markup,
 )
 
 from olymp_api.settings import Settings
@@ -30,7 +32,9 @@ __all__ = [
     "Usage",
     "is_tool_markup",
     "make_provider",
+    "parse_markup_calls",
     "provider_name",
+    "strip_tool_markup",
 ]
 
 

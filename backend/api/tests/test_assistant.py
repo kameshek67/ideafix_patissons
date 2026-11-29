@@ -331,6 +331,73 @@ async def test_raw_tool_call_twice_is_not_shown_as_answer() -> None:
     assert len(harness.fake.requests) == 2
 
 
+DSML_CALL = (
+    "<｜｜DSML｜｜ calls>\n"
+    '<｜｜DSML｜｜ invoke name="find_olympiads">\n'
+    '<｜｜DSML｜｜ parameter name="query" string="true"></｜｜DSML｜｜ parameter>\n'
+    "</｜｜DSML｜｜ invoke>\n"
+    "</｜｜DSML｜｜ calls>"
+)
+
+
+async def test_markup_call_is_executed_as_tool_call() -> None:
+    """Модель написала вызов текстом в content: сервер разбирает его и выполняет как обычный."""
+    harness = Harness([[TextDelta(DSML_CALL)], [TextDelta("Нашёл олимпиаду.")]])
+    with structlog.testing.capture_logs() as logs:
+        events = parse((await harness.post()).text)
+    assert text_of(events) == "Нашёл олимпиаду."
+    assert not any(name == "error" for name, _ in events)
+    assert len(harness.fake.requests) == 2  # повтор запроса не понадобился
+    assert service.tool_status("find_olympiads") in [d["text"] for n, d in events if n == "status"]
+    messages = harness.fake.requests[1]["messages"]
+    call = next(m for m in messages if m["role"] == "assistant")["tool_calls"][0]
+    assert call["function"]["name"] == "find_olympiads"
+    assert json.loads(call["function"]["arguments"]) == {"query": ""}
+    result = next(m for m in messages if m["role"] == "tool")
+    assert result["tool_call_id"] == call["id"]
+    assert any(e["event"] == "assistant_markup_calls" for e in logs)
+    assert "DSML" not in json.dumps(events, ensure_ascii=False)
+
+
+async def test_unparsed_markup_retry_tells_model_to_answer() -> None:
+    """Не разобралось (вызов не закрыт): один повтор без инструментов и с просьбой ответить."""
+    broken = '<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="find_olympiads">'
+    harness = Harness([[TextDelta(broken)], [TextDelta("Отвечаю по найденному.")]])
+    events = parse((await harness.post()).text)
+    assert text_of(events) == "Отвечаю по найденному."
+    retry = harness.fake.requests[1]
+    assert retry["tools"] == []
+    assert retry["messages"][-1] == service.NO_TOOLS_MESSAGE
+
+
+async def test_markup_in_last_round_is_not_shown() -> None:
+    looping = [[tool("find_olympiads", {"query": ""})] for _ in range(service.MAX_ROUNDS - 1)]
+    harness = Harness([*looping, [TextDelta(DSML_CALL)], [TextDelta("Итог по найденному.")]])
+    events = parse((await harness.post()).text)
+    assert text_of(events) == "Итог по найденному."
+
+
+async def test_markup_in_factcheck_retry_never_reaches_user() -> None:
+    """Повтор после проверки фактов ответил разметкой: ученику идёт очищенный первый ответ."""
+    rounds = [[TextDelta("Смотри олимпиады.\n\n- МФТИ даёт БВИ.")], [TextDelta(DSML_CALL)]]
+    events = parse((await Harness(rounds, vocab=vocab()).post()).text)
+    shown = text_of(events)
+    assert shown == f"Смотри олимпиады.\n\n{service.CUT_NOTE}"
+    assert "DSML" not in shown
+
+
+def test_final_filter_cuts_markup_and_logs() -> None:
+    trace = service.Trace()
+    with structlog.testing.capture_logs() as logs:
+        mixed = service.clean_answer(f"Вот ответ.\n\n{DSML_CALL}", trace)
+        only = service.clean_answer(f"{DSML_CALL}\n\n{service.CUT_NOTE}", trace)
+    assert mixed == "Вот ответ."
+    assert only == service.BAD_ANSWER
+    assert trace.model_error
+    assert [e["event"] for e in logs] == ["assistant_markup_filtered"] * 2
+    assert service.clean_answer("Обычный ответ.", None) == "Обычный ответ."
+
+
 async def test_global_budget_counts_each_model_call() -> None:
     rounds = [[tool("find_olympiads", {"query": ""})], [TextDelta("ответ")]]
     harness = Harness(rounds, llm_daily_requests=1)
@@ -356,6 +423,9 @@ async def test_last_round_has_no_tools() -> None:
     assert harness.fake.requests[-1]["tools"] == []
     assert len(harness.fake.requests) == service.MAX_ROUNDS
     assert text_of(events).startswith("итог")
+    # после поисков последний раунд просит отвечать по найденному; без поисков просьбы нет
+    assert harness.fake.requests[-1]["messages"][-1] == service.NO_TOOLS_MESSAGE
+    assert service.NO_TOOLS_MESSAGE not in harness.fake.requests[0]["messages"]
 
 
 async def test_tool_error_reaches_model_not_user() -> None:

@@ -70,8 +70,25 @@ _BENEFIT_WORD = re.compile(
     r"льгот|даёт|дает|дают|принима\w+|засчитыва\w+|зачисл\w+|поступ\w+|без\s+(?:вступительн|экзамен)",
     re.I,
 )
+# совет, вопрос и предложение помощи — не утверждение о льготе: «Дальше: посмотри на сайте вуза,
+# указан ли НТО, а я могу поискать вузы, где диплом даёт льготу». «Дальше:» — строка следующего
+# шага по формату ответа; повелительное считается только в начале предложения
+_ADVICE = re.compile(
+    r"^\W*(?:дальше\s*:|(?:дальше\s*:\s*)?(?:посмотри|проверь|уточни|узнай|загляни|сверься|спроси"
+    r"|поищи|смотри|изучи|почитай|открой)\b(?!\s*:))"
+    r"|\bли\b|\?|\bмогу\s+(?:поискать|найти|подобрать|проверить|посмотреть|подсказать)"
+    r"|\b(?:нужно|надо|стоит|следует|лучше|рекомендую|советую)\b[^.!?]{0,40}?"
+    r"\b(?:провер|посмотр|смотр|уточн|узна|изуч|свер)\w*"
+    r"|\b(?:провер|смотр|уточн|узна|изуч|свер)\w*\s+(?:нужно|надо|стоит)\b",
+    re.I,
+)
 _LIST_ITEM = re.compile(r"[-•*–—]\s+\S")
 _EGE_CONTEXT = re.compile(r"ЕГЭ|порог|подтвержд|минимум|баллов|балл", re.I)
+
+
+def is_advice(sentence: str) -> bool:
+    """Совет, вопрос или предложение помощи: вуз и олимпиада в нём названы не как утверждение."""
+    return bool(_ADVICE.search(sentence))
 
 
 def subjects_in(text: str) -> list[tuple[int, str]]:
@@ -340,6 +357,8 @@ def extract(answer: str, mentions: Sequence[Mention]) -> list[Claim]:
     claims: list[Claim] = []
     for a, b in sentences(answer):
         sentence = answer[a:b].strip()
+        if is_advice(sentence):
+            continue
         sentence_kinds = kinds_in(sentence)
         sentence_subjects = list(dict.fromkeys(key for _, key in subjects_in(sentence)))
         for x, y in clauses(answer, a, b):
@@ -443,9 +462,10 @@ def check_claims(answer: str, vocab: Vocabulary, ledger: Ledger) -> list[Violati
         violations += check_role(claim, typed)
         violations += check_threshold(claim, typed)
     violations += check_pairs(answer, mentions, ledger)
-    unique: dict[tuple[str, str], Violation] = {}
+    unique: dict[tuple[str, str, str], Violation] = {}
     for item in violations:
-        unique.setdefault((item.kind, item.fragment.lower()), item)
+        # по предложению: иначе второе нарушение с тем же вузом не вырезается, а остаётся в ответе
+        unique.setdefault((item.kind, item.fragment.lower(), item.sentence), item)
     return list(unique.values())
 
 
@@ -548,7 +568,7 @@ def check_pairs(answer: str, mentions: Sequence[Mention], ledger: Ledger) -> lis
         asserted = (
             kinds_in(sentence) or _BENEFIT_WORD.search(sentence) or _LIST_ITEM.match(sentence)
         )
-        if _NEGATION.search(sentence) or not asserted:
+        if _NEGATION.search(sentence) or not asserted or is_advice(sentence):
             continue
         unis = mention_groups(mentions, "university", a, b)
         olys = mention_groups(mentions, "olympiad", a, b)

@@ -2,10 +2,12 @@
 
 В отчёте уже есть ответы до и после проверки, вызовы инструментов и расход. Заново считаются
 ожидания, причины провала, метрики и порог включения. Словарь имён строится из ожиданий набора,
-поэтому база и провайдер не нужны.
+поэтому база и провайдер не нужны; с флагом --database словарь берётся из базы, как в живом
+прогоне (без него упоминания вузов, которых нет в ожиданиях, не видны и дают ложные «запрещённые»).
 """
 
 import argparse
+import asyncio
 import json
 import sys
 from collections.abc import Sequence
@@ -14,7 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from olymp_llm import is_tool_markup
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from olymp_api.db import make_engine
+from olymp_api.settings import Settings
+
+from .claims import is_advice
 from .evaluate import (
     TESTS,
     Case,
@@ -25,7 +32,8 @@ from .evaluate import (
     report,
 )
 from .expectations import Assessment, assess
-from .factcheck import Entity, Violation, Vocabulary, university_names
+from .factcheck import Entity, Violation, Vocabulary, load_vocabulary, university_names
+from .service import BASE_KINDS, clean_answer
 
 METRICS = (
     "cases",
@@ -67,7 +75,10 @@ def vocabulary(cases: Sequence[Case]) -> Vocabulary:
 def turn_of(row: dict[str, Any]) -> TurnResult:
     data = dict(row)
     for key in ("violations", "raw_violations"):
-        data[key] = [pick(Violation, item) for item in row.get(key) or []]
+        # нарушение по базе в совете или вопросе («посмотри на сайте вуза, указан ли НТО»)
+        # проверка теперь не засчитывает: сохранённые отбрасываем по тексту предложения
+        found = [pick(Violation, item) for item in row.get(key) or []]
+        data[key] = [v for v in found if not (v.kind in BASE_KINDS and is_advice(v.sentence))]
     for key in ("expected", "raw_expected"):
         value = row.get(key)
         data[key] = pick(Assessment, value) if value else None
@@ -78,29 +89,34 @@ def turn_of(row: dict[str, Any]) -> TurnResult:
     return pick(TurnResult, data)
 
 
-def rescore(data: dict[str, Any], cases: Sequence[Case]) -> dict[str, Any]:
-    """Заново сверить сохранённые ответы с ожиданиями и пересчитать метрики отчёта."""
+def rescore(
+    data: dict[str, Any], cases: Sequence[Case], vocab: Vocabulary | None = None
+) -> dict[str, Any]:
+    """Заново сверить сохранённые ответы с ожиданиями и пересчитать метрики отчёта.
+
+    vocab — словарь названий из базы; без него берутся только названия из ожиданий набора, и
+    ответ, где вуз упомянут ближе других известных, может дать запрещённое ложно."""
     by_id = {case.id: case for case in cases}
-    vocab = vocabulary(cases)
+    vocab = vocab or vocabulary(cases)
     outcomes: list[Outcome] = []
     for saved in data["cases"]:
         case = by_id.get(saved["id"])
         if case is None:
             raise ValueError(f"нет ожиданий для случая {saved['id']}")
         turns = [turn_of(row) for row in saved["turns"]]
+        for turn in turns:
+            # фильтр разметки применяется и к сохранённому ответу: так видно его эффект
+            cleaned = clean_answer(turn.answer, None)
+            if cleaned != turn.answer:
+                turn.answer, turn.model_error = cleaned, True
         if turns:
             last = turns[-1]
             last.raw_expected = assess(case.spec, last.raw_answer or last.answer, vocab)
             last.expected = assess(case.spec, last.answer, vocab)
             last.reasons = judge(case, last, last.expected)
         for turn in turns:
-            if not turn.failure and not turn.model_error:
-                continue
-            turn.reasons = [
-                f"ошибка: {turn.failure}"
-                if turn.failure
-                else "ошибка модели: сырой вызов инструмента"
-            ]
+            if turn.failure:
+                turn.reasons = [f"ошибка: {turn.failure}"]
         outcomes.append(Outcome(case, turns))
 
     fresh = report(
@@ -141,12 +157,19 @@ def quality_summary(paths: Sequence[Path]) -> dict[str, Any]:
     latest: dict[str, str] = {}
     for model, stamp in zip(models, stamps, strict=True):
         latest[model["model"]] = max(latest.get(model["model"], ""), stamp)
+    current = []
     for model, stamp in zip(models, stamps, strict=True):
+        current.append(stamp == latest[model["model"]])
         if stamp != latest[model["model"]]:
             model["model"] = f"{model['model']} ({stamp[:10]})"
     # выбираем только из прогонов на полном наборе: пять вопросов ничего не говорят о модели
     full = max((m["cases"] or 0 for m in models), default=0)
-    complete = [m for m in models if (m["cases"] or 0) == full and m["cost_per_answer"] is not None]
+    # выбираем из последних прогонов каждой модели: прошлый прогон той же модели не побеждает
+    complete = [
+        m
+        for m, is_current in zip(models, current, strict=True)
+        if is_current and (m["cases"] or 0) == full and m["cost_per_answer"] is not None
+    ]
     passed = [m for m in complete if m["gate_passed"]]
     chosen = min(passed, key=lambda m: m["cost_per_answer"], default=None)
     note = (
@@ -170,11 +193,23 @@ def cases_from(data: dict[str, Any]) -> list[Case]:
     return load_cases(*(paths or [TESTS / "assistant_cases.jsonl"]))
 
 
-def rescore_file(path: Path, out: Path) -> dict[str, Any]:
+def rescore_file(path: Path, out: Path, vocab: Vocabulary | None = None) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    fresh = rescore(data, cases_from(data))
+    fresh = rescore(data, cases_from(data), vocab)
     out.write_text(json.dumps(fresh, ensure_ascii=False, indent=1), encoding="utf-8")
     return fresh
+
+
+async def database_vocabulary() -> Vocabulary:
+    """Полный словарь названий из базы (OLYMP_DATABASE_URL): как в живом прогоне."""
+    engine = make_engine(Settings())
+    if engine is None:
+        raise SystemExit("--database: не задан OLYMP_DATABASE_URL")
+    try:
+        async with async_sessionmaker(engine)() as session:
+            return await load_vocabulary(session)
+    finally:
+        await engine.dispose()
 
 
 def main() -> int:
@@ -184,8 +219,14 @@ def main() -> int:
     parser.add_argument(
         "--summary", type=Path, help="собрать сводку из всех *-rescored.json рядом с --out"
     )
+    parser.add_argument(
+        "--database",
+        action="store_true",
+        help="словарь названий из базы (OLYMP_DATABASE_URL), а не из ожиданий набора",
+    )
     args = parser.parse_args()
-    fresh = rescore_file(args.report, args.out)
+    vocab = asyncio.run(database_vocabulary()) if args.database else None
+    fresh = rescore_file(args.report, args.out, vocab)
     print(f"{args.out}: пройдено {fresh['summary']['passed']}/{fresh['summary']['cases']}")
     if args.summary:
         paths = sorted(args.out.parent.glob("*-rescored.json"))

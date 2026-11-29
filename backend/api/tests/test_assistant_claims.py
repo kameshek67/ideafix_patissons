@@ -8,7 +8,7 @@ from olymp_api.llm.fake import FakeProvider
 from olymp_api.modules.assistant import evaluate
 from olymp_api.modules.assistant.claims import Ledger, Row, check_claims, extract, role_kind
 from olymp_api.modules.assistant.expectations import Spec, assess
-from olymp_api.modules.assistant.factcheck import Entity, Vocabulary
+from olymp_api.modules.assistant.factcheck import Entity, Vocabulary, cut
 
 HSE, ITMO, MIPT, HSE_SPB = 1, 2, 3, 4
 VP, NTO, FIZTEH, VSOSH, SPBGU_OLY = 10, 11, 12, 13, 14
@@ -366,6 +366,47 @@ def test_forbidden_university_family_needs_all_campuses(vocab: Vocabulary) -> No
     )
     assert assess(spec, "В ВШЭ дают БВИ.", vocab).hits == []
     assert assess(spec, "В НИУ ВШЭ — Санкт-Петербург дают БВИ.", vocab).hits
+
+
+# совет и вопрос — не утверждение о льготе
+
+
+def test_advice_about_university_is_not_a_claim(vocab: Vocabulary, ledger: Ledger) -> None:
+    """«Посмотри на сайте вуза, указан ли НТО» — совет, а не «в вузе есть льгота за НТО»."""
+    advice = (
+        "Дальше: посмотри на сайте МФТИ, указан ли НТО в правилах приёма — а я могу поискать "
+        "вузы, где диплом НТО точно даёт льготу."
+    )
+    assert kinds(advice, vocab, ledger) == []
+    assert kinds("Посмотри на сайте МФТИ, дают ли НТО льготу.", vocab, ledger) == []
+    assert kinds("Хочешь, проверю, даёт ли МФТИ БВИ призёрам НТО?", vocab, ledger) == []
+
+
+def test_real_claims_are_still_checked(vocab: Vocabulary, ledger: Ledger) -> None:
+    """Совет рядом с настоящим утверждением проверку не отключает."""
+    assert kinds("В МФТИ НТО даёт БВИ.", vocab, ledger) == [("not_listed", "МФТИ")]
+    answer = "В МФТИ НТО даёт БВИ.\n\nДальше: посмотри на сайте МФТИ, указан ли НТО."
+    assert kinds(answer, vocab, ledger) == [("not_listed", "МФТИ")]
+    assert kinds("Проверь: в МФТИ НТО даёт БВИ.", vocab, ledger) == [("not_listed", "МФТИ")]
+
+
+def test_advice_phrased_as_need_is_not_a_claim(vocab: Vocabulary, ledger: Ledger) -> None:
+    for text in (
+        "Проверять нужно правила приёма МФТИ: какие профили НТО вуз принимает.",
+        "Нужно посмотреть в правилах приёма МФТИ, принимает ли он НТО.",
+        "Лучше уточнить на сайте МФТИ, какие профили НТО он принимает.",
+    ):
+        assert kinds(text, vocab, ledger) == [], text
+
+
+def test_same_violation_in_two_sentences_is_reported_twice(
+    vocab: Vocabulary, ledger: Ledger
+) -> None:
+    """Иначе вырезается только первое предложение, а второе остаётся в ответе."""
+    answer = "В МФТИ НТО даёт БВИ.\n\nВ МФТИ НТО даёт ещё и 100 баллов."
+    found = check_claims(answer, vocab, ledger)
+    assert len(found) == 2
+    assert cut(answer, found) == ""
 
 
 # ---------------------------------------------------------------- до и после фактчекера
