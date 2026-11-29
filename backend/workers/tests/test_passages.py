@@ -85,7 +85,7 @@ def make_data(tmp_path: Path) -> tuple[Path, Path]:
         encoding="utf-8",
     )
     store = DocumentStore(cache)
-    page = "Приём по олимпиадам проходит в июле. " * 30
+    page = "Приём по олимпиадам проходит в июле. " * (CHUNK_SIZE // 30 + 5)
     store._store(Document(DOC_URL, DOC_URL, "pdf", "0" * 64, (page, "мало")))
     store.close()
     return data, cache
@@ -99,7 +99,7 @@ def test_collect_reads_every_source(tmp_path: Path) -> None:
     documents = [p for p in found if p.source_type == "university_document"]
     assert {p.page for p in documents} == {1}  # страница «мало» — шум, в индекс не идёт
     assert all(p.title == "МАИ: Правила приёма" and p.url == DOC_URL for p in documents)
-    assert len(documents) == 2  # страница в 1100 символов даёт два куска
+    assert len(documents) == 2  # страница чуть длиннее куска даёт два куска
     material = next(p for p in found if p.source_type == "olympiad_material")
     assert "Ломоносов" in material.body and "задания" in material.body
     assert material.title == "Ломоносов: Архив заданий прошлых лет"

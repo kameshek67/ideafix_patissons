@@ -3,22 +3,22 @@
   "questions": 59,
   "with_answer": {
     "questions": 51,
-    "hit@1": 0.549,
-    "hit@3": 0.667,
-    "hit@5": 0.686,
-    "recall@5": 0.676,
-    "mrr": 0.612,
-    "ndcg@5": 0.623
+    "hit@1": 0.569,
+    "hit@3": 0.784,
+    "hit@5": 0.824,
+    "recall@5": 0.814,
+    "mrr": 0.669,
+    "ndcg@5": 0.703
   },
   "by_question_type": {
     "бви_и_100": {
       "questions": 7,
       "hit@1": 0.429,
-      "hit@3": 0.571,
-      "hit@5": 0.714,
-      "recall@5": 0.643,
-      "mrr": 0.529,
-      "ndcg@5": 0.519
+      "hit@3": 0.857,
+      "hit@5": 0.857,
+      "recall@5": 0.786,
+      "mrr": 0.595,
+      "ndcg@5": 0.627
     },
     "закон_и_перечень": {
       "questions": 9,
@@ -32,38 +32,38 @@
     "материалы": {
       "questions": 5,
       "hit@1": 0.6,
-      "hit@3": 0.8,
-      "hit@5": 0.8,
-      "recall@5": 0.8,
-      "mrr": 0.7,
-      "ndcg@5": 0.726
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.767,
+      "ndcg@5": 0.826
     },
     "олимпиада_этапы": {
       "questions": 7,
-      "hit@1": 0.857,
-      "hit@3": 0.857,
-      "hit@5": 0.857,
-      "recall@5": 0.857,
-      "mrr": 0.857,
-      "ndcg@5": 0.857
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
     },
     "подтверждение": {
       "questions": 6,
-      "hit@1": 0.667,
-      "hit@3": 0.833,
+      "hit@1": 0.5,
+      "hit@3": 0.667,
       "hit@5": 0.833,
       "recall@5": 0.833,
-      "mrr": 0.75,
-      "ndcg@5": 0.772
+      "mrr": 0.617,
+      "ndcg@5": 0.67
     },
     "правила_вуза": {
       "questions": 13,
-      "hit@1": 0.462,
-      "hit@3": 0.462,
-      "hit@5": 0.462,
-      "recall@5": 0.462,
-      "mrr": 0.462,
-      "ndcg@5": 0.462
+      "hit@1": 0.538,
+      "hit@3": 0.692,
+      "hit@5": 0.769,
+      "recall@5": 0.769,
+      "mrr": 0.609,
+      "ndcg@5": 0.649
     },
     "срок_диплома": {
       "questions": 4,
@@ -78,23 +78,23 @@
   "by_source_type": {
     "admission_rule": {
       "expectations": 23,
-      "found@5": 16,
-      "recall@5": 0.696
+      "found@5": 17,
+      "recall@5": 0.739
     },
     "olympiad_card": {
       "expectations": 7,
-      "found@5": 6,
-      "recall@5": 0.857
+      "found@5": 7,
+      "recall@5": 1.0
     },
     "olympiad_material": {
       "expectations": 5,
-      "found@5": 4,
-      "recall@5": 0.8
+      "found@5": 5,
+      "recall@5": 1.0
     },
     "university_document": {
       "expectations": 17,
-      "found@5": 9,
-      "recall@5": 0.529
+      "found@5": 13,
+      "recall@5": 0.765
     }
   },
   "no_answer": {
@@ -102,134 +102,127 @@
     "empty_share": 1.0,
     "top_rank_median": 0.0,
     "top_rank_max": 0.0,
-    "right_rank_median": 0.969,
-    "right_rank_p10": 0.5
+    "right_rank_median": 0.894,
+    "right_rank_p10": 0.486
   },
   "latency": {
-    "p50_ms": 137.7,
-    "p95_ms": 189.9,
-    "max_ms": 201.9
+    "p50_ms": 164.5,
+    "p95_ms": 247.1,
+    "max_ms": 270.8
   },
   "misses": [
     "100-what",
-    "bvi-one-vuz",
     "diploma-sechenov-years",
     "diploma-grades",
     "confirm-min",
     "law-not-list",
     "law-order",
     "msu-bvi-deadline",
-    "spbu-start",
-    "msu-dorm",
-    "msu-quota",
-    "spmi-docs",
     "innopolis-list",
-    "ranepa-100",
-    "nto",
-    "mat-spbu-archive"
+    "ranepa-100"
   ],
   "mode": "hybrid",
   "modes": {
     "fts": {
       "all": {
         "questions": 51,
-        "hit@1": 0.373,
-        "hit@5": 0.451,
-        "mrr": 0.395,
-        "ndcg@5": 0.409,
+        "hit@1": 0.314,
+        "hit@5": 0.431,
+        "mrr": 0.355,
+        "ndcg@5": 0.374,
         "no_answer_questions": 8,
         "no_answer_empty": 1.0
       },
       "dev": {
         "questions": 26,
-        "hit@1": 0.308,
+        "hit@1": 0.269,
         "hit@5": 0.423,
-        "mrr": 0.342,
-        "ndcg@5": 0.362,
+        "mrr": 0.328,
+        "ndcg@5": 0.352,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "test": {
         "questions": 25,
-        "hit@1": 0.44,
-        "hit@5": 0.48,
-        "mrr": 0.45,
-        "ndcg@5": 0.457,
+        "hit@1": 0.36,
+        "hit@5": 0.44,
+        "mrr": 0.383,
+        "ndcg@5": 0.397,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "latency": {
-        "p50_ms": 80.2,
-        "p95_ms": 134.4,
-        "max_ms": 154.6
+        "p50_ms": 91.2,
+        "p95_ms": 153.9,
+        "max_ms": 191.8
       }
     },
     "vector": {
       "all": {
         "questions": 51,
         "hit@1": 0.431,
-        "hit@5": 0.569,
-        "mrr": 0.497,
-        "ndcg@5": 0.508,
+        "hit@5": 0.686,
+        "mrr": 0.529,
+        "ndcg@5": 0.561,
         "no_answer_questions": 8,
         "no_answer_empty": 1.0
       },
       "dev": {
         "questions": 26,
-        "hit@1": 0.423,
-        "hit@5": 0.5,
-        "mrr": 0.462,
-        "ndcg@5": 0.457,
+        "hit@1": 0.385,
+        "hit@5": 0.654,
+        "mrr": 0.488,
+        "ndcg@5": 0.515,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "test": {
         "questions": 25,
-        "hit@1": 0.44,
-        "hit@5": 0.64,
-        "mrr": 0.533,
-        "ndcg@5": 0.561,
+        "hit@1": 0.48,
+        "hit@5": 0.72,
+        "mrr": 0.571,
+        "ndcg@5": 0.608,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "latency": {
-        "p50_ms": 135.1,
-        "p95_ms": 191.2,
-        "max_ms": 206.9
+        "p50_ms": 157.7,
+        "p95_ms": 247.4,
+        "max_ms": 265.7
       }
     },
     "hybrid": {
       "all": {
         "questions": 51,
-        "hit@1": 0.549,
-        "hit@5": 0.686,
-        "mrr": 0.612,
-        "ndcg@5": 0.623,
+        "hit@1": 0.569,
+        "hit@5": 0.824,
+        "mrr": 0.669,
+        "ndcg@5": 0.703,
         "no_answer_questions": 8,
         "no_answer_empty": 1.0
       },
       "dev": {
         "questions": 26,
-        "hit@1": 0.577,
-        "hit@5": 0.654,
-        "mrr": 0.615,
-        "ndcg@5": 0.611,
+        "hit@1": 0.615,
+        "hit@5": 0.808,
+        "mrr": 0.694,
+        "ndcg@5": 0.713,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "test": {
         "questions": 25,
         "hit@1": 0.52,
-        "hit@5": 0.72,
-        "mrr": 0.608,
-        "ndcg@5": 0.636,
+        "hit@5": 0.84,
+        "mrr": 0.643,
+        "ndcg@5": 0.693,
         "no_answer_questions": 4,
         "no_answer_empty": 1.0
       },
       "latency": {
-        "p50_ms": 137.7,
-        "p95_ms": 189.9,
-        "max_ms": 201.9
+        "p50_ms": 164.5,
+        "p95_ms": 247.1,
+        "max_ms": 270.8
       }
     }
   },
@@ -238,24 +231,24 @@
     "size_mb": 118,
     "dim": 384,
     "tuning": {
-      "fts_min": 0.3,
+      "fts_min": 0.45,
       "vec_min": 0.7,
       "fts_gate": 0.45,
       "vec_gate": 0.86,
-      "k": 60,
+      "k": 30,
       "fts_weight": 1.0,
       "vec_weight": 1.0
     }
   },
   "coverage": {
-    "passages": 5865,
+    "passages": 4033,
     "by_source_type": {
       "admission_rule": {
-        "passages": 27,
+        "passages": 25,
         "documents": 11
       },
       "olympiad_card": {
-        "passages": 31,
+        "passages": 30,
         "documents": 30
       },
       "olympiad_material": {
@@ -263,7 +256,7 @@
         "documents": 116
       },
       "university_document": {
-        "passages": 5689,
+        "passages": 3860,
         "documents": 62
       }
     },
@@ -272,8 +265,8 @@
     "universities_with_documents": 17,
     "university_documents_listed": 95,
     "university_documents_indexed": 62,
-    "avg_passage_chars": 686,
-    "page_share": 0.97
+    "avg_passage_chars": 1005,
+    "page_share": 0.957
   },
   "unresolved_expectations": []
 }

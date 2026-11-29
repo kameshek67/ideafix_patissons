@@ -22,6 +22,7 @@ from typing import Any
 
 import numpy as np
 from olymp_domain.rag_fusion import Hit, Tuning, fuse
+from olymp_domain.rag_query import parse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,7 +31,7 @@ from .embeddings import DEFAULT_MODEL, Embedder, EmbeddingsUnavailable, Vector, 
 log = logging.getLogger(__name__)
 
 MAX_LIMIT = 5
-PER_SOURCE = 2  # фрагментов одного источника в выдаче: соседние куски перекрываются
+PER_SOURCE = 3  # фрагментов одного источника в выдаче: соседние куски перекрываются, но в длинных правилах вуза ответ бывает в нескольких
 MAX_QUERY = 300
 MIN_EMBEDDED = 0.95  # доля фрагментов с вектором, с которой гибридный поиск включается
 CANDIDATES = 30  # кандидатов от каждой выдачи до слияния
@@ -48,7 +49,7 @@ TEXT_TUNING = Tuning(fts_min=0.45, vec_min=2.0, fts_gate=0.45, vec_gate=2.0, vec
 # вопросов (olymp-eval-rag --tune), на test только проверяются.
 TUNINGS = {
     "e5-small": Tuning(fts_min=0.3, vec_min=0.7, fts_gate=0.45, vec_gate=0.86),
-    "e5-small-q": Tuning(fts_min=0.3, vec_min=0.7, fts_gate=0.45, vec_gate=0.86),
+    "e5-small-q": Tuning(fts_min=0.45, vec_min=0.7, fts_gate=0.45, vec_gate=0.86, k=30),
     "e5-base": Tuning(fts_min=0.6, vec_min=0.7, fts_gate=2.0, vec_gate=0.82, vec_weight=2.0),
 }
 TUNING = TUNINGS[DEFAULT_MODEL]
@@ -56,18 +57,26 @@ TUNING = TUNINGS[DEFAULT_MODEL]
 # Кандидаты — фрагменты с любым из слов запроса. ts_rank_cd не знает, какие слова редкие: вопрос
 # ученика полон слов вроде «олимпиада», «поступление», и они заглушали редкое («БВИ», «Курчатов»).
 # Поэтому ранг — доля найденных слов запроса, взвешенных редкостью: ln(1 + всего / фрагментов со словом).
-# 1 — в фрагменте есть все слова, 0.5 — слова на половину веса запроса.
+# 1 — в фрагменте есть все слова, 0.5 — слова на половину веса запроса. Сокращения и разговорные названия
+# («БВИ», «ВсОШ», «вышка») — группы синонимов (olymp_domain.rag_query): группа считается одним словом,
+# найденным, если в фрагменте есть любой её вариант.
 _FTS_SQL = """
-    WITH q AS MATERIALIZED (
-        SELECT replace(websearch_to_tsquery('russian', :q)::text, ' & ', ' | ')::tsquery AS query
-    ), terms AS MATERIALIZED (
+    WITH words AS MATERIALIZED (
         SELECT ('''' || m[1] || '''')::tsquery AS term
-        FROM q, regexp_matches(q.query::text, '''([^'']+)''', 'g') AS m
+        FROM regexp_matches(
+            replace(websearch_to_tsquery('russian', :q)::text, ' & ', ' | '), '''([^'']+)''', 'g'
+        ) AS m
+    ), terms AS MATERIALIZED (
+        SELECT term FROM words
+        UNION ALL
+        SELECT to_tsquery('russian', g) FROM unnest(CAST(:groups AS text[])) AS g
     ), weights AS MATERIALIZED (
         SELECT term, ln(1 + (SELECT count(*) FROM passages)::float
                         / greatest(1, (SELECT count(*) FROM passages p WHERE p.document @@ terms.term))
                    ) AS weight
-        FROM terms
+        FROM terms WHERE numnode(term) > 0
+    ), q AS MATERIALIZED (
+        SELECT coalesce(string_agg(term::text, ' | '), '')::tsquery AS query FROM weights
     ), found AS MATERIALIZED (
         SELECT p.id, p.document FROM passages p, q WHERE p.document @@ q.query
     )
@@ -210,7 +219,10 @@ async def gather(
     found = Candidates()
     if not query:
         return found
-    result = await session.execute(text(_FTS_SQL), {"q": query, "limit": n})
+    parsed = parse(query)
+    result = await session.execute(
+        text(_FTS_SQL), {"q": parsed.rest, "groups": list(parsed.groups), "limit": n}
+    )
     found.fts = [(int(r[0]), float(r[1])) for r in result.all()]
     if index is not None:
         found.vec = await index.top(session, query, n) or []

@@ -180,6 +180,18 @@ async def test_without_index_search_is_text_only(
     )
 
 
+async def test_abbreviation_finds_full_wording(
+    empty_database_url: str, session: AsyncSession
+) -> None:
+    load(empty_database_url, None)
+    # в справочнике «без вступительных испытаний», в вопросе сокращение
+    found = await search_passages(session, "Что даёт БВИ победителям?")
+    assert found
+    assert "без вступительных испытаний" in found[0].text
+    # и наоборот: сокращения нет ни в вопросе, ни в тексте
+    assert await search_passages(session, "Приём без вступительных испытаний?")
+
+
 async def test_unavailable_vectors_fall_back_to_text(
     empty_database_url: str, session: AsyncSession
 ) -> None:
