@@ -16,9 +16,11 @@ export const SUGGEST_TITLE = "Предложить вуз или докумен�
 export function SuggestButton({
   university,
   variant = "button",
+  label = SUGGEST_TITLE,
 }: {
   university?: string;
   variant?: "button" | "link";
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -28,7 +30,7 @@ export function SuggestButton({
         className={variant === "link" ? "report-link" : "btn-secondary mt-3"}
         onClick={() => setOpen(true)}
       >
-        {SUGGEST_TITLE}
+        {label}
       </button>
       {open ? <SuggestDialog university={university} onClose={() => setOpen(false)} /> : null}
     </>

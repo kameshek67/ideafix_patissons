@@ -32,6 +32,7 @@ import { parseStartParam, type StartIntent } from "@/lib/startParam";
 import { showToast } from "@/lib/toast";
 import { AboutModal } from "./AboutModal";
 import { SuggestDialog } from "./SuggestDialog";
+import { UniversityNoData } from "./UniversityNoData";
 import { AssistantOff } from "./AssistantOff";
 import { AssistantChat } from "./AssistantChat";
 import { Combo, type ComboItem } from "./Combo";
@@ -66,6 +67,8 @@ type ProgramState =
   | { kind: "start"; text: string }
   | { kind: "loading" }
   | { kind: "error"; message: string; retry: () => void }
+  // вуз только из справочника: льгот в базе нет, это «нет данных», а не «льготы нет»
+  | { kind: "nodata"; university: UniversityItem }
   // type — фильтр по типу льготы, с которым карточка нарисована (см. pickType);
   // renderId — номер отрисовки: карточка создаётся заново, как renderProgram() в прототипе
   // (поэтому, например, блок примечаний после смены фильтра снова свёрнут)
@@ -191,7 +194,14 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
     const needle = q.toLowerCase();
     // и по разговорным названиям из API: «вышка» находит ВШЭ
     return universities
-      .filter((u) => !needle || u.name.toLowerCase().includes(needle) || u.nicknames.some((n) => n.includes(needle)))
+      // филиал находится и по названию головного вуза
+      .filter(
+        (u) =>
+          !needle ||
+          u.name.toLowerCase().includes(needle) ||
+          (u.head_name ?? "").toLowerCase().includes(needle) ||
+          u.nicknames.some((n) => n.includes(needle)),
+      )
       .map((u) => ({
         key: u.id,
         value: u,
@@ -200,17 +210,24 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
           <>
             <span>{u.name}</span>
             <span className="meta">
-              {`${place(u)} · ${fmt(u.programs)} ${plural(u.programs, "направление", "направления", "направлений")} · `}
-              {u.table_rows === 0 ? (
-                // нули читались бы как «льготы нет», а таблицы просто нет в данных
-                <span title="В базе нет таблицы льгот этого вуза: смотри документ приёмной комиссии">
-                  нет таблицы льгот
-                </span>
+              {u.source === "monitoring" ? (
+                // вуз только из справочника: льготы по нему мы пока не собрали
+                <span title="Пока нет информации о льготах этого вуза">{`${place(u)} · нет данных о льготах`}</span>
               ) : (
                 <>
-                  <span className="text-bvi">{`БВИ: ${fmt(u.bvi)}`}</span>
-                  {" · "}
-                  <span className="text-sto">{`100 баллов: ${fmt(u.sto)}`}</span>
+                  {`${place(u)} · ${fmt(u.programs)} ${plural(u.programs, "направление", "направления", "направлений")} · `}
+                  {u.table_rows === 0 ? (
+                    // нули читались бы как «льготы нет», а таблицы просто нет в данных
+                    <span title="В базе нет таблицы льгот этого вуза: смотри документ приёмной комиссии">
+                      нет таблицы льгот
+                    </span>
+                  ) : (
+                    <>
+                      <span className="text-bvi">{`БВИ: ${fmt(u.bvi)}`}</span>
+                      {" · "}
+                      <span className="text-sto">{`100 баллов: ${fmt(u.sto)}`}</span>
+                    </>
+                  )}
                 </>
               )}
             </span>
@@ -254,8 +271,13 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
     programSeq.current++;
     setUniversity(u);
     setUniversityLabel(u.name);
-    setProgramDisabled(false);
     setProgramLabel(null);
+    if (u.source === "monitoring") {
+      setProgramDisabled(true);
+      setProgramState({ kind: "nodata", university: u });
+      return;
+    }
+    setProgramDisabled(false);
     setProgramState({
       kind: "start",
       text: `Теперь выбери направление: в ${u.name} их ${fmt(u.programs)} в базе`,
@@ -664,6 +686,8 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
         return <Skeleton />;
       case "error":
         return <LoadError message={state.message} onRetry={state.retry} />;
+      case "nodata":
+        return <UniversityNoData name={state.university.name} />;
       case "data":
         return (
           <ProgramView
@@ -849,7 +873,7 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
               searchPlaceholder="Поиск направления или кода…"
               value={programLabel}
               disabled={programDisabled}
-              disabledTitle="Сначала выберите вуз"
+              disabledTitle={university?.source === "monitoring" ? "У этого вуза пока нет данных о льготах" : "Сначала выберите вуз"}
               onSearch={programItems}
               onPick={(item) => void pickProgram(item.value)}
             />

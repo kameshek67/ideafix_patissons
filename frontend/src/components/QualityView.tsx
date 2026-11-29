@@ -93,6 +93,12 @@ function CoverageBlock({ data }: { data: Quality["coverage"] }) {
         label="Вузы с таблицей льгот"
         value={`${fmt(data.with_table)} из ${fmt(data.universities)}`}
       />
+      <p className="mt-1 text-[12.5px] leading-[17px] meta-text">Считаем вузы, по которым мы уже собирали льготы.</p>
+      {data.directory_only > 0 ? (
+        <p className="mt-3 text-[14px] leading-[20px]" id="quality-directory">
+          {`Всего вузов в справочнике: ${fmt(data.directory)}. По ещё ${fmt(data.directory_only)} льготы пока не собраны: в поиске они с пометкой «нет данных», а ссылку на документ вуза можно предложить.`}
+        </p>
+      ) : null}
       {data.without_table.length ? (
         <details className="mt-3" id="quality-without-table">
           <summary className="cursor-pointer text-[14px] leading-[20px] underline">

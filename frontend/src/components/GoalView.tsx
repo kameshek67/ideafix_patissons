@@ -169,7 +169,8 @@ export function GoalView({ universities, goToOlympiad, presetProgramId = null }:
   function universityItems(q: string): ComboItem<UniversityItem>[] {
     const needle = q.toLowerCase();
     return universities
-      .filter((u) => !needle || u.name.toLowerCase().includes(needle))
+      // вузы без направлений (только из справочника) для подбора не годятся
+      .filter((u) => u.programs > 0 && (!needle || u.name.toLowerCase().includes(needle)))
       .map((u) => ({
         key: u.id,
         value: u,

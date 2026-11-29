@@ -54,6 +54,8 @@ const full = {
   coverage: {
     universities: 39,
     with_table: 36,
+    directory: 628,
+    directory_only: 589,
     without_table: [
       { id: 1, name: "Вуз без таблицы А" },
       { id: 2, name: "Вуз без таблицы Б" },
@@ -198,6 +200,10 @@ describe("QualityView", () => {
     renderView();
     await screen.findByText("Вузы с таблицей льгот");
     expect(screen.getByText("36 из 39")).toBeTruthy();
+    // вузов в справочнике больше, чем вузов с собранными льготами: считаем их отдельно
+    const directory = document.getElementById("quality-directory")!;
+    expect(directory.textContent).toContain("Всего вузов в справочнике: 628");
+    expect(directory.textContent).toContain("По ещё 589 льготы пока не собраны");
     const details = document.getElementById("quality-without-table") as HTMLDetailsElement;
     expect(details.open).toBe(false);
     expect(details.textContent).toContain("Без таблицы: 3 вуза");
