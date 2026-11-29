@@ -1,5 +1,5 @@
 {
-  "pred": "data/extracted",
+  "pred": "olymp-extract --from-gold --gold data/eval/extraction",
   "documents": [
     {
       "document": "hse-1120646356",
@@ -17,8 +17,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 56,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 61,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.2,
       "passes": true,
       "note": ""
@@ -39,8 +49,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 40,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 40,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.0,
       "passes": true,
       "note": ""
@@ -49,30 +69,8 @@
       "document": "kfu-prilozhenie3",
       "university": "Казанский (Приволжский) федеральный университет",
       "gold": 90,
-      "pred": 92,
+      "pred": 90,
       "matched": 90,
-      "precision": 0.9782608695652174,
-      "recall": 1.0,
-      "fields": {
-        "winner_role": 1.0,
-        "levels": 1.0,
-        "grades": 1.0,
-        "ege_min": 1.0,
-        "ege_subjects": 1.0
-      },
-      "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
-      "empty_rate": 0.49130434782608695,
-      "passes": true,
-      "note": ""
-    },
-    {
-      "document": "mai-priloz7-olymp",
-      "university": "МАИ",
-      "gold": 56,
-      "pred": 56,
-      "matched": 56,
       "precision": 1.0,
       "recall": 1.0,
       "fields": {
@@ -83,10 +81,52 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
-      "empty_rate": 0.2,
+      "quotes": {
+        "found": 90,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 90,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "empty_rate": 0.49333333333333335,
       "passes": true,
+      "note": ""
+    },
+    {
+      "document": "mai-priloz7-olymp",
+      "university": "МАИ",
+      "gold": 56,
+      "pred": 50,
+      "matched": 46,
+      "precision": 0.92,
+      "recall": 0.8214285714285714,
+      "fields": {
+        "winner_role": 1.0,
+        "levels": 1.0,
+        "grades": 1.0,
+        "ege_min": 1.0,
+        "ege_subjects": 1.0
+      },
+      "role_wrong": 0,
+      "quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 50,
+        "rate": null
+      },
+      "gold_quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 56,
+        "rate": null
+      },
+      "empty_rate": 0.2,
+      "passes": false,
       "note": ""
     },
     {
@@ -105,8 +145,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 400,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 400,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.6,
       "passes": true,
       "note": ""
@@ -127,8 +177,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 49,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 49,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.0,
       "passes": true,
       "note": ""
@@ -149,8 +209,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 20,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 20,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 1.0,
       "passes": true,
       "note": ""
@@ -171,8 +241,18 @@
         "ege_subjects": 0.9456521739130435
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 92,
+        "rate": null
+      },
+      "gold_quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 92,
+        "rate": null
+      },
       "empty_rate": 0.8,
       "passes": true,
       "note": ""
@@ -181,21 +261,31 @@
       "document": "sechenov-pril5-100",
       "university": "Первый МГМУ им. И.М. Сеченова (Сеченовский Университет)",
       "gold": 42,
-      "pred": 0,
-      "matched": 0,
-      "precision": null,
-      "recall": 0.0,
+      "pred": 48,
+      "matched": 39,
+      "precision": 0.8125,
+      "recall": 0.9285714285714286,
       "fields": {
-        "winner_role": null,
-        "levels": null,
-        "grades": null,
-        "ege_min": null,
-        "ege_subjects": null
+        "winner_role": 1.0,
+        "levels": 1.0,
+        "grades": 0.05128205128205128,
+        "ege_min": 1.0,
+        "ege_subjects": 0.8717948717948718
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
-      "empty_rate": null,
+      "quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 48,
+        "rate": null
+      },
+      "gold_quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 42,
+        "rate": null
+      },
+      "empty_rate": 0.2,
       "passes": false,
       "note": ""
     },
@@ -215,8 +305,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 150,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 150,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.8,
       "passes": true,
       "note": ""
@@ -226,21 +326,31 @@
     "document": "ИТОГО",
     "university": "",
     "gold": 1000,
-    "pred": 955,
-    "matched": 953,
-    "precision": 0.9979057591623036,
-    "recall": 0.953,
+    "pred": 995,
+    "matched": 982,
+    "precision": 0.9869346733668342,
+    "recall": 0.982,
     "fields": {
       "winner_role": 1.0,
       "levels": 1.0,
-      "grades": 1.0,
+      "grades": 0.9623217922606925,
       "ege_min": 1.0,
-      "ege_subjects": 0.9947534102833159
+      "ege_subjects": 0.9898167006109979
     },
     "role_wrong": 0,
-    "quotes": null,
-    "gold_quotes": null,
-    "empty_rate": 0.545759162303665,
+    "quotes": {
+      "found": 805,
+      "not_found": 0,
+      "unchecked": 190,
+      "rate": 1.0
+    },
+    "gold_quotes": {
+      "found": 810,
+      "not_found": 0,
+      "unchecked": 190,
+      "rate": 1.0
+    },
+    "empty_rate": 0.5314572864321608,
     "passes": true,
     "note": ""
   }

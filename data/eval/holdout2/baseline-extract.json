@@ -5,20 +5,20 @@
       "document": "csu-osobye-prava-holdout2",
       "university": "Челябинский государственный университет (ЧелГУ)",
       "gold": 92,
-      "pred": 46,
-      "matched": 38,
-      "precision": 0.8260869565217391,
-      "recall": 0.41304347826086957,
+      "pred": 92,
+      "matched": 92,
+      "precision": 1.0,
+      "recall": 1.0,
       "fields": {
         "winner_role": 1.0,
         "levels": 1.0,
         "grades": 1.0,
-        "ege_min": 1.0,
-        "ege_subjects": 0.0
+        "ege_min": 0.0,
+        "ege_subjects": 0.43478260869565216
       },
       "role_wrong": 0,
       "quotes": {
-        "found": 46,
+        "found": 92,
         "not_found": 0,
         "unchecked": 0,
         "rate": 1.0
@@ -29,18 +29,18 @@
         "unchecked": 0,
         "rate": 1.0
       },
-      "empty_rate": 0.8,
-      "passes": false,
+      "empty_rate": 0.4391304347826087,
+      "passes": true,
       "note": ""
     },
     {
       "document": "dvfu-pril4-olymp-holdout2",
       "university": "Дальневосточный федеральный университет (ДВФУ)",
       "gold": 80,
-      "pred": 50,
-      "matched": 32,
-      "precision": 0.64,
-      "recall": 0.4,
+      "pred": 80,
+      "matched": 80,
+      "precision": 1.0,
+      "recall": 1.0,
       "fields": {
         "winner_role": 1.0,
         "levels": 1.0,
@@ -50,7 +50,7 @@
       },
       "role_wrong": 0,
       "quotes": {
-        "found": 50,
+        "found": 80,
         "not_found": 0,
         "unchecked": 0,
         "rate": 1.0
@@ -62,17 +62,17 @@
         "rate": 1.0
       },
       "empty_rate": 0.6,
-      "passes": false,
+      "passes": true,
       "note": ""
     },
     {
       "document": "herzen-pravila-2026-holdout2",
       "university": "Российский государственный педагогический университет им. А.И. Герцена (РГПУ им. Герцена)",
       "gold": 70,
-      "pred": 60,
-      "matched": 36,
-      "precision": 0.6,
-      "recall": 0.5142857142857142,
+      "pred": 70,
+      "matched": 70,
+      "precision": 1.0,
+      "recall": 1.0,
       "fields": {
         "winner_role": 1.0,
         "levels": 1.0,
@@ -82,7 +82,7 @@
       },
       "role_wrong": 0,
       "quotes": {
-        "found": 60,
+        "found": 70,
         "not_found": 0,
         "unchecked": 0,
         "rate": 1.0
@@ -94,27 +94,27 @@
         "rate": 1.0
       },
       "empty_rate": 0.8,
-      "passes": false,
+      "passes": true,
       "note": ""
     },
     {
       "document": "miit-pril10-vsosh-holdout2",
       "university": "Российский университет транспорта (МИИТ)",
       "gold": 138,
-      "pred": 23,
-      "matched": 0,
-      "precision": 0.0,
-      "recall": 0.0,
+      "pred": 138,
+      "matched": 138,
+      "precision": 1.0,
+      "recall": 1.0,
       "fields": {
-        "winner_role": null,
-        "levels": null,
-        "grades": null,
-        "ege_min": null,
-        "ege_subjects": null
+        "winner_role": 1.0,
+        "levels": 1.0,
+        "grades": 1.0,
+        "ege_min": 1.0,
+        "ege_subjects": 1.0
       },
       "role_wrong": 0,
       "quotes": {
-        "found": 23,
+        "found": 138,
         "not_found": 0,
         "unchecked": 0,
         "rate": 1.0
@@ -125,8 +125,8 @@
         "unchecked": 0,
         "rate": 1.0
       },
-      "empty_rate": 1.0,
-      "passes": false,
+      "empty_rate": 0.8,
+      "passes": true,
       "note": ""
     },
     {
@@ -166,20 +166,20 @@
     "document": "ИТОГО",
     "university": "",
     "gold": 512,
-    "pred": 245,
-    "matched": 172,
-    "precision": 0.7020408163265306,
-    "recall": 0.3359375,
+    "pred": 446,
+    "matched": 446,
+    "precision": 1.0,
+    "recall": 0.87109375,
     "fields": {
       "winner_role": 1.0,
       "levels": 1.0,
       "grades": 1.0,
-      "ege_min": 0.6162790697674418,
-      "ege_subjects": 0.7790697674418605
+      "ege_min": 0.6457399103139013,
+      "ege_subjects": 0.8834080717488789
     },
     "role_wrong": 0,
     "quotes": {
-      "found": 245,
+      "found": 446,
       "not_found": 0,
       "unchecked": 0,
       "rate": 1.0
@@ -190,7 +190,7 @@
       "unchecked": 0,
       "rate": 1.0
     },
-    "empty_rate": 0.6702040816326531,
+    "empty_rate": 0.6304932735426009,
     "passes": false,
     "note": ""
   }

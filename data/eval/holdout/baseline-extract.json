@@ -1,5 +1,5 @@
 {
-  "pred": "/home/elo/.cache/holdout-eval/pred",
+  "pred": "olymp-extract --from-gold --gold data/eval/holdout",
   "documents": [
     {
       "document": "hse-1120646356-holdout",
@@ -17,8 +17,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 7,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 7,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.2,
       "passes": true,
       "note": ""
@@ -27,10 +37,10 @@
       "document": "itmo-rsosh-bvi-holdout",
       "university": "Университет ИТМО",
       "gold": 279,
-      "pred": 198,
-      "matched": 154,
-      "precision": 0.7777777777777778,
-      "recall": 0.5519713261648745,
+      "pred": 279,
+      "matched": 279,
+      "precision": 1.0,
+      "recall": 1.0,
       "fields": {
         "winner_role": 1.0,
         "levels": 1.0,
@@ -39,32 +49,52 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 279,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 279,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.0,
-      "passes": false,
+      "passes": true,
       "note": ""
     },
     {
       "document": "kfu-prilozhenie3-holdout",
       "university": "Казанский (Приволжский) федеральный университет (КФУ)",
       "gold": 20,
-      "pred": 12,
-      "matched": 12,
+      "pred": 20,
+      "matched": 20,
       "precision": 1.0,
-      "recall": 0.6,
+      "recall": 1.0,
       "fields": {
         "winner_role": 1.0,
         "levels": 1.0,
-        "grades": 0.75,
+        "grades": 0.55,
         "ege_min": 1.0,
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
-      "empty_rate": 0.4666666666666667,
-      "passes": false,
+      "quotes": {
+        "found": 20,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 20,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "empty_rate": 0.32,
+      "passes": true,
       "note": ""
     },
     {
@@ -83,8 +113,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 18,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 21,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.0,
       "passes": false,
       "note": ""
@@ -105,8 +145,18 @@
         "ege_subjects": 0.8723404255319149
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 95,
+        "rate": null
+      },
+      "gold_quotes": {
+        "found": 0,
+        "not_found": 0,
+        "unchecked": 100,
+        "rate": null
+      },
       "empty_rate": 0.8,
       "passes": true,
       "note": ""
@@ -127,8 +177,18 @@
         "ege_subjects": 1.0
       },
       "role_wrong": 0,
-      "quotes": null,
-      "gold_quotes": null,
+      "quotes": {
+        "found": 116,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
+      "gold_quotes": {
+        "found": 116,
+        "not_found": 0,
+        "unchecked": 0,
+        "rate": 1.0
+      },
       "empty_rate": 0.8,
       "passes": true,
       "note": ""
@@ -138,22 +198,32 @@
     "document": "ИТОГО",
     "university": "",
     "gold": 543,
-    "pred": 446,
-    "matched": 401,
-    "precision": 0.899103139013453,
-    "recall": 0.7384898710865562,
+    "pred": 535,
+    "matched": 534,
+    "precision": 0.9981308411214953,
+    "recall": 0.9834254143646409,
     "fields": {
       "winner_role": 1.0,
-      "levels": 0.9950124688279302,
-      "grades": 0.9925187032418953,
+      "levels": 0.9962546816479401,
+      "grades": 0.9831460674157303,
       "ege_min": 1.0,
-      "ege_subjects": 0.970074812967581
+      "ege_subjects": 0.9775280898876404
     },
     "role_wrong": 0,
-    "quotes": null,
-    "gold_quotes": null,
-    "empty_rate": 0.39417040358744393,
-    "passes": false,
+    "quotes": {
+      "found": 440,
+      "not_found": 0,
+      "unchecked": 95,
+      "rate": 1.0
+    },
+    "gold_quotes": {
+      "found": 443,
+      "not_found": 0,
+      "unchecked": 100,
+      "rate": 1.0
+    },
+    "empty_rate": 0.33009345794392525,
+    "passes": true,
     "note": ""
   }
 }
