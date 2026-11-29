@@ -34,9 +34,12 @@ class WithoutTable(ResponseModel):
 
 
 class Coverage(ResponseModel):
-    universities: int
-    with_table: int
-    without_table: list[WithoutTable]
+    universities: int  # вузы, по которым мы собирали льготы (с таблицей или без неё)
+    with_table: int  # из них с таблицей льгот
+    without_table: list[WithoutTable]  # собирали, но таблицы нет
+    # всего вузов в справочнике: вузы с льготами в базе и вузы из панели мониторинга без данных
+    directory: int
+    directory_only: int  # из справочника без данных о льготах (нужен документ вуза)
     layers: dict[str, int]  # слой -> число строк льгот (без исходного перечисления)
 
 

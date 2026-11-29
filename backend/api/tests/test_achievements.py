@@ -234,8 +234,12 @@ async def test_no_table_universities(client: httpx.AsyncClient) -> None:
     hse = await form(client, "вышка")
     data = await match(client, spec(hse, "математика", "w.11.2025"))
     universities = (await client.get("/v1/universities")).json()["items"]
-    expected = sorted(u["id"] for u in universities if u["table_rows"] == 0)
+    # вузы из справочника без данных в список не входят: их сотни, список из них не нужен
+    expected = sorted(
+        u["id"] for u in universities if u["table_rows"] == 0 and u["source"] == "benefits"
+    )
     assert sorted(u["id"] for u in data["no_table"]) == expected
+    assert len(data["no_table"]) < 20
     assert all(u["name"] for u in data["no_table"])
     # вуз без таблицы не попадает в результаты подбора
     assert not {u["id"] for u in data["no_table"]} & {

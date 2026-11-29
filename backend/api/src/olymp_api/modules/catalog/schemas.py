@@ -2,7 +2,8 @@ from olymp_api.schemas import OlympiadHit, ProfileHit, ResponseModel, University
 
 
 class StatsTotals(ResponseModel):
-    universities: int
+    universities: int  # вузы с данными о льготах
+    universities_directory: int  # всего в справочнике, с вузами из панели мониторинга
     programs: int
     benefits: int
     bvi: int
@@ -75,6 +76,10 @@ class UniversityItem(ResponseModel):
     city: str
     note: str
     region_group: str
+    # benefits — вуз с таблицей или документом льгот, monitoring — только из справочника вузов:
+    # льгот в базе нет, это «нет данных», а не «льготы нет»
+    source: str
+    head_name: str | None = None  # у филиала — название головного вуза: поиск находит и по нему
     programs: int
     bvi: int
     sto: int

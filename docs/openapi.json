@@ -1303,6 +1303,14 @@
       },
       "Coverage": {
         "properties": {
+          "directory": {
+            "title": "Directory",
+            "type": "integer"
+          },
+          "directory_only": {
+            "title": "Directory Only",
+            "type": "integer"
+          },
           "layers": {
             "additionalProperties": {
               "type": "integer"
@@ -1330,6 +1338,8 @@
           "universities",
           "with_table",
           "without_table",
+          "directory",
+          "directory_only",
           "layers"
         ],
         "title": "Coverage",
@@ -4438,10 +4448,15 @@
           "universities": {
             "title": "Universities",
             "type": "integer"
+          },
+          "universities_directory": {
+            "title": "Universities Directory",
+            "type": "integer"
           }
         },
         "required": [
           "universities",
+          "universities_directory",
           "programs",
           "benefits",
           "bvi",
@@ -4731,6 +4746,17 @@
             "title": "City",
             "type": "string"
           },
+          "head_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Name"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -4776,6 +4802,10 @@
             "title": "Short Name",
             "type": "string"
           },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
           "sto": {
             "title": "Sto",
             "type": "integer"
@@ -4793,6 +4823,8 @@
           "city",
           "note",
           "region_group",
+          "source",
+          "head_name",
           "programs",
           "bvi",
           "sto",

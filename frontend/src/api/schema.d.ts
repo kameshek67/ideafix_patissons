@@ -977,6 +977,10 @@ export interface components {
         };
         /** Coverage */
         Coverage: {
+            /** Directory */
+            directory: number;
+            /** Directory Only */
+            directory_only: number;
             /** Layers */
             layers: {
                 [key: string]: number;
@@ -2044,6 +2048,8 @@ export interface components {
             sto: number;
             /** Universities */
             universities: number;
+            /** Universities Directory */
+            universities_directory: number;
         };
         /** StatsUniversity */
         StatsUniversity: {
@@ -2159,6 +2165,8 @@ export interface components {
             bvi: number;
             /** City */
             city: string;
+            /** Head Name */
+            head_name: string | null;
             /** Id */
             id: number;
             intake: components["schemas"]["UniversityIntake"] | null;
@@ -2176,6 +2184,8 @@ export interface components {
             region_group: string;
             /** Short Name */
             short_name: string;
+            /** Source */
+            source: string;
             /** Sto */
             sto: number;
             /** Table Rows */

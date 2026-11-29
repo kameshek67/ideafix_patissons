@@ -35,6 +35,11 @@ async def test_coverage_and_freshness(client: httpx.AsyncClient) -> None:
     assert coverage["with_table"] + len(coverage["without_table"]) == 46
     assert coverage["with_table"] > 0
     assert all(item["name"] for item in coverage["without_table"])
+    # вузы из справочника без данных считаются отдельно и в «без таблицы» не попадают
+    assert coverage["directory"] == 635
+    assert coverage["directory_only"] == 589
+    assert coverage["directory"] == coverage["universities"] + coverage["directory_only"]
+    assert len(coverage["without_table"]) < 20
     assert coverage["layers"]["detailed"] > 0
     assert "raw" not in coverage["layers"]
     fresh = data["freshness"]

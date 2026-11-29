@@ -335,12 +335,15 @@ def position(item: dict[str, Any], key: str) -> int | None:
     return min(found) if found else None
 
 
-def mentioned(items: list[dict[str, Any]], answer: str, limit: int) -> list[dict[str, Any]]:
+def mentioned(
+    items: list[dict[str, Any]], answer: str, limit: int, public: bool = True
+) -> list[dict[str, Any]]:
     """Сначала то, что названо в ответе, в порядке упоминания; если ничего не названо — первые
     из найденных.
 
     У одной олимпиады бывает несколько профилей: остаётся тот, чей профиль (hint) тоже назван.
-    Служебное поле match наружу не уходит, повторы убираются.
+    Служебное поле match наружу не уходит, повторы убираются. Пометка no_data (вуз без данных о
+    льготах) нужна серверу для кнопки под ответом: public=False её оставляет.
     """
     key = words(answer)
     best: dict[tuple[Any, ...], tuple[tuple[int, int, int], dict[str, Any]]] = {}
@@ -354,9 +357,8 @@ def mentioned(items: list[dict[str, Any]], answer: str, limit: int) -> list[dict
             best[marker] = (rank, {**item, "_at": at})
     chosen = [entry for _, entry in sorted(best.values(), key=lambda v: v[0][2])]
     named = sorted((e for e in chosen if e["_at"] is not None), key=lambda e: e["_at"])
-    return [{k: v for k, v in e.items() if k not in {"match", "_at"}} for e in (named or chosen)][
-        :limit
-    ]
+    hidden = {"match", "_at", "no_data"} if public else {"match", "_at"}
+    return [{k: v for k, v in e.items() if k not in hidden} for e in (named or chosen)][:limit]
 
 
 async def conversation(
@@ -501,7 +503,7 @@ async def conversation(
     sources = [item for result in results for item in result.sources]
     yield "entities", {"entities": mentioned(entities, answer, MAX_ENTITIES)}
     yield "sources", {"sources": mentioned(sources, answer, MAX_SOURCES)}
-    found = mentioned(entities, answer, len(entities))
+    found = mentioned(entities, answer, len(entities), public=False)
     no_data = (
         any(r.no_data for r in results) or answer.startswith(NO_DATA_ANSWER) or CUT_NOTE in answer
     )

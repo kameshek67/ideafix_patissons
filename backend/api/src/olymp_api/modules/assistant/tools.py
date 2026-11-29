@@ -58,8 +58,14 @@ WIDE_LIMIT = 300  # направлений в выдаче поиска: нуж�
 MAX_KEYWORDS = 6
 ROWS = 12
 NO_DATA = "В базе нет данных. Это не значит, что льготы нет: нужно проверить на сайте вуза."
+# вуз есть в справочнике (из панели мониторинга), а льгот по нему в базе нет
+UNIVERSITY_NO_DATA = (
+    "О льготах этого вуза в базе пока нет данных: вуз есть в справочнике, таблицы льгот нет. "
+    "Это не значит, что льготы нет. Предложи ученику оставить ссылку на документ вуза о льготах "
+    "олимпиадникам (кнопка под ответом), мы проверим и добавим."
+)
 # фразы, по которым видно, что поиск по вузу или олимпиаде ничего не дал
-NO_DATA_MARKS = (NO_DATA, "Карточки этой олимпиады в базе нет")
+NO_DATA_MARKS = (NO_DATA, "Карточки этой олимпиады в базе нет", UNIVERSITY_NO_DATA)
 UNKNOWN_ID = (
     "Этого id нет ни в результатах поиска в этом ответе, ни в фактах прошлых ответов (пометки "
     "[olympiad_id=…] в системном сообщении). Не придумывай id: найди олимпиаду через "
@@ -152,6 +158,16 @@ def optional_int(args: dict[str, Any], key: str) -> int | None:
 
 def university_name(u: dict[str, Any]) -> str:
     return str(u.get("short_name") or u.get("name") or "")
+
+
+def no_data(u: dict[str, Any]) -> dict[str, bool]:
+    """Пометка карточки вуза без данных: по ней под ответом кнопка «Предложить документ» знает вуз."""
+    return {"no_data": True} if without_data(u) else {}
+
+
+def without_data(u: dict[str, Any]) -> bool:
+    """Вуз только из справочника: льгот по нему в базе нет (а не «льготы нет»)."""
+    return u.get("source") == "monitoring"
 
 
 def benefit_kinds(bvi: int, sto: int) -> list[str]:
@@ -491,6 +507,23 @@ async def olympiads_for_program(ctx: ToolContext, args: dict[str, Any]) -> ToolR
     if not matched:
         return ToolResult(dumps({"note": f"Вуз не найден. {NO_DATA}"}))
     university = matched[0]
+    if without_data(university):
+        ctx.universities.add(university["id"])
+        return ToolResult(
+            dumps({"university": university_name(university), "note": UNIVERSITY_NO_DATA}),
+            entities=[
+                {
+                    **entity(
+                        "university",
+                        university["id"],
+                        university_name(university),
+                        None,
+                        str(university["name"]),
+                    ),
+                    **no_data(university),
+                }
+            ],
+        )
     programs = (await catalog.programs(ctx.session, university["id"], None, 1000))["items"]
     fitting = [
         p
@@ -786,13 +819,22 @@ async def list_universities(ctx: ToolContext, args: dict[str, Any]) -> ToolResul
             "city": u["city"],
             "programs": u["programs"],
             "benefits": benefit_kinds(u["bvi"], u["sto"]),
+            # пустой список льгот у вуза без данных читался бы как «льготы нет»
+            **({"data": "нет данных о льготах"} if without_data(u) else {}),
         }
         for u in found
     ]
+    payload: dict[str, Any] = {"regions": data["regions"], "universities": items}
+    if any(without_data(u) for u in found):
+        payload["note"] = UNIVERSITY_NO_DATA
     return ToolResult(
-        compact({"regions": data["regions"], "universities": items}, "universities"),
+        compact(payload, "universities"),
         entities=[
-            entity("university", u["id"], university_name(u), None, str(u["name"])) for u in found
+            {
+                **entity("university", u["id"], university_name(u), None, str(u["name"])),
+                **no_data(u),
+            }
+            for u in found
         ],
     )
 

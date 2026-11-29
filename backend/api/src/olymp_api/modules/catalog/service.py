@@ -36,6 +36,7 @@ async def stats(session: AsyncSession) -> dict[str, Any]:
             FROM universities u
             LEFT JOIN programs p ON p.university_id = u.id
             LEFT JOIN benefits b ON b.program_id = p.id AND b.layer <> 'raw'
+            WHERE u.source = 'benefits'
             GROUP BY u.id ORDER BY benefits DESC, u.id""",
     )
     top_olympiads = await fetch_all(
@@ -54,6 +55,7 @@ async def stats(session: AsyncSession) -> dict[str, Any]:
     return {
         "totals": {
             "universities": count("universities"),
+            "universities_directory": count("universities_directory"),
             "programs": count("programs"),
             "benefits": count("benefits"),
             "bvi": count("benefits_bvi"),
@@ -111,25 +113,34 @@ async def universities(session: AsyncSession, region: str | None, q: str | None)
     if q:
         # без учёта регистра: «мгу» находит МГУ
         # и по разговорным названиям: «Вышка» находит ВШЭ
-        conditions = [f"({ilike('u.name')} OR {ilike('u.short_name')})"]
+        # филиал находится и по названию головного вуза: «РАНХиГС» — все его филиалы
+        conditions = [
+            f"({ilike('u.name')} OR {ilike('u.short_name')}"
+            f" OR {ilike('h.name')} OR {ilike('h.short_name')})"
+        ]
         params["q"] = contains(q)
         for i, fragment in enumerate(name_fragments(q)):
-            conditions.append(ilike("u.name", f"nick{i}"))
+            conditions.append(f"({ilike('u.name', f'nick{i}')} OR {ilike('h.name', f'nick{i}')})")
             params[f"nick{i}"] = contains(fragment)
         where.append("(" + " OR ".join(conditions) + ")")
+    # вузы с данными выше вузов из панели мониторинга, у которых льгот в базе нет
     items = await fetch_all(
         session,
-        f"""SELECT u.id, u.name, u.short_name, u.region, u.city, u.note, u.region_group,
-                   {UNIVERSITY_COUNTERS}, {INTAKE_FIELD}
+        f"""SELECT u.id, u.name, u.short_name, u.region, u.city, u.note, u.region_group, u.source,
+                   h.name AS head_name, {UNIVERSITY_COUNTERS}, {INTAKE_FIELD}
             FROM universities u
+            LEFT JOIN universities h ON h.id = u.head_id
             LEFT JOIN programs p ON p.university_id = u.id
             LEFT JOIN benefits b ON b.program_id = p.id AND b.layer <> 'raw'
             {"WHERE " + " AND ".join(where) if where else ""}
-            GROUP BY u.id ORDER BY benefits DESC, u.name""",
+            GROUP BY u.id, h.name ORDER BY (u.source <> 'benefits'), benefits DESC, u.name""",
         params,
     )
     for item in items:
-        item["nicknames"] = nicknames_of(item["name"])
+        # у филиала и разговорные названия головного вуза: «Вышка» находит и его филиалы
+        item["nicknames"] = list(
+            dict.fromkeys([*nicknames_of(item["name"]), *nicknames_of(item["head_name"] or "")])
+        )
         item["intake"] = intake_of(item["intake"])
     region_names = [r["name"] for r in (await regions(session))["items"]]
     return {"count": len(items), "items": items, "regions": region_names}

@@ -754,6 +754,61 @@ async def test_unknown_university_is_not_no_benefit(real: Any) -> None:
     assert "не значит" in tool_json(fake)[0]["note"]
 
 
+async def test_university_without_data_is_not_no_benefit(real: Any) -> None:
+    """Вуз из справочника без таблицы: помощник говорит «данных пока нет» и зовёт оставить ссылку."""
+    events, fake = await real(
+        [
+            [
+                tool(
+                    "olympiads_for_program",
+                    {
+                        "university": "Смоленский государственный институт искусств",
+                        "program_query": "живопись",
+                    },
+                )
+            ],
+            [
+                TextDelta(
+                    "По Смоленскому государственному институту искусств данных о льготах пока нет."
+                )
+            ],
+        ]
+    )
+    result = tool_json(fake)[0]
+    assert result["university"]
+    assert "olympiads" not in result  # пустой список читался бы как «льготы нет»
+    assert "нет данных" in result["note"]
+    assert "не значит, что льготы нет" in result["note"]
+    assert "оставить ссылку на документ" in result["note"]
+    entities = data_of(events, "entities")["entities"]
+    assert [e["kind"] for e in entities] == ["university"]
+    assert "no_data" not in entities[0]  # служебная пометка наружу не уходит
+    actions = data_of(events, "actions")["actions"]
+    assert [a["kind"] for a in actions] == ["university", "suggest"]
+    suggest = actions[1]
+    assert suggest["university_id"] == entities[0]["id"]  # окно предложения откроется с вузом
+
+
+async def test_list_universities_marks_universities_without_data(real: Any) -> None:
+    _, fake = await real(
+        [
+            [tool("list_universities", {"query": "Смоленский государственный институт искусств"})],
+            [TextDelta("ок")],
+        ]
+    )
+    result = tool_json(fake)[0]
+    [item] = result["universities"]
+    assert item["programs"] == 0
+    assert item["benefits"] == []
+    assert item["data"] == "нет данных о льготах"
+    assert "не значит, что льготы нет" in result["note"]
+    # у вуза с таблицей пометки нет
+    _, fake = await real([[tool("list_universities", {"query": "МФТИ"})], [TextDelta("ок")]])
+    [mipt] = tool_json(fake)[0]["universities"]
+    assert mipt["university"] == "МФТИ"
+    assert "data" not in mipt
+
+
 async def test_list_universities(real: Any) -> None:
     _, fake = await real([[tool("list_universities", {})], [TextDelta("ок")]])
     result = tool_json(fake)[0]
@@ -854,6 +909,15 @@ def test_build_actions() -> None:
     assert build_actions([], False) == []
     assert [a["kind"] for a in build_actions([university], True)] == ["university", "suggest"]
     assert build_actions([], True)[0]["label"] == "Предложить вуз или документ"
+    # вуз без данных о льготах подставляется в окно предложения
+    gap = {"kind": "university", "id": 77, "label": "ТУСУР", "no_data": True}
+    assert build_actions([gap], True)[-1] == {
+        "kind": "suggest",
+        "label": "Предложить вуз или документ",
+        "university_id": 77,
+        "name": "ТУСУР",
+    }
+    assert "university_id" not in build_actions([university], True)[-1]
 
 
 async def test_tool_results_stay_small(real: Any) -> None:

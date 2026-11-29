@@ -47,5 +47,10 @@ def build_actions(entities: list[dict[str, Any]], no_data: bool) -> list[dict[st
         )
     actions = actions[:MAX_ACTIONS]
     if no_data:
-        actions.append({"kind": "suggest", "label": SUGGEST_LABEL})
+        # вуз без данных о льготах — подставляем его в окно: ученику остаётся вставить ссылку
+        gap = next((e for e in entities if e["kind"] == "university" and e.get("no_data")), None)
+        actions.append(
+            {"kind": "suggest", "label": SUGGEST_LABEL}
+            | ({"university_id": gap["id"], "name": gap["label"]} if gap else {})
+        )
     return actions

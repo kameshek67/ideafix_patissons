@@ -119,7 +119,7 @@ def file_dates() -> dict[str, str | None]:
 async def coverage(session: AsyncSession) -> dict[str, Any]:
     universities = await fetch_all(
         session,
-        """SELECT u.id, u.name,
+        """SELECT u.id, u.name, u.source,
                   -- таблица льгот — любой слой, кроме текстовых правил и исходного перечисления
                   EXISTS (SELECT 1 FROM programs p JOIN benefits b ON b.program_id = p.id
                           WHERE p.university_id = u.id AND b.layer NOT IN ('summary', 'raw')) AS has_table
@@ -128,12 +128,17 @@ async def coverage(session: AsyncSession) -> dict[str, Any]:
     layers = await fetch_all(
         session, "SELECT layer, COUNT(*) AS rows FROM benefits WHERE layer <> 'raw' GROUP BY layer"
     )
+    # вузы из панели мониторинга в «без таблицы» не входят: по ним данных не собирали, они считаются
+    # отдельно — иначе «46 из 635» читалось бы как почти пустая база
+    collected = [u for u in universities if u["source"] == "benefits"]
     return {
-        "universities": len(universities),
-        "with_table": sum(u["has_table"] for u in universities),
+        "universities": len(collected),
+        "with_table": sum(u["has_table"] for u in collected),
         "without_table": [
-            {"id": u["id"], "name": u["name"]} for u in universities if not u["has_table"]
+            {"id": u["id"], "name": u["name"]} for u in collected if not u["has_table"]
         ],
+        "directory": len(universities),
+        "directory_only": len(universities) - len(collected),
         "layers": {r["layer"]: r["rows"] for r in sorted(layers, key=lambda r: r["layer"])},
     }
 

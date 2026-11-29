@@ -315,11 +315,12 @@ def ege_summary(
 
 async def no_table_universities(session: AsyncSession) -> list[dict[str, Any]]:
     """Вузы, у которых в базе нет ни одной строки таблицы льгот (как table_rows = 0 в каталоге):
-    по ним подбор молчит не потому, что льготы нет, а потому что данных нет."""
+    по ним подбор молчит не потому, что льготы нет, а потому что данных нет. Вузы из справочника
+    без каких-либо данных сюда не входят: их сотни, список из них не нужен."""
     return await fetch_all(
         session,
         """SELECT u.id, u.name, u.short_name FROM universities u
-           WHERE NOT EXISTS (
+           WHERE u.source = 'benefits' AND NOT EXISTS (
                SELECT 1 FROM programs p JOIN benefits b ON b.program_id = p.id
                WHERE p.university_id = u.id AND b.layer IN ('detailed', 'derived', 'document'))
            ORDER BY u.name, u.id""",
