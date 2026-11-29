@@ -221,8 +221,9 @@ def _apply_university(
 
     # направления, которых у вуза нет: код и название из записи или справочника направлений
     known = {c for codes in programs().values() for c in codes}
-    for code in sorted({r.record.program_code for r, _ in matched} - {ANY_CODE} - known):
-        same = [r for r, _ in matched if r.record.program_code == code]
+    wanted = [*(r for r, _ in matched), *umbrella]
+    for code in sorted({r.record.program_code for r in wanted} - {ANY_CODE} - known):
+        same = [r for r in wanted if r.record.program_code == code]
         name = next(
             (r.record.program_name for r in same if r.record.program_name), names.get(code, "")
         )

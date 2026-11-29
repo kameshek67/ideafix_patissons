@@ -354,3 +354,120 @@ def test_xlsx_widest_sheet_rows_and_subjects_merge_inside_one_program() -> None:
     ]
     assert all(r.benefit_type == "bvi" and r.winner_role is None for r in done.records)
     assert done.records[0].ege and done.records[0].ege.subjects == ["soc"]
+
+
+# ---------------------------------------------------------------- СПбГУПТД и таблица «направление × предмет»
+
+SUTD_HEAD = [
+    "Наименование направления подготовки (специальности)",
+    "Наименование образовательной программы",
+    "№ ВИ",
+    "Предметы вступительных испытаний (ВИ)",
+    "Минимал ьный балл для использов…",
+    "Уровень олимпиады",
+    "Профиль и (или) полное наименование…",
+    "Общеобразовательн ые предметы, соответствующие профилю…",
+    "Направления подготовки (специальности), соответствующие профилю…",
+    "Категория участников олимпиады",
+    "Особые права, предоставляемые победителям и…",
+]
+
+
+def sutd_row(
+    level: str, name: str, subject: str, profile: str, right: str, exam: str = "Информатика"
+) -> list[str | None]:
+    return [
+        "01.03.02 Прикладная математика и информатика",
+        "Прикладная математика и информатика",
+        "1",
+        exam,
+        "75",
+        level,
+        name,
+        subject,
+        profile,
+        "Победитель, призер",
+        right,
+    ]
+
+
+def test_roman_level_ranges() -> None:
+    assert cells.parse_levels("I - III") == [1, 2, 3]
+    assert cells.parse_levels("I - II") == [1, 2]
+    assert cells.parse_levels("III") == [3]
+
+
+def test_sutd_levels_split_rights_and_any_olympiad_of_profile() -> None:
+    table = [
+        SUTD_HEAD,
+        sutd_row("I - II", "-", "Информатика", "-", "Без вступительных испытаний"),
+        sutd_row("III", "-", "Информатика", "-", "100 баллов по ЕГЭ по информатике"),
+        sutd_row(
+            "I",
+            "Строгановская олимпиада",
+            "-",
+            "рисунок, живопись",
+            "Без вступительных испытаний",
+            "Рисунок",
+        ),
+        sutd_row("I", "-", "-", "-", "Без вступительных испытаний"),
+        sutd_row("I", "-", "Физика", "-", ""),
+    ]
+    plain = "Соответствие ... в 8 - 11 классах"
+    loaded = loaded_from([(plain, [table])])
+    adapter = adapters.pick(loaded)
+    assert adapter.name == "СПбГУПТД: особые права по уровням олимпиад"
+    records = run(loaded, adapter).records
+    got = [(r.benefit_type, r.olympiad, r.profile, r.levels) for r in records]
+    assert got == [
+        ("bvi", adapters.UMBRELLA, "Информатика", [1, 2]),
+        ("100", adapters.UMBRELLA, "Информатика", [3]),
+        ("bvi", "Строгановская олимпиада", "рисунок, живопись", [1]),
+    ]  # без профиля и без права записей нет
+    assert all(r.winner_role == "both" and r.grades == [] for r in records)
+    assert records[0].ege is not None and records[0].ege.subjects == ["inf"]
+    assert records[0].ege.min == 75
+
+
+def test_sutd_all_russian_table_has_no_olympiad_column() -> None:
+    head = [SUTD_HEAD[i] for i in (0, 1, 2, 3, 7, 9, 10)]
+    row = [
+        "09.03.01 Информатика и вычислительная техника",
+        "Разработка IT-систем",
+        "2",
+        "Математика",
+    ]
+    table = [
+        head,
+        [*row, "Математика", "Победитель, призер", "100 баллов по ЕГЭ по математике"],
+        [*row, "Особые права не предоставляются", "", ""],
+    ]
+    loaded = loaded_from([("", [table])])
+    adapter = adapters.pick(loaded)
+    assert adapter.name.endswith("ВсОШ и международным олимпиадам")
+    records = run(loaded, adapter).records
+    assert [(r.olympiad, r.profile, r.benefit_type) for r in records] == [
+        (adapters.ALL_RUSSIAN, "Математика", "100")
+    ]
+
+
+def test_subject_matrix_rows_become_umbrella_records_for_both_roles() -> None:
+    from olymp_workers.ai.matrix import HEADER
+
+    table = [
+        list(HEADER),
+        ["ММФ", "01.03.01 Математика", "Информатика и ИКТ", "Информатика и ИКТ", "БВИ"],
+        ["ФФК", "49.03.01 Физическая культура", "Русский язык", "Русский язык", "100 баллов"],
+        ["ФсФ", "47.03.01 Философия", "Иностранный язык (англ)", "Иностранный язык (англ)", "БВИ"],
+    ]
+    loaded = loaded_from([("", [table])])
+    adapter = adapters.pick(loaded)
+    records = run(loaded, adapter).records
+    assert [(r.program_code, r.benefit_type, r.profile) for r in records] == [
+        ("01.03.01", "bvi", "Информатика"),
+        ("49.03.01", "100", "Русский язык"),
+        ("47.03.01", "bvi", "Иностранный язык (англ)"),
+    ]
+    assert {r.olympiad for r in records} == {adapters.UMBRELLA}
+    assert {r.winner_role for r in records} == {"both"}
+    assert records[2].ege is not None and records[2].ege.subjects == ["foreign"]

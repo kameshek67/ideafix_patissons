@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from urllib.parse import urljoin, urlsplit
 
 from olymp_domain.textutils import squash
 
-from .build import Adapter
+from olymp_workers.ai.matrix import HEADER as SUBJECT_MATRIX_HEADER
+
+from .build import Adapter, DataRow
 from .cells import Program
+from .columns import normalize_header
 from .layout import Loaded
 
 # «для использования особого права на прием без вступительных испытаний — по предмету,
@@ -86,10 +90,111 @@ def msu_adapter(loaded: Loaded, kcp_pages: Callable[[str], tuple[str, ...]] | No
     return Adapter("МГУ: особые права по факультетам", programs=programs, olympiad_lists=True)
 
 
+UMBRELLA = "Все олимпиады из Перечня олимпиад школьников"
+ALL_RUSSIAN = "Всероссийская олимпиада школьников"
+NONE = ("", "-")
+
+
+def header_texts(loaded: Loaded, pages: int = 3) -> list[str]:
+    """Заголовки колонок таблиц первых страниц, как их видит разбор (без переносов и в нижнем регистре)."""
+    return [
+        normalize_header(cell)
+        for page in loaded.pages[:pages]
+        for line in page.lines
+        if line.kind == "columns"
+        for cell in line.cells
+    ]
+
+
+def column_roles(*pairs: tuple[str, str]) -> tuple[tuple[re.Pattern[str], str], ...]:
+    return tuple((re.compile(pattern), role) for pattern, role in pairs)
+
+
+# СПбГУПТД: направление, образовательные программы, предмет вступительного испытания (ВИ) и право
+SUTD_COLUMNS = column_roles(
+    (r"^наименование направления", "program"),
+    (r"^наименование образовательной программы", "note"),
+    (r"^предметы вступительных испытаний", "ege_subject"),
+    (r"^минимал", "ege_min"),
+    (r"^уровень олимпиады", "level"),
+    (r"^профиль и \(или\)", "olympiad"),
+    (r"^общеобразовательн", "profile"),
+    (r"^направления подготовки \(специальности\), соответствующие", "profile2"),
+    (r"^категория участников", "role"),
+    (r"^особые права", "benefit"),
+)
+
+
+def sutd_rows(rows: list[DataRow]) -> list[DataRow]:
+    """Олимпиада — по названию в колонке; «-» значит любая олимпиада перечня с профилем строки.
+
+    Профиль — общеобразовательный предмет, при «-» — профиль олимпиады из соседней колонки; строка без
+    профиля и названия не описывает олимпиаду, записи из неё не делаются. «В 8–11 классах» из шапки —
+    это про участие в олимпиаде, а не про диплом, поэтому классы не берём."""
+    for row in rows:
+        row.ctx = replace(row.ctx, grades=[])
+        at = {role: i for i, role in enumerate(row.roles)}
+        if "olympiad" not in at or "profile" not in at:
+            continue
+        subject, alt = row.cells[at["profile"]], row.cells[at.get("profile2", at["profile"])]
+        profile = subject if subject not in NONE else alt if alt not in NONE else ""
+        row.cells[at["profile"]] = profile
+        if row.cells[at["olympiad"]] in NONE:
+            row.cells[at["olympiad"]] = UMBRELLA if profile else ""
+    return rows
+
+
+def sutd_adapter(loaded: Loaded) -> Adapter | None:
+    heads = header_texts(loaded)
+    if not (
+        any(h.startswith("предметы вступительных испытаний") for h in heads)
+        and any(h.startswith("особые права, предоставляемые") for h in heads)
+    ):
+        return None
+    if any(h.startswith("уровень олимпиады") for h in heads):
+        return Adapter(
+            "СПбГУПТД: особые права по уровням олимпиад", columns=SUTD_COLUMNS, rows=sutd_rows
+        )
+    return Adapter(
+        "СПбГУПТД: особые права по ВсОШ и международным олимпиадам",
+        columns=SUTD_COLUMNS,
+        olympiad=lambda _: ALL_RUSSIAN,
+        rows=sutd_rows,
+    )
+
+
+# предмет ЕГЭ в шапке таблицы называется иначе, чем профиль олимпиады в перечне
+MATRIX_PROFILES = {squash("Информатика и ИКТ"): "Информатика"}
+
+
+def matrix_rows(rows: list[DataRow]) -> list[DataRow]:
+    """Профиль — название предмета, как в перечне олимпиад. Победителям (диплом I ст.) и призёрам
+    (II–III ст.) — в шапке таблицы между ними нет слова «и», роль задаём явно."""
+    for row in rows:
+        row.ctx = replace(row.ctx, role="both")
+        for i, role in enumerate(row.roles):
+            if role == "profile":
+                row.cells[i] = MATRIX_PROFILES.get(squash(row.cells[i]), row.cells[i])
+    return rows
+
+
+def subject_matrix_adapter(loaded: Loaded) -> Adapter | None:
+    """Таблица «направление × предмет»: отметка в клетке — право по любой олимпиаде перечня с этим профилем."""
+    if not any(
+        line.kind == "columns" and line.cells == tuple(SUBJECT_MATRIX_HEADER)
+        for page in loaded.pages
+        for line in page.lines
+    ):
+        return None
+    return Adapter("таблица «направление × предмет»", olympiad=lambda _: UMBRELLA, rows=matrix_rows)
+
+
 def pick(loaded: Loaded, kcp_pages: Callable[[str], tuple[str, ...]] | None = None) -> Adapter:
     """kcp_pages(url) — текст страниц соседнего документа (перечень КЦП МГУ); без него МГУ не разбирается."""
     if urlsplit(loaded.url).netloc == MSU_HOST:
         return msu_adapter(loaded, kcp_pages)
+    if adapter := sutd_adapter(loaded) or subject_matrix_adapter(loaded):
+        return adapter
     head = " ".join(head_text(loaded).split())
     if RE_BVI_TABLE_ONE.search(head):
         return Adapter(

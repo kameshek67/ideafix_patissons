@@ -133,3 +133,24 @@ def test_cyrillic_url_is_encoded() -> None:
     url = safe_url("https://www.rsuh.ru/upload/2026_БАК_СПЕЦ.pdf?a=б")
     assert url.isascii()
     assert safe_url(url) == url
+
+
+def test_dropped_connection_is_retried_once(tmp_path: Path) -> None:
+    calls: list[int] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.RemoteProtocolError("Server disconnected", request=request)
+        return httpx.Response(
+            200, content="<p>Правила приёма</p>".encode(), headers={"content-type": "text/html"}
+        )
+
+    assert "Правила приёма" in store(tmp_path, handle).get("https://uni.example/a.html").pages[0]
+    assert len(calls) == 2
+
+    def always(request: httpx.Request) -> httpx.Response:
+        raise httpx.RemoteProtocolError("Server disconnected", request=request)
+
+    with pytest.raises(DocumentError, match="оборвал"):
+        store(tmp_path / "other", always).get("https://uni.example/b.html")

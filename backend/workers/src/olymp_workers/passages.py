@@ -8,8 +8,10 @@
 Вызывается из olymp-ingest в той же транзакции; отдельно — командой olymp-passages, она
 пересобирает только эту таблицу. Эмбеддинги для гибридного поиска (OLYMP_RAG_EMBEDDINGS или
 --embeddings) считаются здесь же: у неизменившихся фрагментов вектор берётся из прежней таблицы,
-считаются только новые и изменённые. olymp-ingest векторы сохраняет, но сам не считает. Кэш заполняет olymp-passages --fetch: скачивает документы из
-data/university_documents.json, data/extracted/*.json и таблицы sources (списки людей пропускает).
+считаются только новые и изменённые. olymp-ingest векторы сохраняет, но сам не считает.
+
+Кэш заполняет olymp-passages --fetch: скачивает документы из data/university_documents.json,
+data/extracted/*.json и таблицы sources (списки людей пропускает); в фрагменты идут те же документы.
 """
 
 import argparse
@@ -41,6 +43,7 @@ from olymp_domain.urls import is_personal_list
 
 from .ai.documents import DEFAULT_CACHE, Document, DocumentError, DocumentStore
 from .tables import clear_tables
+from .tls import web_context
 
 CARDS_FILE = "olympiad_cards.json"
 MATERIALS_FILE = "olympiad_materials.json"
@@ -168,31 +171,68 @@ def material_passages(data_dir: Path) -> Iterator[Passage]:
         yield from passages_of(OLYMPIAD_MATERIAL, shown, url, text)
 
 
-def document_passages(data_dir: Path, cache_dir: Path) -> Iterator[Passage]:
-    """Тексты документов вузов из кэша страниц; нет кэша или документа — пропуск."""
+@dataclass(frozen=True)
+class DocumentRef:
+    university: str
+    title: str
+    url: str
+
+
+def document_refs(data_dir: Path, conn: psycopg.Connection[Any] | None = None) -> list[DocumentRef]:
+    """Документы вузов из перечня, разобранных файлов и таблицы sources; повтор адреса — первый выигрывает."""
+    found: dict[str, DocumentRef] = {}
+
+    def add(university: object, title: object, url: object) -> None:
+        link = str(url or "").strip()
+        if link:
+            found.setdefault(
+                link, DocumentRef(str(university or "").strip(), str(title or "").strip(), link)
+            )
+
     path = data_dir / DOCUMENTS_FILE
-    if not path.is_file() or not cache_dir.is_dir():
-        return
-    entries: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    store = DocumentStore(cache_dir)
-    seen: set[str] = set()
-    try:
+    if path.is_file():
+        entries = json.loads(path.read_text(encoding="utf-8"))
         for university, entry in entries.items():
             for item in entry.get("documents") or []:
-                url = str(item.get("url") or "").strip()
-                if not url or url in seen:
-                    continue
-                seen.add(url)
-                try:
-                    document = store.cached(url)
-                except DocumentError:
-                    continue
-                if document is None:
-                    continue
-                name = RE_LINK_WORD.sub("", str(item.get("title") or "")).strip()
-                title = f"{university}: {name}" if name else university
-                for number, page in enumerate(document.pages, 1):
-                    yield from passages_of(UNIVERSITY_DOCUMENT, title, url, page, number)
+                add(university, item.get("title"), item.get("url"))
+    for extracted in sorted((data_dir / EXTRACTED_DIR).glob("*.json")):
+        document = json.loads(extracted.read_text(encoding="utf-8")).get("document")
+        if isinstance(document, dict):
+            add(document.get("university"), document.get("title"), document.get("url"))
+    if conn is not None:
+        with conn.cursor() as cur:
+            cur.execute("SELECT university, url FROM sources ORDER BY id")
+            for university, url in cur.fetchall():
+                add(university, "", url)
+    return list(found.values())
+
+
+def document_passages(
+    data_dir: Path, cache_dir: Path, conn: psycopg.Connection[Any] | None = None
+) -> Iterator[Passage]:
+    """Тексты документов вузов из кэша страниц; нет кэша или документа — пропуск.
+
+    Берутся те же документы, что скачивает --fetch: перечень вузов, разобранные файлы
+    data/extracted и таблица sources (если есть соединение); списки людей пропускаются."""
+    if not cache_dir.is_dir():
+        return
+    store = DocumentStore(cache_dir)
+    try:
+        for ref in document_refs(data_dir, conn):
+            if is_personal_list(ref.title or ref.university, ref.url):
+                continue
+            try:
+                document = store.cached(ref.url)
+            except DocumentError:
+                continue
+            if document is None:
+                continue
+            name = RE_LINK_WORD.sub("", ref.title).strip()
+            title = (
+                f"{ref.university}: {name}" if ref.university and name else name or ref.university
+            )
+            for number, page in enumerate(document.pages, 1):
+                yield from passages_of(UNIVERSITY_DOCUMENT, title, ref.url, page, number)
     finally:
         store.close()
 
@@ -215,29 +255,7 @@ class FetchResult:
 
 def document_urls(data_dir: Path, conn: psycopg.Connection[Any] | None = None) -> dict[str, str]:
     """Адреса документов (url -> название) из перечня вузов, разобранных файлов и таблицы sources."""
-    found: dict[str, str] = {}
-
-    def add(title: object, url: object) -> None:
-        link = str(url or "").strip()
-        if link:
-            found.setdefault(link, str(title or "").strip())
-
-    path = data_dir / DOCUMENTS_FILE
-    if path.is_file():
-        entries = json.loads(path.read_text(encoding="utf-8"))
-        for entry in entries.values():
-            for item in entry.get("documents") or []:
-                add(item.get("title"), item.get("url"))
-    for extracted in sorted((data_dir / EXTRACTED_DIR).glob("*.json")):
-        document = json.loads(extracted.read_text(encoding="utf-8")).get("document")
-        if isinstance(document, dict):
-            add(document.get("title"), document.get("url"))
-    if conn is not None:
-        with conn.cursor() as cur:
-            cur.execute("SELECT university, url FROM sources ORDER BY id")
-            for university, url in cur.fetchall():
-                add(university, url)
-    return found
+    return {ref.url: ref.title or ref.university for ref in document_refs(data_dir, conn)}
 
 
 def fetch_documents(
@@ -274,11 +292,13 @@ def fetch_documents(
     return result
 
 
-def collect(data_dir: Path, cache_dir: Path) -> list[Passage]:
+def collect(
+    data_dir: Path, cache_dir: Path, conn: psycopg.Connection[Any] | None = None
+) -> list[Passage]:
     found = [
         *rule_passages(data_dir),
         *card_passages(data_dir),
-        *document_passages(data_dir, cache_dir),
+        *document_passages(data_dir, cache_dir, conn),
         *material_passages(data_dir),
     ]
     return [p for p in found if len(p.body) >= MIN_CHUNK or p.source_type != UNIVERSITY_DOCUMENT]
@@ -333,7 +353,7 @@ def load_passages(
 ) -> dict[str, int]:
     """Заполняет passages. Таблица к этому моменту очищена; статистика — по типам источников."""
     cache = cache_dir or Path(os.environ.get("OLYMP_DOCUMENTS_CACHE", DEFAULT_CACHE))
-    found = collect(data_dir, cache)
+    found = collect(data_dir, cache, conn)
     vectors = embeddings.vectors(found) if embeddings else [(None, None, "")] * len(found)
     with conn.cursor() as cur:
         cur.executemany(
@@ -375,7 +395,7 @@ def report_fetch(args: argparse.Namespace) -> None:
             urls = document_urls(args.data_dir, conn)
     except psycopg.Error:
         urls = document_urls(args.data_dir)
-    store = DocumentStore(args.cache_dir)
+    store = DocumentStore(args.cache_dir, context=web_context(args.insecure))
     try:
         result = fetch_documents(urls, store, args.workers)
     finally:
@@ -406,6 +426,11 @@ def main() -> int:
         help="сначала скачать документы вузов в кэш (до --workers параллельно), затем пересобрать",
     )
     parser.add_argument("--workers", type=int, default=FETCH_WORKERS)
+    parser.add_argument(
+        "--insecure",
+        action="store_true",
+        help="не проверять TLS при скачивании (по умолчанию проверка с сертификатом Минцифры из infra/certs)",
+    )
     parser.add_argument(
         "--embeddings",
         action=argparse.BooleanOptionalAction,

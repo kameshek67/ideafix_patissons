@@ -20,6 +20,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from .matrix import subject_matrix
+
 Cell = str | None
 Table = Sequence[Sequence[Cell]]
 
@@ -124,6 +126,9 @@ def page_tables(page: Any) -> list[list[list[Cell]]]:
     у края страницы). Заполнять сверху можно только первое: ячейка выше должна доходить до строки."""
     tables = []
     for table in page.find_tables():
+        if (matrix := subject_matrix(page, table)) is not None:
+            tables.append(matrix)
+            continue
         data = [list(row) for row in table.extract()]
         # нижняя граница самой длинной ячейки выше, по каждой колонке
         reach: dict[int, float] = {}

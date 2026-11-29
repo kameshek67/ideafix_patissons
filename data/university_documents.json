@@ -690,5 +690,63 @@
   ],
   "page_title": "Соответствие профилей олимпиад — Финуниверситет",
   "page_url": "https://www.fa.ru/for-applicants/priyemka/sootvetstvie-profilej-olimpiad/"
+ },
+ "Национальный исследовательский Томский государственный университет (ТГУ)": {
+  "checked_at": "2026-11-29",
+  "documents": [
+   {
+    "title": "Правила приёма в ТГУ на 2026/27 учебный год",
+    "url": "https://info.abiturient.tsu.ru/sites/default/files/pravila_priyoma_na_programmy_bazovogo_vysshego_obrazovaniya_bakalavriata_spvo_-_magistratury.pdf"
+   },
+   {
+    "title": "Приложение 5. Особые права победителей и призёров олимпиад школьников в ТГУ",
+    "url": "https://info.abiturient.tsu.ru/sites/default/files/prilozhenie_5_k_pp._osobye_prava_pobediteley_i_prizerov_olimpiad_shkolnikov_v_tgu.pdf"
+   },
+   {
+    "title": "Приложение 6. Индивидуальные достижения (бакалавриат, специалитет, магистратура)",
+    "url": "https://info.abiturient.tsu.ru/sites/default/files/prilozhenie_6_k_pp._individualnye_dostizheniya_bakalavriat_specialitet_magistratura_20012026.pdf"
+   },
+   {
+    "title": "Приложение 4.1. Минимальные положительные баллы на 2026/27 год",
+    "url": "https://info.abiturient.tsu.ru/sites/default/files/prilozhenie_4.1_k_pp._minimalnye_polozhitelnye_bally_2026-27.pdf"
+   },
+   {
+    "title": "Приложение 3. Календарь абитуриента на 2026/27 год",
+    "url": "https://info.abiturient.tsu.ru/sites/default/files/prilozhenie_3_k_pp._kalendar_abiturienta_20012026.pdf"
+   }
+  ],
+  "page_title": "ТГУ: правила приёма 2026 и приложения",
+  "page_url": "https://info.abiturient.tsu.ru/content/нормативные-документы"
+ },
+ "Санкт-Петербургский государственный университет промышленных технологий и дизайна (СПбГУПТД)": {
+  "checked_at": "2026-11-29",
+  "documents": [
+   {
+    "title": "Правила приёма в СПбГУПТД на 2026/27 год (бакалавриат, специалитет)",
+    "url": "https://prouniver.ru/uploads/docs/2026/pravila-vo-26.pdf"
+   },
+   {
+    "title": "Соответствие профилей ВсОШ и международных олимпиад направлениям подготовки",
+    "url": "https://prouniver.ru/uploads/docs/2026/olimp1.pdf"
+   },
+   {
+    "title": "Особые права победителей и призёров олимпиад школьников по уровням олимпиад",
+    "url": "https://prouniver.ru/uploads/docs/2026/olimp2.pdf"
+   },
+   {
+    "title": "Соответствие профилей Всеукраинских ученических олимпиад и Республиканской олимпиады школьников направлениям",
+    "url": "https://prouniver.ru/uploads/docs/2026/olimp3.pdf"
+   },
+   {
+    "title": "Соответствие профилей международных олимпиад направлениям подготовки",
+    "url": "https://prouniver.ru/uploads/docs/2026/olimp4.pdf"
+   },
+   {
+    "title": "Приложение 2. Порядок учёта индивидуальных достижений",
+    "url": "https://prouniver.ru/uploads/docs/2026/pril-dostig-vo.pdf"
+   }
+  ],
+  "page_title": "СПбГУПТД: льготы победителям и призёрам олимпиад",
+  "page_url": "https://prouniver.ru/bachelor/olympiads/"
  }
 }

@@ -82,6 +82,8 @@ class Adapter:
     page_filter: Callable[[Page], bool] | None = None
     latest_period_only: bool = False  # таблицы по учебным годам: берём только самый свежий год
     rows: Callable[[list[DataRow]], list[DataRow]] | None = None  # правка строк до сборки записей
+    # роль колонки по тексту заголовка вместо общих правил: (шаблон нормализованного текста, роль)
+    columns: tuple[tuple[re.Pattern[str], str], ...] = ()
 
 
 @dataclass
@@ -117,6 +119,11 @@ def _widest_sheets(loaded: Loaded) -> set[int] | None:
 
 def _classify(header: tuple[str, ...], adapter: Adapter) -> list[str]:
     roles = [adapter.roles.get(role, role) for role in classify(header)]
+    for i, cell in enumerate(header):
+        text = normalize_header(cell)
+        roles[i] = next(
+            (role for pattern, role in adapter.columns if pattern.search(text)), roles[i]
+        )
     # разреженная шапка (ячейки сдвинуты и продублированы) — колонки данных не сопоставить
     if sum(bool(c.strip()) for c in header) < 0.8 * len(header):
         return ["skip"] * len(header)

@@ -1,7 +1,8 @@
 """Документы вузов для ИИ-парсеров: скачивание с ограничениями, кэш на диске, текст страниц.
 
 - Только http(s), таймаут, не больше MAX_BYTES, честный User-Agent, без обхода защиты от ботов.
-- Тип файла определяется по содержимому: сервер может отдать HTML под видом PDF.
+- Тип файла определяется по содержимому: сервер может отдать HTML под видом PDF. Читаются PDF, HTML,
+  docx и xlsx; старый .doc, сканы без текстового слоя и архивы не разбираются.
 - Проверка TLS включена; без неё — только явным флагом (insecure).
 - Кэш: файл и его текст по страницам хранятся в cache_dir, повторный запуск не ходит в сеть.
   Ошибки не кэшируются на диске: ссылка может ожить.
@@ -15,9 +16,11 @@ import json
 import logging
 import re
 import ssl
+import zipfile
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 import httpx
 import pdfplumber
@@ -32,7 +35,8 @@ TIMEOUT = 30.0
 USER_AGENT = "OlympBot/1.0 (+https://ideafix.patissons.tech; admission documents check)"
 DEFAULT_CACHE = Path(".cache/olymp/documents")
 # меняется вместе со способом извлечения текста: старый кэш страниц перестаёт использоваться
-EXTRACTOR_VERSION = "v3-tables"
+EXTRACTOR_VERSION = "v4-matrix"
+FETCH_ATTEMPTS = 2  # сайты вузов изредка рвут соединение без ответа: второй запрос обычно проходит
 
 # pdfminer шумно предупреждает о каждом нестандартном шрифте
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
@@ -46,7 +50,7 @@ class DocumentError(Exception):
 class Document:
     url: str
     final_url: str
-    kind: str  # pdf | html
+    kind: str  # pdf | html | docx | xlsx
     sha256: str
     pages: tuple[str, ...]
 
@@ -59,10 +63,24 @@ def safe_url(url: str) -> str:
         raise DocumentError(str(exc)) from None
 
 
+def office_kind(data: bytes) -> str | None:
+    """docx или xlsx по составу zip-архива; другие архивы — None."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile:
+        return None
+    if "word/document.xml" in names:
+        return "docx"
+    return "xlsx" if "xl/workbook.xml" in names else None
+
+
 def detect_kind(data: bytes, content_type: str) -> str:
     head = data[:1024].lstrip()
     if head.startswith(b"%PDF-"):
         return "pdf"
+    if head.startswith(b"PK") and (kind := office_kind(data)):
+        return kind
     if "html" in content_type.lower() or re.match(rb"(?i)<(!doctype|html|head|body|div|p)\b", head):
         return "html"
     raise DocumentError(f"формат не поддерживается ({content_type or 'неизвестен'})")
@@ -82,6 +100,53 @@ def pdf_pages(data: bytes) -> tuple[str, ...]:
         raise
     except Exception as exc:  # noqa: BLE001 - битый PDF не должен ронять прогон
         raise DocumentError(f"PDF не разбирается: {type(exc).__name__}") from None
+
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _paragraph(node: ElementTree.Element) -> str:
+    return "".join(t.text or "" for t in node.iter(f"{W}t")).strip()
+
+
+def docx_pages(data: bytes) -> tuple[str, ...]:
+    """Текст docx одной страницей: абзацы по строкам, строки таблиц — ячейки через « | »."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            root = ElementTree.fromstring(archive.read("word/document.xml"))
+    except (zipfile.BadZipFile, KeyError, ElementTree.ParseError) as exc:
+        raise DocumentError(f"docx не разбирается: {type(exc).__name__}") from None
+    lines: list[str] = []
+    body = root.find(f"{W}body")
+    for node in body if body is not None else []:
+        if node.tag == f"{W}p":
+            lines.append(_paragraph(node))
+        elif node.tag == f"{W}tbl":
+            for row in node.iter(f"{W}tr"):
+                cells = [_paragraph(cell) for cell in row.findall(f"{W}tc")]
+                lines.append(" | ".join(cells))
+    return ("\n".join(line for line in lines if line.strip(" |")),)
+
+
+def xlsx_pages(data: bytes) -> tuple[str, ...]:
+    """Лист xlsx — страница: заголовок листа и строки, ячейки через « | »."""
+    import openpyxl  # type: ignore[import-untyped]
+
+    try:
+        book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        pages = []
+        for sheet in book.worksheets:
+            rows = (
+                " | ".join(" ".join(str(v).split()) if v is not None else "" for v in values)
+                for values in sheet.iter_rows(values_only=True)
+            )
+            lines = [row for row in rows if row.strip(" |")]
+            if lines:
+                pages.append("\n".join([f"Лист: {sheet.title}", *lines]))
+        book.close()
+    except Exception as exc:  # noqa: BLE001 - битый файл не должен ронять прогон
+        raise DocumentError(f"xlsx не разбирается: {type(exc).__name__}") from None
+    return tuple(pages)
 
 
 class _TextParser(HTMLParser):
@@ -193,35 +258,43 @@ class DocumentStore:
     def _fetch(self, url: str) -> tuple[bytes, str, str | None, str]:
         """Файл по адресу: (байты, content-type, кодировка, итоговый адрес)."""
         self.downloads += 1
-        try:
-            with self.client.stream("GET", url) as response:
-                if response.status_code != 200:
-                    raise DocumentError(f"HTTP {response.status_code}")
-                declared = int(response.headers.get("content-length") or 0)
-                if declared > MAX_BYTES:
+        for attempt in range(FETCH_ATTEMPTS):
+            try:
+                return self._get_once(url)
+            except httpx.RemoteProtocolError:
+                if attempt + 1 == FETCH_ATTEMPTS:
+                    raise DocumentError("сервер оборвал соединение") from None
+            except httpx.ConnectError as exc:
+                if "CERTIFICATE" in str(exc).upper() or "SSL" in str(exc).upper():
+                    raise DocumentError(
+                        "сертификат сайта не прошёл проверку (флаг --insecure)"
+                    ) from None
+                raise DocumentError("сайт недоступен") from None
+            except httpx.TimeoutException:
+                raise DocumentError("таймаут") from None
+            except httpx.HTTPError as exc:
+                raise DocumentError(f"сеть: {type(exc).__name__}") from None
+        raise DocumentError("сервер оборвал соединение")  # недостижимо: последняя попытка бросает
+
+    def _get_once(self, url: str) -> tuple[bytes, str, str | None, str]:
+        with self.client.stream("GET", url) as response:
+            if response.status_code != 200:
+                raise DocumentError(f"HTTP {response.status_code}")
+            declared = int(response.headers.get("content-length") or 0)
+            if declared > MAX_BYTES:
+                raise DocumentError("файл больше 25 МБ")
+            chunks, size = [], 0
+            for chunk in response.iter_bytes():
+                size += len(chunk)
+                if size > MAX_BYTES:
                     raise DocumentError("файл больше 25 МБ")
-                chunks, size = [], 0
-                for chunk in response.iter_bytes():
-                    size += len(chunk)
-                    if size > MAX_BYTES:
-                        raise DocumentError("файл больше 25 МБ")
-                    chunks.append(chunk)
-                return (
-                    b"".join(chunks),
-                    response.headers.get("content-type", ""),
-                    response.charset_encoding,
-                    str(response.url),
-                )
-        except httpx.ConnectError as exc:
-            if "CERTIFICATE" in str(exc).upper() or "SSL" in str(exc).upper():
-                raise DocumentError(
-                    "сертификат сайта не прошёл проверку (флаг --insecure)"
-                ) from None
-            raise DocumentError("сайт недоступен") from None
-        except httpx.TimeoutException:
-            raise DocumentError("таймаут") from None
-        except httpx.HTTPError as exc:
-            raise DocumentError(f"сеть: {type(exc).__name__}") from None
+                chunks.append(chunk)
+            return (
+                b"".join(chunks),
+                response.headers.get("content-type", ""),
+                response.charset_encoding,
+                str(response.url),
+            )
 
     def raw(self, url: str) -> bytes:
         """Исходный файл документа; хранится в кэше рядом с текстом страниц."""
@@ -243,7 +316,9 @@ class DocumentStore:
         data, content_type, encoding, final_url = self._fetch(url)
 
         kind = detect_kind(data, content_type)
-        pages = pdf_pages(data) if kind == "pdf" else (html_text(data, encoding),)
+        pages = {"pdf": pdf_pages, "docx": docx_pages, "xlsx": xlsx_pages}.get(
+            kind, lambda raw: (html_text(raw, encoding),)
+        )(data)
         if not any(page.strip() for page in pages):
             raise DocumentError("в документе нет текстового слоя (скан?)")
         document = Document(url, final_url, kind, hashlib.sha256(data).hexdigest(), pages)

@@ -31,22 +31,25 @@ from olymp_workers.olympiad_cards import CARDS_FILE, load_olympiad_cards
 #  - R3: документы ещё пяти вузов (ДВФУ, ННГУ, МИИТ, РГПУ им. Герцена, ЧелГУ — их заводит слой document)
 #    и второй документ СПбГУ: +3015 строк (ДВФУ 993, Герцен 1120, ННГУ 473, ЧелГУ 102, МИИТ 46, СПбГУ 281),
 #    вузов 39 -> 44, направлений 833 -> 1097, documents_added 9712.
+#  - R4: документы ТГУ и СПбГУПТД (их заводит слой document; записи «все олимпиады перечня» раскрываются
+#    по профилю): +9562 строки (ТГУ 6665, СПбГУПТД 2897), вузов 44 -> 46, направлений 1097 -> 1207,
+#    documents_added 19274.
 EXPECTED = {
-    "universities": "44",
-    "programs": "1097",
-    "benefits": "63275",
-    "benefits_bvi": "38274",
-    "benefits_sto": "24197",
+    "universities": "46",
+    "programs": "1207",
+    "benefits": "72837",
+    "benefits_bvi": "45583",
+    "benefits_sto": "26450",
     "benefits_raw": "859",
-    "benefits_rows": "62798",
-    "benefits_derived": "27654",
+    "benefits_rows": "72360",
+    "benefits_derived": "36959",
     "benefits_notes": "477",
     "olympiads": "176",
-    "profiles": "726",
-    "links": "72933",
-    "keywords": "149818",
+    "profiles": "728",
+    "links": "82495",
+    "keywords": "150502",
     "fts": "on",
-    "documents_added": "9712",
+    "documents_added": "19274",
     "documents_replaced": "164",
 }
 
@@ -427,7 +430,7 @@ def test_document_layer_rows_have_document_source(built_database_url: str) -> No
             "SELECT COUNT(*) FROM benefits WHERE layer NOT IN ('document', 'derived')"
             " AND source_page IS NOT NULL"
         ).fetchone()[0]
-    assert total == 8736
+    assert total == 8993
     assert (bad, others) == (0, 0)
 
 

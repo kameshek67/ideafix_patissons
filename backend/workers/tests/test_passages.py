@@ -14,6 +14,7 @@ from olymp_workers.passages import (
     Embeddings,
     FetchResult,
     collect,
+    document_refs,
     document_urls,
     embeddings_for_build,
     fetch_documents,
@@ -105,6 +106,30 @@ def test_collect_reads_every_source(tmp_path: Path) -> None:
     assert material.title == "Ломоносов: Архив заданий прошлых лет"
     assert material.url == "https://example.org/archive"
     assert all(p.url.startswith("https://") for p in found)
+
+
+def test_extracted_documents_and_personal_lists_reach_passages(tmp_path: Path) -> None:
+    data, cache = make_data(tmp_path)
+    extra, listing = (
+        "https://example.org/extra.pdf",
+        "https://example.org/spisok-postupayushchih.pdf",
+    )
+    (data / "extracted").mkdir()
+    for name, url, title in (("a", extra, "Приложение 4"), ("b", listing, "Список поступающих")):
+        (data / "extracted" / f"{name}.json").write_text(
+            json.dumps({"document": {"university": "ДВФУ", "title": title, "url": url}}),
+            encoding="utf-8",
+        )
+    store = DocumentStore(cache)
+    page = "Особые права победителей олимпиад. " * 30
+    for url in (extra, listing):
+        store._store(Document(url, url, "pdf", "0" * 64, (page,)))
+    store.close()
+    documents = [p for p in collect(data, cache) if p.source_type == "university_document"]
+    assert {p.url for p in documents} == {DOC_URL, extra}  # список поступающих не берётся
+    assert {p.title for p in documents if p.url == extra} == {"ДВФУ: Приложение 4"}
+    refs = document_refs(data)
+    assert [r.university for r in refs if r.url == extra] == ["ДВФУ"]
 
 
 def test_missing_cache_and_files_are_skipped(tmp_path: Path) -> None:

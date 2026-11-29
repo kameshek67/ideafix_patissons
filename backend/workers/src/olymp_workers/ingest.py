@@ -1342,6 +1342,8 @@ class Ingestor:
         self.set_meta("documents_replaced", str(replaced))
         if added:
             self.update_counters()
+        # вузы, заведённые слоем document, появились после первого прохода: им нужны страница и файлы
+        self.apply_university_pages()
 
     def parse_ege_requirements(self) -> tuple[int, int]:
         """confirm_subjects и min_ege_score из текста. Различных пар текста — пара сотен,

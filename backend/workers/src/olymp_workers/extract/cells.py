@@ -169,10 +169,12 @@ ROMAN = {"I": 1, "II": 2, "III": 3}
 
 
 def parse_levels(text: str) -> list[int]:
-    """«1 или 2», «I, II», «III», «1-2» -> [1, 2]."""
+    """«1 или 2», «I, II», «III», «1-2», «I - III» -> уровни."""
     found: set[int] = set()
     for a, b in re.findall(r"\b([123])\s*[-–—]\s*([123])\b", text):
         found.update(range(int(a), int(b) + 1))
+    for a, b in re.findall(r"\b(III|II|I)\s*[-–—]\s*(III|II|I)\b", text):
+        found.update(range(ROMAN[a], ROMAN[b] + 1))
     found.update(int(n) for n in re.findall(r"(?<![\d.])[123](?![\d.])", text))
     found.update(ROMAN[r] for r in re.findall(r"\b(?:III|II|I)\b", text))
     return sorted(found)

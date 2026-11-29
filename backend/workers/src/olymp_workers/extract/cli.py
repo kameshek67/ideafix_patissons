@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 from olymp_domain.extraction import ExtractionError, load_dir
 
 from olymp_workers.ai.documents import DEFAULT_CACHE, DocumentError, DocumentStore
+from olymp_workers.tls import web_context
 
 from .adapters import pick
 from .build import extract
@@ -84,7 +85,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ]
     else:
         jobs = [(args.name or slug(args.url), args.url, args.university, args.campaign, args.title)]
-    store = DocumentStore(args.cache_dir, insecure=args.insecure)
+    store = DocumentStore(args.cache_dir, context=web_context(args.insecure))
     failed = 0
     try:
         for name, url, university, campaign, title in jobs:
