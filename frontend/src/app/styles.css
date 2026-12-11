@@ -579,7 +579,9 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
 .report-form { margin-top: 12px; padding: 12px; border-radius: 15px; background: var(--soft); }
 .report-form .field-input { background: #fff; border-color: var(--hair); }
 .row-report { margin-top: 4px; }
-.row-report .report-link { margin-top: 0; font-size: 11.5px; line-height: 15px; }
+/* в строке таблицы ссылка серая, чтобы не спорить с данными; в остальных местах — фиолетовая */
+.row-report .report-link { margin-top: 0; font-size: 11.5px; line-height: 15px; color: var(--muted); text-decoration-color: rgba(107,85,112,.3); }
+.row-report .report-link:hover { color: var(--brand-ink); text-decoration-color: currentColor; }
 .fixed-mark { font-size: 11.5px; color: #17733F; line-height: 1.3; }
 .report-form .btn-primary, .report-form .btn-secondary { height: 40px; padding: 0 16px; }
 
@@ -712,6 +714,8 @@ textarea.field-input { display: block; height: auto; min-height: 92px; padding: 
 @keyframes tab-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.02); } 100% { transform: none; } }
 @keyframes arrow-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(6px); } }
 @keyframes float-soft { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes count-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-max]):not([data-max-boot]) {
@@ -765,6 +769,23 @@ textarea.field-input { display: block; height: auto; min-height: 92px; padding: 
     @media (min-width: 640px) {
       & .sheet-panel, & .assistant-sheet:not([hidden]) { animation: pop-in .22s ease-out both; }
     }
+
+    /* переключатель «Одно направление / Олимпиады под цель»: подложка переезжает */
+    & .mode-switch::before { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+    & .mode-btn:active { transform: scale(.97); }
+    /* поле направления появляется рядом с вузом, когда вуз выбран */
+    & #combo-program { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
+    /* выбранное направление цели въезжает в список, счётчик «N из 3» подпрыгивает */
+    & .goal-pick { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
+    & #goal-count { display: inline-block; animation: count-pop .3s ease-out; }
+    & .goal-pick-remove { transition: background .15s, color .15s, transform .15s; }
+    & .goal-pick-remove:active { transform: scale(.88); }
+    /* форма «Нашли ошибку» раскрывается, заметки проявляются */
+    & .report-form { animation: drop-in .2s ease-out both; transform-origin: top center; }
+    & .note { animation: fade-in .4s ease-out both; }
+    /* ссылки: стрелка у «Сайт олимпиады» тянется наружу */
+    & .site-link svg { transition: transform .15s; }
+    & .site-link:hover svg { transform: translate(2px, -2px); }
   }
 }
 
@@ -861,15 +882,21 @@ textarea.field-input { display: block; height: auto; min-height: 92px; padding: 
 
 /* ---------- «Вузы»: одно направление или подбор под цель ---------- */
 .mode-switch {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 15px;
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 15px;
   border: 1px solid var(--hair); background: #fff;
 }
+/* подложка выбранного режима: одна на оба режима, при переключении переезжает */
+.mode-switch::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 5px);
+  border-radius: 12px; background: var(--soft);
+}
+.mode-switch[data-mode="goal"]::before { transform: translateX(calc(100% + 4px)); }
 .mode-btn {
-  min-height: 38px; padding: 6px 10px; border-radius: 12px; font-size: 14px; line-height: 18px; color: var(--muted);
+  position: relative; min-height: 38px; padding: 6px 10px; border-radius: 12px; font-size: 14px; line-height: 18px; color: var(--muted);
   transition: background .15s, color .15s;
 }
 .mode-btn:hover { color: var(--brand-ink); }
-.mode-on, .mode-on:hover { background: var(--soft); color: var(--brand-ink); font-weight: 500; }
+.mode-on, .mode-on:hover { color: var(--brand-ink); font-weight: 500; }
 
 /* ---------- цель: выбранные направления ---------- */
 .goal-picked { margin-top: 12px; display: grid; gap: 6px; }

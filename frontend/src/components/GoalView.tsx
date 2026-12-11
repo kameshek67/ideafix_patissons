@@ -28,7 +28,7 @@ import { IlluState, LoadError, Note, Skeleton } from "./ui";
 
 const START =
   "Добавь до трёх направлений, куда хочешь поступить, можно из разных вузов. Покажем олимпиады, которые дают на них БВИ или 100 баллов.";
-const EMPTY_RESULT = "Здесь появятся олимпиады, которые ведут к твоей цели";
+const EMPTY_RESULT = "Выбери вуз и направление — получи список олимпиад с льготами";
 
 interface Props {
   universities: UniversityItem[];
@@ -230,7 +230,10 @@ export function GoalView({ universities, goToOlympiad, presetProgramId = null, b
       <div className="card p-4" id="goal-target">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="block-title">Куда хочешь поступить</h2>
-          <span className="card-kicker shrink-0">{`${programs.length} из ${MAX_GOAL_PROGRAMS}`}</span>
+          {/* key перезапускает анимацию счётчика при каждом добавлении или удалении */}
+          <span className="card-kicker shrink-0" id="goal-count" key={programs.length}>
+            {`${programs.length} из ${MAX_GOAL_PROGRAMS}`}
+          </span>
         </div>
         {programs.length ? null : <p className="field-note mt-1">{START}</p>}
 

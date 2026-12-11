@@ -822,7 +822,7 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
 
         {/* ТАБ 1 */}
         <section id="tab-uni" className={tab === "uni" ? "mt-3 space-y-3" : "mt-3 space-y-3 hidden"}>
-          <div className="mode-switch" id="uni-mode" role="group" aria-label="Что подобрать">
+          <div className="mode-switch" id="uni-mode" role="group" aria-label="Что подобрать" data-mode={goalMode ? "goal" : "one"}>
             <button
               type="button"
               className={goalMode ? "mode-btn" : "mode-btn mode-on"}
