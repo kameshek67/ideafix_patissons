@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import psycopg
+from olymp_domain.directions import direction_name
 from olymp_domain.extraction import ExtractionError, Record, load_dir, profile_key
 from olymp_domain.textutils import clean_text, squash
 
@@ -225,7 +226,8 @@ def _apply_university(
     for code in sorted({r.record.program_code for r in wanted} - {ANY_CODE} - known):
         same = [r for r in wanted if r.record.program_code == code]
         name = next(
-            (r.record.program_name for r in same if r.record.program_name), names.get(code, "")
+            (r.record.program_name for r in same if r.record.program_name),
+            names.get(code) or direction_name(code),
         )
         url = same[0].record.source.url
         ing.programs.get_or_create(

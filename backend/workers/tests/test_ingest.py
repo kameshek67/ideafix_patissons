@@ -39,23 +39,29 @@ from olymp_workers.olympiad_cards import CARDS_FILE, load_olympiad_cards
 #  - R5: извлечение переносит строки через границу страницы, делит списки профилей и читает объединённую шапку
 #    (ДВФУ 1093 -> 7480 записей, МИИТ 46 -> 346, Герцен, ЧелГУ, КФУ, ИТМО): +8325 строк, направлений 1207 -> 1218,
 #    documents_added 27599.
+#  - строки-списки направлений («01.03.02, 09.03.04», «Лечебное дело (31.05.01), Педиатрия (31.05.02)»)
+#    разложены на отдельные направления с копией льгот (31 строка: Бауманка, ИТМО, УрФУ, ВШЭ НН, СПбГУ,
+#    Пирогова, Горный и др.), 69 направлений из одного кода получили название по ОКСО (МИФИ, Бауманка):
+#    направлений 1218 -> 1312, строк льгот 81162 -> 90667 (это копии, условия не менялись);
+#    строки документа СПбГУ ложатся на свои направления, а не на строку из нескольких кодов:
+#    documents_added 27599 -> 27702.
 EXPECTED = {
     "universities": "46",
     "universities_directory": "635",
-    "programs": "1218",
-    "benefits": "81162",
-    "benefits_bvi": "53260",
-    "benefits_sto": "27098",
-    "benefits_raw": "859",
-    "benefits_rows": "80685",
-    "benefits_derived": "36963",
-    "benefits_notes": "477",
+    "programs": "1312",
+    "benefits": "90667",
+    "benefits_bvi": "62185",
+    "benefits_sto": "27678",
+    "benefits_raw": "939",
+    "benefits_rows": "90079",
+    "benefits_derived": "38800",
+    "benefits_notes": "588",
     "olympiads": "176",
     "profiles": "738",
-    "links": "90820",
-    "keywords": "172887",
+    "links": "102523",
+    "keywords": "224068",
     "fts": "on",
-    "documents_added": "27599",
+    "documents_added": "27702",
     "documents_replaced": "164",
 }
 
@@ -438,7 +444,8 @@ def test_document_layer_rows_have_document_source(built_database_url: str) -> No
             "SELECT COUNT(*) FROM benefits WHERE layer NOT IN ('document', 'derived')"
             " AND source_page IS NOT NULL"
         ).fetchone()[0]
-    assert total == 17314
+    # СПбГУ: документ даёт олимпиады отдельно по каждому коду, а не на строку из нескольких кодов
+    assert total == 17357
     assert (bad, others) == (0, 0)
 
 
