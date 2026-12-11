@@ -17,6 +17,7 @@ import {
 } from "@/lib/extraPoints";
 import { plural } from "@/lib/format";
 import { Combo } from "./Combo";
+import { IconSummaryChevron } from "./icons";
 import { EmptyState, LoadError, Skeleton } from "./ui";
 
 function useDebounced<T>(value: T, ms = 300): T {
@@ -89,8 +90,11 @@ function Total({
             <p className="field-note">Потолок суммы в документе вуза не найден: уточни в приёмной комиссии.</p>
           ) : null}
           {s.awards.length + s.skipped.length ? (
-            <details className="mt-2">
-              <summary className="card-kicker cursor-pointer">Из чего сложилось</summary>
+            <details className="points-why">
+              <summary>
+                Из чего сложилось
+                <IconSummaryChevron />
+              </summary>
               <ul className="notes-list">
                 {s.awards.map((a) => (
                   <li key={a.rule_id} className="text-sm">
