@@ -182,6 +182,20 @@ describe("OlympApp", () => {
     expect(document.querySelector("#suggest-university")?.textContent).toContain("МГУ");
   });
 
+  it("переход к направлению из режима «Олимпиады под цель» открывает «Одно направление»", async () => {
+    answerWith([{ kind: "program", label: "Открыть направление", program_id: 42 }]);
+    await askAssistant();
+    const goal = screen.getByRole("button", { name: "Олимпиады под цель" });
+    fireEvent.click(goal);
+    expect(goal.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(await within(document.getElementById("assistant-sheet")!).findByText("Открыть направление"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Одно направление" }).getAttribute("aria-pressed")).toBe("true"),
+    );
+    expect(goal.getAttribute("aria-pressed")).toBe("false");
+    expect(document.querySelector("#goal-target")).toBeNull();
+  });
+
   it("помощник включён: кнопка открывает чат", async () => {
     responses["/api/v1/assistant/config"] = { enabled: true, suggestions: ["Какие олимпиады дают БВИ?"] };
     renderApp();
