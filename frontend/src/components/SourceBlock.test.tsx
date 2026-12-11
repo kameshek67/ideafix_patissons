@@ -27,7 +27,7 @@ describe("SourceBlock", () => {
     expect(link.getAttribute("href")).toBe("https://hse.ru/priem");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener");
-    expect(screen.getByText(/Актуальные файлы всегда лежат на странице приёмной комиссии/)).toBeTruthy();
+    expect(screen.getByText(/сверься с оригиналом на странице приёмной комиссии/)).toBeTruthy();
   });
 
   it("подписывает файлы по типам и помечает PDF в адресе", () => {
@@ -73,6 +73,6 @@ describe("SourceBlock", () => {
     render(<SourceBlock sources={[source]} />);
     expect(screen.getByRole("link").textContent).toContain("Открыть документ вуза");
     expect(screen.getByText("Правила приёма")).toBeTruthy();
-    expect(screen.queryByText(/Актуальные файлы всегда лежат/)).toBeNull();
+    expect(screen.queryByText(/на странице приёмной комиссии/)).toBeNull();
   });
 });

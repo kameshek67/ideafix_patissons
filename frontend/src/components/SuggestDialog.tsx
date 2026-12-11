@@ -176,7 +176,7 @@ export function SuggestDialog({ university: initial, onClose }: { university?: s
               </label>
               <textarea
                 id="suggest-comment"
-                className="table-filter w-full"
+                className="field-input"
                 placeholder="Если нужно: что за документ и откуда он"
                 rows={2}
                 maxLength={500}

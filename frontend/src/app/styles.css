@@ -37,7 +37,7 @@ body::before {
 
 /* ---------- табы (сегмент-контрол) ---------- */
 .tabs-bar {
-  position: sticky; top: 56px; z-index: 20; margin: 20px -1rem 0; padding: 4px 1rem 8px;
+  position: sticky; top: 0; z-index: 20; margin: 20px -1rem 0; padding: calc(8px + env(safe-area-inset-top)) 1rem 8px;
   background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .tabs {
@@ -482,7 +482,12 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
   height: 52px; padding: 0 20px; border-radius: 30px; display: inline-flex; align-items: center; gap: 8px;
 }
 /* подвал не прячется под плавающую кнопку: её высота + отступы + «домой» на iPhone */
-.app-footer { padding-bottom: calc(52px + 32px + env(safe-area-inset-bottom)); }
+.app-footer {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 40px;
+  padding-bottom: calc(52px + 32px + env(safe-area-inset-bottom)); font-size: 13px; line-height: 18px; color: var(--muted);
+}
+.app-footer :is(a, button) { text-decoration: underline; text-decoration-color: rgba(107,85,112,.35); text-underline-offset: 3px; transition: color .15s; }
+.app-footer :is(a, button):hover { color: var(--brand-ink); }
 .assistant-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
 .assistant-sheet {
   position: fixed; z-index: 40; inset: 0; height: 100dvh; display: flex; flex-direction: column;
@@ -526,7 +531,7 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
 
 
 /* «Баллы»: сумма прилипает сверху, пока листаешь список; карточка достижения — вид, баллы крупно, условия мельче */
-.points-total { position: sticky; top: 128px; /* под шапкой (56) и вкладками */ z-index: 2; padding: 14px 16px; box-shadow: 0 8px 24px rgba(60, 0, 90, .12); }
+.points-total { position: sticky; top: 72px; /* под вкладками */ z-index: 2; padding: 14px 16px; box-shadow: 0 8px 24px rgba(60, 0, 90, .12); }
 .points-total details[open] ul { max-height: 40vh; overflow-y: auto; }
 .points-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .points-big { margin-top: 2px; font-size: 30px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
@@ -559,10 +564,24 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
 .rule-variants { margin-top: 10px; padding-left: 34px; }
 
 /* «Нашли ошибку в данных?» под источниками */
-.report-link { margin-top: 6px; font-size: 12.5px; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 2px; }
-.report-form { margin-top: 10px; }
-.row-report { margin-top: 2px; }
-.row-report .report-link { margin-top: 0; font-size: 11.5px; color: var(--muted); }
+.report-link {
+  display: inline-block; margin-top: 10px; font-size: 12.5px; line-height: 17px; text-align: left;
+  color: var(--brand-ink); text-decoration: underline; text-decoration-color: rgba(123,0,173,.3);
+  text-underline-offset: 3px; transition: color .15s;
+}
+.report-link:hover { color: var(--brand); text-decoration-color: currentColor; }
+/* ссылка на сайт олимпиады в шапке карточки */
+.site-link {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500;
+  color: var(--brand-ink); transition: color .15s;
+}
+.site-link:hover { color: var(--brand); }
+.report-form { margin-top: 12px; padding: 12px; border-radius: 15px; background: var(--soft); }
+.report-form .field-input { background: #fff; border-color: var(--hair); }
+.row-report { margin-top: 4px; }
+/* в строке таблицы ссылка серая, чтобы не спорить с данными; в остальных местах — фиолетовая */
+.row-report .report-link { margin-top: 0; font-size: 11.5px; line-height: 15px; color: var(--muted); text-decoration-color: rgba(107,85,112,.3); }
+.row-report .report-link:hover { color: var(--brand-ink); text-decoration-color: currentColor; }
 .fixed-mark { font-size: 11.5px; color: #17733F; line-height: 1.3; }
 .report-form .btn-primary, .report-form .btn-secondary { height: 40px; padding: 0 16px; }
 
@@ -584,6 +603,10 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
 .field-input:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(188,0,245,.10); }
 .field-input[aria-invalid="true"] { border-color: #D92D20; background: #FFFBFA; }
 .field-error { margin-top: 6px; font-size: 12.5px; line-height: 17px; color: #B42318; }
+/* многострочное поле и компактное поле для чисел — те же цвета и рамка, что у .field-input */
+textarea.field-input { display: block; height: auto; min-height: 92px; padding: 12px 16px; line-height: 22px; resize: vertical; }
+.field-input-sm { height: 44px; padding: 0 12px; border-radius: 12px; }
+.field-input + .field-input { margin-top: 8px; }
 .field-wrap { position: relative; }
 .field-wrap .field-input { padding-right: 104px; }
 .field-toggle {
@@ -691,6 +714,8 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
 @keyframes tab-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.02); } 100% { transform: none; } }
 @keyframes arrow-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(6px); } }
 @keyframes float-soft { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes count-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-max]):not([data-max-boot]) {
@@ -744,6 +769,23 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
     @media (min-width: 640px) {
       & .sheet-panel, & .assistant-sheet:not([hidden]) { animation: pop-in .22s ease-out both; }
     }
+
+    /* переключатель «Одно направление / Олимпиады под цель»: подложка переезжает */
+    & .mode-switch::before { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+    & .mode-btn:active { transform: scale(.97); }
+    /* поле направления появляется рядом с вузом, когда вуз выбран */
+    & :is(#combo-program, #goal-combo-program) { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
+    /* выбранное направление цели въезжает в список, счётчик «N из 3» подпрыгивает */
+    & .goal-pick { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
+    & #goal-count { display: inline-block; animation: count-pop .3s ease-out; }
+    & .goal-pick-remove { transition: background .15s, color .15s, transform .15s; }
+    & .goal-pick-remove:active { transform: scale(.88); }
+    /* форма «Нашли ошибку» раскрывается, заметки проявляются */
+    & .report-form { animation: drop-in .2s ease-out both; transform-origin: top center; }
+    & .note { animation: fade-in .4s ease-out both; }
+    /* ссылки: стрелка у «Сайт олимпиады» тянется наружу */
+    & .site-link svg { transition: transform .15s; }
+    & .site-link:hover svg { transform: translate(2px, -2px); }
   }
 }
 
@@ -823,3 +865,53 @@ html[data-max="android"] .table-toolbar .chip-ghost { display: none; }
   .q-stat.q-reveal { transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
   .q-stat.q-reveal:not(.is-in) { opacity: 0; transform: translateY(10px); }
 }
+
+/* ---------- пояснения к данным: значок «i» и спокойный текст ---------- */
+.note { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 17px; color: var(--muted); }
+.note > svg { flex-shrink: 0; width: 14px; height: 14px; margin-top: 1.5px; color: #B79CC2; }
+.note > span { min-width: 0; }
+* + .note { margin-top: 8px; }
+
+/* заголовок без шапки: отступ сверху под вырез экрана */
+.hero { padding-top: calc(24px + env(safe-area-inset-top)); }
+
+/* на телефоне шрифт полей не меньше 16px: иначе iOS увеличивает страницу при вводе и экран «съезжает» */
+@media (max-width: 639px) {
+  .table-filter, .combo-search, .field-input { font-size: 16px; }
+}
+
+/* ---------- «Вузы»: одно направление или подбор под цель ---------- */
+.mode-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 15px;
+  border: 1px solid var(--hair); background: #fff;
+}
+/* подложка выбранного режима: одна на оба режима, при переключении переезжает */
+.mode-switch::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 5px);
+  border-radius: 12px; background: var(--soft);
+}
+.mode-switch[data-mode="goal"]::before { transform: translateX(calc(100% + 4px)); }
+.mode-btn {
+  position: relative; min-height: 38px; padding: 6px 10px; border-radius: 12px; font-size: 14px; line-height: 18px; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.mode-btn:hover { color: var(--brand-ink); }
+.mode-on, .mode-on:hover { color: var(--brand-ink); font-weight: 500; }
+
+/* ---------- цель: выбранные направления ---------- */
+.goal-picked { margin-top: 12px; display: grid; gap: 6px; }
+.goal-pick {
+  display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 10px; border-radius: 12px; background: var(--soft);
+}
+.goal-pick-num {
+  flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; color: var(--brand-ink); font-size: 12.5px; font-weight: 600;
+}
+.goal-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.goal-pick-name { font-size: 14.5px; line-height: 19px; font-weight: 500; }
+.goal-pick-meta { margin-top: 1px; font-size: 12.5px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goal-pick-remove { flex-shrink: 0; width: 36px; height: 36px; color: #9C8AA3; }
+.goal-pick-remove:hover { color: #B42318; background: #FFF1F0; }
+.goal-pick-remove svg { width: 16px; height: 16px; }
+/* выпадающие списки карточки цели должны лежать поверх результатов ниже */
+#goal-target { position: relative; z-index: 6; }

@@ -73,11 +73,20 @@ function renderApp() {
 }
 
 describe("OlympApp", () => {
+  it("без шапки «Олимп» с тремя точками: «О приложении» открывается из подвала", () => {
+    renderApp();
+    expect(document.querySelector(".app-header")).toBeNull();
+    expect(screen.queryByText("Олимп")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "О приложении" }));
+    expect(document.querySelector("#about-modal")!.className).not.toContain("hidden");
+  });
+
   it("стартовый экран как в прототипе", () => {
     renderApp();
     expect(screen.getByText("Выбери вуз и направление — получи таблицу льгот по олимпиадам")).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Вузы" }).className).toBe("tab-btn tab-active");
-    expect(screen.getByLabelText("Направление").hasAttribute("disabled")).toBe(true);
+    // выбор направления появляется только после вуза
+    expect(screen.queryByLabelText("Направление")).toBeNull();
   });
 
   it("список вузов виден с первого открытия, как только данные пришли", async () => {
@@ -172,6 +181,20 @@ describe("OlympApp", () => {
     fireEvent.click(await within(document.getElementById("assistant-sheet")!).findByText("Предложить вуз или документ"));
     expect(await screen.findByRole("dialog", { name: "Предложить вуз или документ" })).toBeTruthy();
     expect(document.querySelector("#suggest-university")?.textContent).toContain("МГУ");
+  });
+
+  it("переход к направлению из режима «Олимпиады под цель» открывает «Одно направление»", async () => {
+    answerWith([{ kind: "program", label: "Открыть направление", program_id: 42 }]);
+    await askAssistant();
+    const goal = screen.getByRole("button", { name: "Олимпиады под цель" });
+    fireEvent.click(goal);
+    expect(goal.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(await within(document.getElementById("assistant-sheet")!).findByText("Открыть направление"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Одно направление" }).getAttribute("aria-pressed")).toBe("true"),
+    );
+    expect(goal.getAttribute("aria-pressed")).toBe("false");
+    expect(document.querySelector("#goal-target")).toBeNull();
   });
 
   it("помощник включён: кнопка открывает чат", async () => {

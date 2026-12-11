@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GoalList, GoalView } from "./GoalView";
+import { filterGoal, GoalList, GoalView } from "./GoalView";
 
 const item = (over: object) => ({
   olympiad_id: 1,
@@ -72,6 +72,18 @@ describe("GoalList", () => {
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ olympiad_id: 1, profile_id: 7 }));
   });
 
+  it("фильтр «БВИ» / «100 баллов» оставляет олимпиады с этой льготой", () => {
+    const both = item({});
+    const onlyBvi = item({ olympiad_id: 2, hundred_programs: [] });
+    const onlySto = item({ olympiad_id: 3, bvi_programs: [] });
+    const all = [both, onlyBvi, onlySto];
+    expect(filterGoal(all, "Все")).toEqual(all);
+    expect(filterGoal(all, "БВИ").map((i) => i.olympiad_id)).toEqual([1, 2]);
+    expect(filterGoal(all, "100 баллов").map((i) => i.olympiad_id)).toEqual([1, 3]);
+    render(<GoalList data={{ programs, items: [onlyBvi] }} benefitType="100 баллов" onPick={vi.fn()} />);
+    expect(screen.getByText(/Сними фильтр сверху/)).toBeTruthy();
+  });
+
   it("пустой список — подсказка", () => {
     render(<GoalList data={{ programs, items: [] }} onPick={vi.fn()} />);
     expect(screen.getByText(/нет льгот по олимпиадам/)).toBeTruthy();
@@ -127,6 +139,8 @@ describe("GoalView", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText(/до трёх направлений/)).toBeTruthy();
+    // поле направления появляется только после выбора вуза
+    expect(screen.queryByRole("button", { name: "Направление цели" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Вуз цели" }));
     fireEvent.click(await screen.findByText("НИУ ВШЭ (Москва)", { selector: "span" }));
     fireEvent.click(screen.getByRole("button", { name: "Направление цели" }));

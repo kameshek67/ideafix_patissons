@@ -44,6 +44,7 @@ from olymp_db.models import DATA_TABLES
 from olymp_db.session import database_url, psycopg_dsn
 from olymp_domain.admission_rules import RULES_FILE
 from olymp_domain.diplomas import is_real_profile
+from olymp_domain.directions import split_directions
 from olymp_domain.ege import parse_ege_requirement
 from olymp_domain.olympiad_seeds import JUNK_KEYS, SEEDS
 from olymp_domain.textutils import (
@@ -448,6 +449,14 @@ class ProgramRegistry:
         self._order: dict[int, int] = defaultdict(int)
         # (note, source_title, source_url) созданных программ: чтобы не перечитывать их из БД
         self._info: dict[int, list[str]] = {}
+
+    def forget(self, removed: set[int]) -> None:
+        """Убрать из ключей направления, удалённые после разбора строк-списков."""
+        if not removed:
+            return
+        self._keys = {k: v for k, v in self._keys.items() if v not in removed}
+        for key, ids in self._by_code.items():
+            self._by_code[key] = [i for i in ids if i not in removed]
 
     def get_or_create(
         self,
@@ -1276,6 +1285,10 @@ class Ingestor:
         with self.conn.pipeline():
             self.expand_profile_rules()
             self.expand_vsosh_general()
+        # после уровней профилей и выведенных строк: копии строк одного направления-списка
+        # не должны сдвигать подсчёты по всей базе; до слоя документов: он ищет направление по коду
+        split, named = self.split_direction_lists()
+        log(f"      строк-списков разложено на направления: {split}, названо по коду: {named}")
         self.apply_university_pages()
         self.apply_official_sources()
         self.apply_documents()
@@ -1647,6 +1660,93 @@ class Ingestor:
             if sheet in wb.sheetnames:
                 ws = wb[sheet]
                 self.sheet_log.append((sheet, ws.max_row - 1, 0, 0, "справочный лист"))
+
+    def split_direction_lists(self) -> tuple[int, int]:
+        """Строка таблицы вуза с несколькими направлениями -> отдельные направления.
+
+        «01.03.02, 09.03.04» или «Лечебное дело (31.05.01), Педиатрия (31.05.02)» — одна строка
+        таблицы, но направления разные: у каждого своя карточка с теми же льготами. Строка из
+        одного кода получает название по ОКСО. Разбор — olymp_domain.directions.split_directions.
+        Идёт после выведения строк по правилам вуза и до слоя документов (он ищет направление по коду).
+        """
+        programs = self.conn.execute(
+            """SELECT id, university_id, faculty_or_direction, code, profile_name, note,
+                      source_title, source_url, source_sheet, sort_order
+               FROM programs ORDER BY id"""
+        ).fetchall()
+        # направление вуза с одним кодом: туда и добавляем льготы, а не заводим второе такое же
+        single: dict[tuple[int, str], int] = {}
+        for pid, uid, _name, code, *_ in programs:
+            if code and "," not in code:
+                single.setdefault((uid, code), pid)
+        split = named = 0
+        removed: set[int] = set()
+        for pid, uid, name, code, profile, note, s_title, s_url, s_sheet, order in programs:
+            parts = split_directions(name, code)
+            if not parts:
+                continue
+            if len(parts) == 1:
+                new_code, new_name = parts[0]
+                self.conn.execute(
+                    "UPDATE programs SET faculty_or_direction=%s, code=%s WHERE id=%s",
+                    (new_name, new_code, pid),
+                )
+                named += 1
+                continue
+            for new_code, new_name in parts:
+                target = single.get((uid, new_code)) if new_code else None
+                if target is None:
+                    target = int(
+                        self.conn.execute(
+                            """INSERT INTO programs
+                               (university_id, faculty_or_direction, profile_name, code, note,
+                                source_title, source_url, source_sheet, sort_order)
+                               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                            (
+                                uid,
+                                new_name,
+                                profile,
+                                new_code,
+                                note,
+                                s_title,
+                                s_url,
+                                s_sheet,
+                                order,
+                            ),
+                        ).fetchone()[0]
+                    )
+                    if new_code:
+                        single[(uid, new_code)] = target
+                self._copy_benefits(pid, target)
+            self.conn.execute("DELETE FROM programs WHERE id=%s", (pid,))
+            removed.add(pid)
+            split += 1
+        self.programs.forget(removed)
+        return split, named
+
+    def _copy_benefits(self, source: int, target: int) -> None:
+        """Льготы направления source (со связками с олимпиадами) — копией в направление target."""
+        cur = self.conn.execute("SELECT * FROM benefits WHERE program_id=%s ORDER BY id", (source,))
+        columns = [c.name for c in cur.description or []]
+        rows = cur.fetchall()
+        rest = [c for c in columns if c not in ("id", "program_id")]
+        for row in rows:
+            values = dict(zip(columns, row, strict=True))
+            self.last_benefit_id += 1
+            new_id = self.last_benefit_id
+            self.conn.execute(
+                f"INSERT INTO benefits (id, program_id, {', '.join(rest)})"
+                f" VALUES (%s, %s, {', '.join(['%s'] * len(rest))})",
+                (new_id, target, *(values[c] for c in rest)),
+            )
+            self.benefit_years[new_id] = values["years"]
+            self.conn.execute(
+                """INSERT INTO benefit_olympiads
+                   (benefit_id, olympiad_id, profile_id, profile, level, winner_role, matched_via)
+                   SELECT %s, olympiad_id, profile_id, profile, level, winner_role, matched_via
+                   FROM benefit_olympiads WHERE benefit_id=%s ORDER BY id""",
+                (new_id, values["id"]),
+            )
 
     def fill_source_fallbacks(self) -> None:
         """

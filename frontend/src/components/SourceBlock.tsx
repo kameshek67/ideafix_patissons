@@ -1,5 +1,6 @@
 import type { Source } from "@/lib/api";
 import { IconDocument } from "./icons";
+import { Note } from "./ui";
 
 export interface SourceLink {
   url: string;
@@ -50,11 +51,11 @@ export function SourceBlock({ sources }: { sources: (Source | SourceLink)[] }) {
           <SourceButton key={`${s.url}-${i}`} {...s} />
         ))}
       </div>
-      <p className="mt-2 text-[12px] leading-snug meta-text">
-        {`Таблица собрана автоматически из документов вуза — перед подачей сверьтесь с оригиналом.${
-          page ? " Актуальные файлы всегда лежат на странице приёмной комиссии." : ""
-        }`}
-      </p>
+      <Note className="mt-3">
+        {`Таблицу собрали автоматически из документов вуза. Перед подачей сверься с оригиналом${
+          page ? " на странице приёмной комиссии" : ""
+        }.`}
+      </Note>
     </>
   );
 }

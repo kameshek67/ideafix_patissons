@@ -7,12 +7,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("«Не совпадает с документом»", () => {
+describe("«Сообщить об ошибке» в строке льготы", () => {
   it("отправляет ключ строки и причину, комментарий и ссылка необязательны", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL) => Response.json({ id: 3 }, { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
     render(<RowReport row={{ row_key: "9f2c1a", fixed_at: null }} />);
-    fireEvent.click(screen.getByText("Не совпадает с документом"));
+    fireEvent.click(screen.getByText("Сообщить об ошибке"));
     expect(screen.getByText(/Не пиши личные данные/)).toBeTruthy();
     const send = screen.getByRole("button", { name: "Отправить" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true); // без причины не отправить
@@ -33,7 +33,7 @@ describe("«Не совпадает с документом»", () => {
   it("при отказе сервера оставляет форму и просит попробовать позже", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 429 })));
     render(<RowReport row={{ row_key: "9f2c1a", fixed_at: null }} />);
-    fireEvent.click(screen.getByText("Не совпадает с документом"));
+    fireEvent.click(screen.getByText("Сообщить об ошибке"));
     fireEvent.click(screen.getByLabelText("Другое"));
     fireEvent.click(screen.getByRole("button", { name: "Отправить" }));
     expect((await screen.findByRole("alert")).textContent).toContain("попробуй ещё раз");
@@ -47,7 +47,7 @@ describe("«Не совпадает с документом»", () => {
 
   it("без ключа строки кнопки нет", () => {
     render(<RowReport row={{ row_key: "", fixed_at: null }} />);
-    expect(screen.queryByText("Не совпадает с документом")).toBeNull();
+    expect(screen.queryByText("Сообщить об ошибке")).toBeNull();
   });
 
   it("дата без года, пока год текущий", () => {

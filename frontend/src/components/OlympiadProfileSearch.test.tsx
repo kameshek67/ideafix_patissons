@@ -189,17 +189,16 @@ describe("чипы профилей и карточка олимпиады", () 
     expect(screen.getByRole("button", { name: /умный город 105/ }).textContent).not.toMatch(/I/);
   });
 
-  it("карточка: описание, для кого, сайт, источник и секции", async () => {
+  it("у олимпиады с карточкой — только ссылка на её сайт, без блока «Об олимпиаде»", async () => {
     const input = await openOlympTab();
     fireEvent.change(input, { target: { value: "нто" } });
     fireEvent.keyDown(input, { key: "Enter" });
-    await screen.findByText("Командные инженерные соревнования для школьников.");
-    expect(screen.getByText("8–11 классы")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Сайт олимпиады" }).getAttribute("href")).toBe("https://ntcontest.ru");
-    expect(screen.getByRole("link", { name: "Источник" }).getAttribute("href")).toBe("https://ntcontest.ru/about");
-    expect(screen.getByText("проверено 8 ноября 2026")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Умный город" }));
-    await waitFor(() => expect(searches.at(-1)!.get("profile_id")).toBe("281"));
+    const link = await screen.findByRole("link", { name: "Сайт олимпиады" });
+    expect(link.getAttribute("href")).toBe("https://ntcontest.ru");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(screen.queryByText("Об олимпиаде")).toBeNull();
+    expect(screen.queryByText("Командные инженерные соревнования для школьников.")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Источник" })).toBeNull();
   });
 
   it("нет карточки — блока нет", async () => {

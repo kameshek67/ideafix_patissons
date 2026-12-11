@@ -35,7 +35,7 @@ export function ReportError({ target }: { target: Target }) {
   return (
     <form className="report-form" onSubmit={submit}>
       <textarea
-        className="table-filter w-full"
+        className="field-input"
         aria-label="Что не так"
         placeholder="Что не так: например, «у ВсОШ по физике в вузе нет БВИ, см. стр. 5»"
         rows={3}
@@ -49,7 +49,7 @@ export function ReportError({ target }: { target: Target }) {
           Не получилось отправить — попробуй ещё раз чуть позже.
         </p>
       ) : null}
-      <div className="mt-2 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <button className="btn-primary" type="submit" disabled={state === "sending" || text.trim().length < 5}>
           Отправить
         </button>

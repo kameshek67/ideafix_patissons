@@ -41,13 +41,13 @@ import { DiplomaSheet } from "./DiplomaSheet";
 import { DiplomasView } from "./DiplomasView";
 import { ExtraPointsView } from "./ExtraPointsView";
 import { GoalView } from "./GoalView";
-import { IconHeroArrow, IconMore, IconSearch } from "./icons";
+import { IconHeroArrow, IconSearch } from "./icons";
 import { useMax, useMaxBackButton } from "./MaxProvider";
 import { OlympiadResults, UniversityBenefits } from "./OlympiadView";
 import { Onboarding, type OnboardingExit } from "./Onboarding";
 import { ProgramView } from "./ProgramView";
 import { Toaster } from "./Toaster";
-import { IlluState, LoadError, OLYMP_START, Skeleton, TYPES, UNI_START } from "./ui";
+import { IlluState, LoadError, Note, OLYMP_START, Skeleton, TYPES, UNI_START } from "./ui";
 import { useMyDiplomas } from "./useMyDiplomas";
 
 type Tab = "uni" | "olymp" | "diplomas" | "extra";
@@ -304,6 +304,9 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
   /** Переход из таблицы вуза к карточке направления (вкладка «Вузы»). */
   async function openProgram(programId: number) {
     setTab("uni");
+    // карточка направления живёт в режиме «Одно направление»: из подбора под цель переключаемся
+    setGoalMode(false);
+    setGoalPreset(null);
     const seq = ++programSeq.current;
     setProgramState({ kind: "loading" });
     let data: ProgramSearch;
@@ -528,6 +531,7 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
     if (intent.kind === "olympiad") return goToOlympiad(intent.id, intent.name);
     const found = universities.find((u) => u.id === intent.id);
     setTab("uni");
+    setGoalMode(false);
     if (found) pickUniversity(found);
     scrollTop();
   }
@@ -758,28 +762,9 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
 
   return (
     <>
-      {/* ШАПКА */}
-      <header className="app-header">
-        <div className="mx-auto max-w-5xl h-14 px-2 flex items-center">
-          {/* место под кнопку слева, чтобы название было по центру */}
-          <span className="w-10 shrink-0" aria-hidden="true" />
-          <div className="flex-1 text-center text-[17px] font-medium">Олимп</div>
-          <button
-            id="about-btn"
-            className="icon-btn"
-            type="button"
-            aria-label="О приложении"
-            title="О приложении"
-            onClick={() => setAboutOpen(true)}
-          >
-            <IconMore />
-          </button>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-5xl px-4 pb-24">
         {/* ГЕРО */}
-        <section className="pt-4">
+        <section className="hero">
           <h1 className="hero-title">
             <span className="flex items-center gap-4">
               Олимпиада
@@ -787,9 +772,9 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
             </span>
             <span className="text-brand">БВИ или 100&nbsp;баллов</span>
           </h1>
-          <p className="mt-2 text-[12.5px] leading-snug meta-text" id="campaign-note">
-            {`Данные — приёмная кампания ${campaign.campaign_year}. Правила ${campaign.campaign_year + 1} вузы публикуют позже: после этого база будет обновлена.`}
-          </p>
+          <Note id="campaign-note" className="mt-3">
+            {`Данные приёмной кампании ${campaign.campaign_year}. Правила ${campaign.campaign_year + 1} добавим, когда вузы их опубликуют.`}
+          </Note>
         </section>
 
         {/* ТАБЫ */}
@@ -837,12 +822,29 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
 
         {/* ТАБ 1 */}
         <section id="tab-uni" className={tab === "uni" ? "mt-3 space-y-3" : "mt-3 space-y-3 hidden"}>
-          <div className="chip-group" id="uni-mode" role="group" aria-label="Что подобрать">
-            <button className={`chip ${goalMode ? "" : "chip-on"}`} aria-pressed={!goalMode} onClick={() => { setGoalMode(false); setGoalPreset(null); }}>
+          <div className="mode-switch" id="uni-mode" role="group" aria-label="Что подобрать" data-mode={goalMode ? "goal" : "one"}>
+            <button
+              type="button"
+              className={goalMode ? "mode-btn" : "mode-btn mode-on"}
+              aria-pressed={!goalMode}
+              onClick={() => {
+                setGoalMode(false);
+                setGoalPreset(null);
+              }}
+            >
               Одно направление
             </button>
-            <button className={`chip ${goalMode ? "chip-on" : ""}`} aria-pressed={goalMode} onClick={() => { setGoalMode(true); setGoalPreset(null); }}>
-              Подобрать олимпиады под цель
+            <button
+              type="button"
+              className={goalMode ? "mode-btn mode-on" : "mode-btn"}
+              aria-pressed={goalMode}
+              title="Подобрать олимпиады под цель: до трёх направлений"
+              onClick={() => {
+                setGoalMode(true);
+                setGoalPreset(null);
+              }}
+            >
+              Олимпиады под цель
             </button>
           </div>
 
@@ -852,11 +854,13 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
               universities={universities}
               goToOlympiad={goToOlympiad}
               presetProgramId={goalPreset}
+              benefitType={benefitType}
             />
           ) : null}
 
           <div className={goalMode ? "hidden" : "space-y-3"}>
-          <div className="grid sm:grid-cols-2 gap-2">
+          {/* направление выбирают после вуза: пока вуза нет, неактивное поле только путает */}
+          <div className={programDisabled ? "grid gap-2" : "grid sm:grid-cols-2 gap-2"}>
             <Combo<UniversityItem>
               id="combo-university"
               ariaLabel="Вуз"
@@ -866,17 +870,17 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
               onSearch={universityItems}
               onPick={(item) => pickUniversity(item.value)}
             />
-            <Combo<ProgramItem>
-              id="combo-program"
-              ariaLabel="Направление"
-              placeholder="Выбери направление"
-              searchPlaceholder="Поиск направления или кода…"
-              value={programLabel}
-              disabled={programDisabled}
-              disabledTitle={university?.source === "monitoring" ? "У этого вуза пока нет данных о льготах" : "Сначала выберите вуз"}
-              onSearch={programItems}
-              onPick={(item) => void pickProgram(item.value)}
-            />
+            {programDisabled ? null : (
+              <Combo<ProgramItem>
+                id="combo-program"
+                ariaLabel="Направление"
+                placeholder="Выбери направление"
+                searchPlaceholder="Поиск направления или кода…"
+                value={programLabel}
+                onSearch={programItems}
+                onPick={(item) => void pickProgram(item.value)}
+              />
+            )}
           </div>
 
           <div id="program-result" className="busy-line space-y-3" data-busy={programBusy || undefined} aria-busy={programBusy || undefined}>
@@ -1029,12 +1033,14 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
           <ExtraPointsView active={tab === "extra"} />
         </section>
 
-        <p className="app-footer mt-8 text-center text-[12.5px] leading-[17px] meta-text">
-          <a id="quality-link" className="underline" href="/quality">
+        <p className="app-footer">
+          <button id="about-btn" type="button" onClick={() => setAboutOpen(true)}>
+            О приложении
+          </button>
+          <a id="quality-link" href="/quality">
             Качество данных
           </a>
-          {" · "}
-          <a id="developers-link" className="underline" href="/developers">
+          <a id="developers-link" href="/developers">
             Для разработчиков
           </a>
         </p>
