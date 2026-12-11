@@ -175,7 +175,8 @@ describe("вкладка «Дипломы»", () => {
     expect(document.querySelector("#diploma-sheet")).toBeNull();
     await waitFor(() => expect(screen.getByText("260 направлений в 16 вузах")).toBeTruthy());
     expect(screen.getByText("Победитель · 11 класс · 2025")).toBeTruthy();
-    expect(screen.getByText("Не подошли по условиям вузов: 4 льготы — за диплом другого класса.")).toBeTruthy();
+    // сводка без служебных абзацев о неподошедших строках (убраны по просьбе команды)
+    expect(screen.queryByText(/Не подошли по условиям вузов/)).toBeNull();
     expect(screen.getByText("Уральский федеральный университет (УрФУ)")).toBeTruthy();
 
     const match = requests.find((u) => u.pathname === "/api/v1/achievements/match")!;
@@ -265,7 +266,7 @@ describe("вкладка «Дипломы»", () => {
     expect(document.querySelector("#diploma-share")).toBeTruthy();
   });
 
-  it("по проекту 2027 диплом 9 класса не подходит с причиной новых правил", async () => {
+  it("по проекту 2027 сводка не перечисляет отсеянные строки", async () => {
     rejectedGrade = 0;
     rejectedNewGrade = 3;
     localStorage.setItem(
@@ -276,35 +277,23 @@ describe("вкладка «Дипломы»", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Дипломы" }));
     fireEvent.click(screen.getByRole("button", { name: "Правила 2027 (проект)" }));
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          "Не подошли по условиям вузов: 3 льготы — по новым правилам учитываются дипломы 10–11 класса.",
-        ),
-      ).toBeTruthy(),
+      expect(requests.some((u) => u.pathname === "/api/v1/achievements/match" && u.searchParams.get("rules") === "project2027")).toBe(true),
     );
+    await waitFor(() => expect(document.querySelector("#diploma-summary, .empty-state")).toBeTruthy());
+    expect(screen.queryByText(/Не подошли по условиям вузов/)).toBeNull();
   });
 
-  it("честно говорит про вузы без таблицы льгот", async () => {
-    noTable = [
-      { id: 1, name: "Первый университет", short_name: "ПУ" },
-      { id: 2, name: "Второй университет", short_name: "" },
-      { id: 3, name: "Третий университет", short_name: "ТУ" },
-      { id: 4, name: "Четвёртый университет", short_name: "ЧУ" },
-      { id: 5, name: "Пятый университет", short_name: "ПятУ" },
-      { id: 6, name: "Шестой университет", short_name: "ШУ" },
-    ];
+  it("не перечисляет вузы без таблицы льгот в сводке", async () => {
+    noTable = [{ id: 1, name: "Первый университет", short_name: "ПУ" }];
     localStorage.setItem(
       "olymp.diplomas.v1",
       JSON.stringify([{ spec: `${HSE_KEY}.математика.w.11.2025`, olympiad: "«Высшая проба»", profile: "математика" }]),
     );
     renderApp();
     fireEvent.click(screen.getByRole("tab", { name: "Дипломы" }));
-    await waitFor(() => expect(document.querySelector("#diploma-no-table")).toBeTruthy());
-    const note = document.querySelector("#diploma-no-table")!;
-    expect(note.textContent).toContain("По 6 вузам у нас нет таблицы льгот: ПУ, Второй университет, ТУ, ЧУ, ПятУ");
-    expect(note.textContent).not.toContain("ШУ");
-    fireEvent.click(within(note as HTMLElement).getByRole("button", { name: "и ещё 1" }));
-    expect(document.querySelector("#diploma-no-table")!.textContent).toContain("ШУ");
+    await waitFor(() => expect(document.querySelector("#diploma-summary")).toBeTruthy());
+    expect(document.querySelector("#diploma-no-table")).toBeNull();
+    expect(screen.queryByText(/нет таблицы льгот/)).toBeNull();
   });
 
   it("вуз без своих строк ВсОШ помечен «по закону, проверь профиль»", async () => {

@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { type BenefitReportReason, sendReport } from "@/lib/api";
+import { IconFlag } from "./icons";
 import { useMax } from "./MaxProvider";
 
 export const REASONS: { value: BenefitReportReason; title: string }[] = [
@@ -29,7 +30,7 @@ interface Row {
   fixed_at?: string | null;
 }
 
-/** Под строкой льготы: пометка об исправлении и кнопка «Не совпадает с документом». */
+/** Под строкой льготы: пометка об исправлении и кнопка «Сообщить об ошибке». */
 export function RowReport({ row }: { row: Row }) {
   const [open, setOpen] = useState(false);
   if (!row.row_key && !row.fixed_at) return null;
@@ -38,8 +39,9 @@ export function RowReport({ row }: { row: Row }) {
     <div className="row-report">
       {date ? <div className="fixed-mark">{`исправлено ${date} по сообщению пользователя`}</div> : null}
       {row.row_key ? (
-        <button type="button" className="report-link" onClick={() => setOpen(true)}>
-          Не совпадает с документом
+        <button type="button" className="report-link" title="Строка не совпадает с документом вуза? Напиши нам" onClick={() => setOpen(true)}>
+          <IconFlag />
+          Сообщить об ошибке
         </button>
       ) : null}
       {open && row.row_key ? <ReportDialog rowKey={row.row_key} onClose={() => setOpen(false)} /> : null}
@@ -74,8 +76,9 @@ function ReportDialog({ rowKey, onClose }: { rowKey: string; onClose: () => void
       <div className="sheet-backdrop absolute inset-0 bg-[#2A0038]/40 backdrop-blur-[2px]" onClick={onClose} />
       <div className="sheet-panel absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit sm:max-w-[480px] bg-white rounded-t-[30px] sm:rounded-[30px] p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:p-6 max-h-[90vh] overflow-y-auto">
         <h2 id="benefit-report-title" className="text-[18px] font-medium">
-          Не совпадает с документом
+          Ошибка в строке
         </h2>
+        <p className="mt-1 text-[13.5px] leading-[19px] meta-text">Сверим строку с документом вуза и исправим.</p>
         {state === "sent" ? (
           <>
             <p className="mt-3 text-[14.5px]">Спасибо, проверим.</p>
@@ -102,7 +105,7 @@ function ReportDialog({ rowKey, onClose }: { rowKey: string; onClose: () => void
               ))}
             </fieldset>
             <textarea
-              className="table-filter mt-3 w-full"
+              className="field-input mt-3"
               aria-label="Комментарий"
               placeholder="Комментарий, если нужно: что написано в документе"
               rows={3}
@@ -111,7 +114,7 @@ function ReportDialog({ rowKey, onClose }: { rowKey: string; onClose: () => void
               onChange={(e) => setMessage(e.target.value)}
             />
             <input
-              className="table-filter mt-2 w-full"
+              className="field-input"
               aria-label="Ссылка на документ"
               placeholder="Ссылка на документ, если есть"
               type="url"

@@ -49,7 +49,7 @@ export function EgeBlock({ ege, onChange }: { ege: EgeScores; onChange: (next: E
           <label key={code} className="ege-field">
             <span>{name}</span>
             <input
-              className="table-filter"
+              className="field-input field-input-sm"
               type="number"
               inputMode="numeric"
               min={0}

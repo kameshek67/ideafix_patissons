@@ -25,7 +25,6 @@ import { EgeBlock } from "./EgeBlock";
 import { Rules2027 } from "./Rules2027";
 import { ShareButton } from "./ShareButton";
 import { type SourceLink, SourceBlock } from "./SourceBlock";
-import { SuggestButton } from "./SuggestDialog";
 import type { DiplomaStorage, SyncState } from "./useMyDiplomas";
 import {
   badgeClass,
@@ -35,6 +34,7 @@ import {
   documentPage,
   EmptyState,
   LoadError,
+  Note,
   NotInListBadge,
   Skeleton,
 } from "./ui";
@@ -42,18 +42,12 @@ import {
 const vuzov = (n: number) => plural(n, "вуз", "вуза", "вузов");
 const vuzah = (n: number) => plural(n, "вузе", "вузах", "вузах");
 const napravleniy = (n: number) => plural(n, "направление", "направления", "направлений");
-// «у 1 направления, у 3 направлений»
-const uNapravleniy = (n: number) => plural(n, "направления", "направлений", "направлений");
-const lgot = (n: number) => plural(n, "льгота", "льготы", "льгот");
-
-const vuzam = (n: number) => plural(n, "вузу", "вузам", "вузам");
 
 const CHECK_HINT = "Вуз не указал профиль олимпиады — проверь в правилах, что он подходит к направлению";
 const ROLE_HINT = "Вуз не уточнил, только ли победителям — проверь в правилах";
 const LAW_BADGE = "по закону, проверь профиль";
 const LAW_HINT =
   "Своих строк по этой олимпиаде у вуза в базе нет. По закону (ст. 71 273-ФЗ) победители и призёры заключительного этапа ВсОШ и члены сборных на международных олимпиадах вправе поступать без экзаменов на направления, соответствующие профилю. Какие направления подходят, решает вуз";
-const NO_TABLE_SHOWN = 5;
 const CHANGED_HINT = "По проекту правил 2027 призёру вместо БВИ засчитывают 100 баллов по профильному предмету";
 const CHANGE_CHECK_HINT = "По проекту правил 2027 БВИ может замениться на 100 баллов: у вуза не указан профильный предмет ЕГЭ или год диплома — проверь в правилах";
 
@@ -292,45 +286,6 @@ function DiplomaList({
   );
 }
 
-function rejectedNote(data: AchievementsMatch): string | null {
-  const r = data.rejected;
-  const reasons: [number, string][] = [
-    [r.role, "только для победителей"],
-    [r.grade, "за диплом другого класса"],
-    [r.year, "за олимпиаду другого года"],
-    [r.team, "для членов сборных команд"],
-    [r.new_grade, "по новым правилам учитываются дипломы 10–11 класса"],
-  ];
-  // «26 льгот — только для победителей, 4 — за диплом другого класса»
-  const parts = reasons
-    .filter(([n]) => n > 0)
-    .map(([n, why], i) => `${fmt(n)}${i === 0 ? ` ${lgot(n)}` : ""} — ${why}`);
-  return parts.length ? `Не подошли по условиям вузов: ${parts.join(", ")}.` : null;
-}
-
-/** Вузы, по которым в базе нет таблицы льгот: подбор по ним не делался, но льгота там может быть. */
-function NoTableNote({ items }: { items: AchievementsMatch["no_table"] }) {
-  const [all, setAll] = useState(false);
-  if (!items.length) return null;
-  const shown = all ? items : items.slice(0, NO_TABLE_SHOWN);
-  const rest = items.length - shown.length;
-  return (
-    <p className="mt-2 text-[12.5px] leading-snug meta-text" id="diploma-no-table">
-      {`По ${fmt(items.length)} ${vuzam(items.length)} у нас нет таблицы льгот: ${shown.map((u) => u.short_name || u.name).join(", ")}`}
-      {rest > 0 ? (
-        <>
-          {" "}
-          <button type="button" className="link-cell" onClick={() => setAll(true)}>
-            {`и ещё ${fmt(rest)}`}
-          </button>
-        </>
-      ) : null}
-      {". Льготы там могут быть — смотри правила приёма на сайте вуза. "}
-      <SuggestButton variant="link" />
-    </p>
-  );
-}
-
 function Results({
   data,
   benefitType,
@@ -346,7 +301,6 @@ function Results({
   onUniversity: (u: UniversityInfo) => void;
 }) {
   const t = data.totals;
-  const note = rejectedNote(data);
   const regional = data.diplomas.some((d) => d.stage === "r");
   const lawCount = data.results.filter((r) => r.law.length).length;
   const [onlyConfirmed, setOnlyConfirmed] = useState(false);
@@ -364,15 +318,10 @@ function Results({
               : "Сними фильтр по типу льготы."
           }
         />
-        {regional ? <p className="text-[12.5px] leading-snug meta-text px-1">{REGIONAL_NOTE}</p> : null}
-        {note ? <p className="text-[12.5px] leading-snug meta-text px-1">{note}</p> : null}
-        <div className="px-1">
-          <NoTableNote items={data.no_table ?? []} />
-        </div>
+        {regional ? <Note className="px-1">{REGIONAL_NOTE}</Note> : null}
       </>
     );
   }
-  const check = data.results.reduce((s, u) => s + u.check, 0);
   return (
     <>
       <div className="card p-4" id="diploma-summary">
@@ -391,19 +340,12 @@ function Results({
             </span>
           ) : null}
         </div>
-        {regional ? <p className="mt-2 text-[12.5px] leading-snug meta-text">{REGIONAL_NOTE}</p> : null}
-        {note ? <p className="mt-2 text-[12.5px] leading-snug meta-text">{note}</p> : null}
-        {check ? (
-          <p className="mt-1 text-[12.5px] leading-snug meta-text">
-            {`«Проверить» — у ${fmt(check)} ${uNapravleniy(check)} вуз не указал профиль олимпиады или не уточнил, только ли победителям: сверь с правилами приёма.`}
-          </p>
-        ) : null}
+        {regional ? <Note className="mt-3">{REGIONAL_NOTE}</Note> : null}
         {lawCount ? (
-          <p className="mt-1 text-[12.5px] leading-snug meta-text" id="diploma-law-note">
+          <Note className="mt-3" id="diploma-law-note">
             {`${t.programs ? "Ещё в" : "В"} ${fmt(lawCount)} ${vuzah(lawCount)} своих строк по этим олимпиадам нет, но по закону диплом даёт БВИ на направления, соответствующие профилю: они в списке с пометкой «${LAW_BADGE}». Какие направления подходят, решает вуз.`}
-          </p>
+          </Note>
         ) : null}
-        <NoTableNote items={data.no_table ?? []} />
         {ege ? <p className="mt-2 text-[13px] leading-snug" id="ege-summary">{egeSummaryText(ege, t.universities)}</p> : null}
       </div>
       {share}

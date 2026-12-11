@@ -73,6 +73,14 @@ function renderApp() {
 }
 
 describe("OlympApp", () => {
+  it("без шапки «Олимп» с тремя точками: «О приложении» открывается из подвала", () => {
+    renderApp();
+    expect(document.querySelector(".app-header")).toBeNull();
+    expect(screen.queryByText("Олимп")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "О приложении" }));
+    expect(document.querySelector("#about-modal")!.className).not.toContain("hidden");
+  });
+
   it("стартовый экран как в прототипе", () => {
     renderApp();
     expect(screen.getByText("Выбери вуз и направление — получи таблицу льгот по олимпиадам")).toBeTruthy();

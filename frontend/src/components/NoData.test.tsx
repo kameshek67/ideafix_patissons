@@ -92,7 +92,7 @@ describe("нет данных вместо нулей", () => {
   it("под заголовком сказано, к какой кампании относятся данные", () => {
     renderApp();
     const note = document.querySelector("#campaign-note")!.textContent!;
-    expect(note).toContain("приёмная кампания 2026");
+    expect(note).toContain("приёмной кампании 2026");
     expect(note).toContain("Правила 2027");
   });
 
