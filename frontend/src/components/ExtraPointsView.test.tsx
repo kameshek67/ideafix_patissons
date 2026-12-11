@@ -82,6 +82,33 @@ async function pickUniversity(name: string) {
 }
 
 describe("вкладка «Баллы»", () => {
+  it("быстрая загрузка не мигает заглушкой: сразу появляется выбор вуза", async () => {
+    let flashed = false;
+    const watch = new MutationObserver(() => {
+      if (document.querySelector(".skeleton-stack")) flashed = true;
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    renderView();
+    await screen.findByLabelText("Вуз для подсчёта баллов");
+    watch.disconnect();
+    expect(flashed).toBe(false);
+  });
+
+  it("долгая загрузка показывает заглушку", async () => {
+    const plain = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request | string, init?: RequestInit) => {
+        await new Promise((r) => setTimeout(r, 600));
+        return plain(input, init);
+      }),
+    );
+    renderView();
+    await waitFor(() => expect(document.querySelector(".skeleton-stack")).not.toBeNull(), { timeout: 550 });
+    await screen.findByLabelText("Вуз для подсчёта баллов", undefined, { timeout: 2000 });
+    expect(document.querySelector(".skeleton-stack")).toBeNull();
+  });
+
   it("в выборе все вузы базы: сначала те, где баллы разобраны", async () => {
     renderView();
     fireEvent.click(await screen.findByLabelText("Вуз для подсчёта баллов"));

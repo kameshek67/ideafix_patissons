@@ -96,7 +96,7 @@ export function Combo<T>({
   const items = list.kind === "items" ? list.items : list.kind === "loading" ? (list.previous ?? []) : [];
 
   return (
-    <div className="combo" id={id} ref={root}>
+    <div className={open ? "combo combo-open" : "combo"} id={id} ref={root}>
       <button
         className="combo-btn"
         type="button"

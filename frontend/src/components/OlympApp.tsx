@@ -39,7 +39,7 @@ import { Combo, type ComboItem } from "./Combo";
 import { TablesContext, useTablesStore } from "./DataTable";
 import { DiplomaSheet } from "./DiplomaSheet";
 import { DiplomasView } from "./DiplomasView";
-import { ExtraPointsView } from "./ExtraPointsView";
+import { ExtraPointsView, extraUniversitiesQuery } from "./ExtraPointsView";
 import { GoalView } from "./GoalView";
 import { IconHeroArrow, IconSearch } from "./icons";
 import { useMax, useMaxBackButton } from "./MaxProvider";
@@ -121,6 +121,10 @@ function searchQuery(s: SearchState, extra: Partial<OlympiadQuery> = {}): Olympi
  *  и «Дипломы» (где дают льготы все мои дипломы). */
 export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
   const queryClient = useQueryClient();
+  // вкладка «Баллы» открывается без заглушки: её список вузов (~4 КБ) грузим заранее, молча
+  useEffect(() => {
+    void queryClient.prefetchQuery(extraUniversitiesQuery);
+  }, [queryClient]);
   const max = useMax();
   const [tab, setTabState] = useState<Tab>("uni");
   // вкладки, с которых ушли: «Назад» (MAX, браузер, Android) возвращает на прошлую

@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { type ExtraRule, friendlyError, getExtraRules, getExtraUniversities, getUniversities, scoreExtra } from "@/lib/api";
+import { type ExtraClaim, type ExtraRule, friendlyError, getExtraRules, getExtraUniversities, getUniversities, scoreExtra } from "@/lib/api";
 import {
   KIND_LABEL,
   type Picked,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/extraPoints";
 import { plural } from "@/lib/format";
 import { Combo } from "./Combo";
+import { IconSummaryChevron } from "./icons";
 import { EmptyState, LoadError, Skeleton } from "./ui";
 
 function useDebounced<T>(value: T, ms = 300): T {
@@ -27,6 +28,12 @@ function useDebounced<T>(value: T, ms = 300): T {
   }, [value, ms]);
   return v;
 }
+
+/** Сумма баллов вуза за отмеченные достижения: один запрос и в карточке, и в предзагрузке. */
+const scoreQuery = (universityId: number, claims: ExtraClaim[]) => ({
+  queryKey: ["extra-score", universityId, claims],
+  queryFn: () => scoreExtra(universityId, claims),
+});
 
 function Total({
   universityId,
@@ -40,11 +47,8 @@ function Total({
   picked: Record<string, Picked>;
 }) {
   const claims = useDebounced(useMemo(() => toClaims(rules, picked, admissionYear), [rules, picked, admissionYear]));
-  const q = useQuery({
-    queryKey: ["extra-score", universityId, claims],
-    queryFn: () => scoreExtra(universityId, claims),
-    placeholderData: (prev) => prev,
-  });
+  const q = useQuery({ ...scoreQuery(universityId, claims), placeholderData: (prev) => prev });
+  const slow = useLasting(q.isLoading);
   const titleOf = (id: string, fallback: string) => {
     const r = rules.find((x) => x.id === id);
     return r ? ruleTitle(r) : fallback;
@@ -89,8 +93,11 @@ function Total({
             <p className="field-note">Потолок суммы в документе вуза не найден: уточни в приёмной комиссии.</p>
           ) : null}
           {s.awards.length + s.skipped.length ? (
-            <details className="mt-2">
-              <summary className="card-kicker cursor-pointer">Из чего сложилось</summary>
+            <details className="points-why">
+              <summary>
+                Из чего сложилось
+                <IconSummaryChevron />
+              </summary>
               <ul className="notes-list">
                 {s.awards.map((a) => (
                   <li key={a.rule_id} className="text-sm">
@@ -110,9 +117,9 @@ function Total({
             <p className="field-note">Правила разобраны автоматически и ещё не сверены человеком: проверь по документу вуза.</p>
           ) : null}
         </>
-      ) : (
+      ) : slow ? (
         <Skeleton />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -188,13 +195,35 @@ function RuleCard({
   );
 }
 
+/** Список вузов с правилами баллов: тот же запрос и в вкладке, и в предзагрузке при старте сайта. */
+export const extraUniversitiesQuery = {
+  queryKey: ["extra-universities"],
+  queryFn: getExtraUniversities,
+  staleTime: Infinity,
+} as const;
+
+/** true, только если flag держится дольше delay: короткая загрузка не мигает заглушкой. */
+function useLasting(flag: boolean, delay = 300): boolean {
+  const [lasting, setLasting] = useState(false);
+  useEffect(() => {
+    if (!flag) {
+      setLasting(false);
+      return;
+    }
+    const timer = setTimeout(() => setLasting(true), delay);
+    return () => clearTimeout(timer);
+  }, [flag, delay]);
+  return flag && lasting;
+}
+
 /** Вкладка «Баллы»: выбрать вуз, отметить ГТО, аттестат и другие достижения — увидеть баллы. */
 export function ExtraPointsView({ active }: { active: boolean }) {
   const [uid, setUid] = useState<number | null>(null);
   const [picked, setPicked] = useState<Record<string, Picked>>({});
   const [kind, setKind] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const unis = useQuery({ queryKey: ["extra-universities"], queryFn: getExtraUniversities, enabled: active, staleTime: Infinity });
+  // список заранее кладёт в кэш OlympApp при старте сайта: к первому заходу во вкладку он уже есть
+  const unis = useQuery({ ...extraUniversitiesQuery, enabled: active });
   // все вузы базы, тот же кэш, что во вкладке «Вузы»: кнопки только с разобранными правилами
   // читались как полный список
   const allUnis = useQuery({ queryKey: ["universities"], queryFn: getUniversities, enabled: active, staleTime: Infinity });
@@ -203,13 +232,24 @@ export function ExtraPointsView({ active }: { active: boolean }) {
     [allUnis.data, unis.data],
   );
   const chosen = choices.find((c) => c.id === uid) ?? null;
+  // список вузов показываем, когда пришли и правила: иначе у вуза мелькнуло бы «баллы ещё не разобраны»
+  const loadingUnis = unis.isLoading || allUnis.isLoading;
+  const slowUnis = useLasting(loadingUnis);
   const ready = choices.filter((c) => c.rules > 0);
+  const queryClient = useQueryClient();
   const rulesQ = useQuery({
     queryKey: ["extra-rules", uid],
-    queryFn: () => getExtraRules(uid!),
+    // сумма «0 баллов» приходит вместе с правилами: карточка суммы и список появляются разом,
+    // без заглушки в карточке на долю секунды (ошибку суммы покажет сама карточка)
+    queryFn: async () => {
+      const rules = await getExtraRules(uid!);
+      await queryClient.prefetchQuery(scoreQuery(uid!, []));
+      return rules;
+    },
     enabled: uid !== null && (chosen?.rules ?? 0) > 0,
     staleTime: Infinity,
   });
+  const slowRules = useLasting(uid !== null && rulesQ.isLoading);
   const rules = rulesQ.data?.rules ?? [];
   const admissionYear = rulesQ.data?.admission_year ?? new Date().getFullYear();
   // фильтр и поиск — только длинным спискам (у МИФИ больше сотни правил); у ВШЭ и ИТМО
@@ -234,12 +274,13 @@ export function ExtraPointsView({ active }: { active: boolean }) {
         ГТО, аттестат с отличием, спорт, волонтёрство: вуз прибавляет эти баллы к сумме ЕГЭ, обычно не больше 10. Выбери вуз
         и отметь, что у тебя есть.
       </p>
-      {unis.isLoading ? <Skeleton /> : null}
-      {unis.error ? <LoadError message={friendlyError(unis.error)} onRetry={() => void unis.refetch()} /> : null}
-      {unis.data && unis.data.items.length === 0 ? (
+      {slowUnis ? <Skeleton /> : null}
+      {/* ошибка предзагрузки при старте сайта видна, только когда вкладку открыли */}
+      {active && unis.error ? <LoadError message={friendlyError(unis.error)} onRetry={() => void unis.refetch()} /> : null}
+      {active && unis.data && unis.data.items.length === 0 ? (
         <EmptyState icon="🏅" title="Пока нет данных" text="Баллы за достижения ещё не загружены." />
       ) : null}
-      {choices.length > 0 ? (
+      {!loadingUnis && choices.length > 0 ? (
         <Combo<PointsUniversity>
           id="combo-points-university"
           ariaLabel="Вуз для подсчёта баллов"
@@ -275,7 +316,7 @@ export function ExtraPointsView({ active }: { active: boolean }) {
             .join(", ")}.`}
         />
       ) : null}
-      {uid !== null && rulesQ.isLoading ? <Skeleton /> : null}
+      {slowRules ? <Skeleton /> : null}
       {rulesQ.error ? <LoadError message={friendlyError(rulesQ.error)} onRetry={() => void rulesQ.refetch()} /> : null}
       {uid !== null && rulesQ.data ? (
         <>

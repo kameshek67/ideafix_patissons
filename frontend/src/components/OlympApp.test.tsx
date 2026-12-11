@@ -81,6 +81,18 @@ describe("OlympApp", () => {
     expect(document.querySelector("#about-modal")!.className).not.toContain("hidden");
   });
 
+  it("список вузов для «Баллов» грузится заранее, до открытия вкладки", async () => {
+    renderApp();
+    await waitFor(() =>
+      expect(
+        vi.mocked(fetch).mock.calls.some(([input]) =>
+          String(typeof input === "string" ? input : (input as Request).url).includes("/extra-points/universities"),
+        ),
+      ).toBe(true),
+    );
+    expect(screen.getByRole("tab", { name: "Баллы" }).className).not.toContain("tab-active");
+  });
+
   it("стартовый экран как в прототипе", () => {
     renderApp();
     expect(screen.getByText("Выбери вуз и направление — получи таблицу льгот по олимпиадам")).toBeTruthy();
