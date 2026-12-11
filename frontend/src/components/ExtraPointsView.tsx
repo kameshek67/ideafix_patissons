@@ -1,8 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { type ExtraRule, friendlyError, getExtraRules, getExtraUniversities, getUniversities, scoreExtra } from "@/lib/api";
+import { type ExtraClaim, type ExtraRule, friendlyError, getExtraRules, getExtraUniversities, getUniversities, scoreExtra } from "@/lib/api";
 import {
   KIND_LABEL,
   type Picked,
@@ -29,6 +29,12 @@ function useDebounced<T>(value: T, ms = 300): T {
   return v;
 }
 
+/** Сумма баллов вуза за отмеченные достижения: один запрос и в карточке, и в предзагрузке. */
+const scoreQuery = (universityId: number, claims: ExtraClaim[]) => ({
+  queryKey: ["extra-score", universityId, claims],
+  queryFn: () => scoreExtra(universityId, claims),
+});
+
 function Total({
   universityId,
   admissionYear,
@@ -41,11 +47,8 @@ function Total({
   picked: Record<string, Picked>;
 }) {
   const claims = useDebounced(useMemo(() => toClaims(rules, picked, admissionYear), [rules, picked, admissionYear]));
-  const q = useQuery({
-    queryKey: ["extra-score", universityId, claims],
-    queryFn: () => scoreExtra(universityId, claims),
-    placeholderData: (prev) => prev,
-  });
+  const q = useQuery({ ...scoreQuery(universityId, claims), placeholderData: (prev) => prev });
+  const slow = useLasting(q.isLoading);
   const titleOf = (id: string, fallback: string) => {
     const r = rules.find((x) => x.id === id);
     return r ? ruleTitle(r) : fallback;
@@ -114,9 +117,9 @@ function Total({
             <p className="field-note">Правила разобраны автоматически и ещё не сверены человеком: проверь по документу вуза.</p>
           ) : null}
         </>
-      ) : (
+      ) : slow ? (
         <Skeleton />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -192,6 +195,13 @@ function RuleCard({
   );
 }
 
+/** Список вузов с правилами баллов: тот же запрос и в вкладке, и в предзагрузке при старте сайта. */
+export const extraUniversitiesQuery = {
+  queryKey: ["extra-universities"],
+  queryFn: getExtraUniversities,
+  staleTime: Infinity,
+} as const;
+
 /** true, только если flag держится дольше delay: короткая загрузка не мигает заглушкой. */
 function useLasting(flag: boolean, delay = 300): boolean {
   const [lasting, setLasting] = useState(false);
@@ -212,7 +222,8 @@ export function ExtraPointsView({ active }: { active: boolean }) {
   const [picked, setPicked] = useState<Record<string, Picked>>({});
   const [kind, setKind] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const unis = useQuery({ queryKey: ["extra-universities"], queryFn: getExtraUniversities, enabled: active, staleTime: Infinity });
+  // список заранее кладёт в кэш OlympApp при старте сайта: к первому заходу во вкладку он уже есть
+  const unis = useQuery({ ...extraUniversitiesQuery, enabled: active });
   // все вузы базы, тот же кэш, что во вкладке «Вузы»: кнопки только с разобранными правилами
   // читались как полный список
   const allUnis = useQuery({ queryKey: ["universities"], queryFn: getUniversities, enabled: active, staleTime: Infinity });
@@ -225,9 +236,16 @@ export function ExtraPointsView({ active }: { active: boolean }) {
   const loadingUnis = unis.isLoading || allUnis.isLoading;
   const slowUnis = useLasting(loadingUnis);
   const ready = choices.filter((c) => c.rules > 0);
+  const queryClient = useQueryClient();
   const rulesQ = useQuery({
     queryKey: ["extra-rules", uid],
-    queryFn: () => getExtraRules(uid!),
+    // сумма «0 баллов» приходит вместе с правилами: карточка суммы и список появляются разом,
+    // без заглушки в карточке на долю секунды (ошибку суммы покажет сама карточка)
+    queryFn: async () => {
+      const rules = await getExtraRules(uid!);
+      await queryClient.prefetchQuery(scoreQuery(uid!, []));
+      return rules;
+    },
     enabled: uid !== null && (chosen?.rules ?? 0) > 0,
     staleTime: Infinity,
   });
@@ -257,8 +275,9 @@ export function ExtraPointsView({ active }: { active: boolean }) {
         и отметь, что у тебя есть.
       </p>
       {slowUnis ? <Skeleton /> : null}
-      {unis.error ? <LoadError message={friendlyError(unis.error)} onRetry={() => void unis.refetch()} /> : null}
-      {unis.data && unis.data.items.length === 0 ? (
+      {/* ошибка предзагрузки при старте сайта видна, только когда вкладку открыли */}
+      {active && unis.error ? <LoadError message={friendlyError(unis.error)} onRetry={() => void unis.refetch()} /> : null}
+      {active && unis.data && unis.data.items.length === 0 ? (
         <EmptyState icon="🏅" title="Пока нет данных" text="Баллы за достижения ещё не загружены." />
       ) : null}
       {!loadingUnis && choices.length > 0 ? (
