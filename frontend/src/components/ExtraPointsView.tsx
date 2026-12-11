@@ -192,6 +192,20 @@ function RuleCard({
   );
 }
 
+/** true, только если flag держится дольше delay: короткая загрузка не мигает заглушкой. */
+function useLasting(flag: boolean, delay = 300): boolean {
+  const [lasting, setLasting] = useState(false);
+  useEffect(() => {
+    if (!flag) {
+      setLasting(false);
+      return;
+    }
+    const timer = setTimeout(() => setLasting(true), delay);
+    return () => clearTimeout(timer);
+  }, [flag, delay]);
+  return flag && lasting;
+}
+
 /** Вкладка «Баллы»: выбрать вуз, отметить ГТО, аттестат и другие достижения — увидеть баллы. */
 export function ExtraPointsView({ active }: { active: boolean }) {
   const [uid, setUid] = useState<number | null>(null);
@@ -207,6 +221,9 @@ export function ExtraPointsView({ active }: { active: boolean }) {
     [allUnis.data, unis.data],
   );
   const chosen = choices.find((c) => c.id === uid) ?? null;
+  // список вузов показываем, когда пришли и правила: иначе у вуза мелькнуло бы «баллы ещё не разобраны»
+  const loadingUnis = unis.isLoading || allUnis.isLoading;
+  const slowUnis = useLasting(loadingUnis);
   const ready = choices.filter((c) => c.rules > 0);
   const rulesQ = useQuery({
     queryKey: ["extra-rules", uid],
@@ -214,6 +231,7 @@ export function ExtraPointsView({ active }: { active: boolean }) {
     enabled: uid !== null && (chosen?.rules ?? 0) > 0,
     staleTime: Infinity,
   });
+  const slowRules = useLasting(uid !== null && rulesQ.isLoading);
   const rules = rulesQ.data?.rules ?? [];
   const admissionYear = rulesQ.data?.admission_year ?? new Date().getFullYear();
   // фильтр и поиск — только длинным спискам (у МИФИ больше сотни правил); у ВШЭ и ИТМО
@@ -238,12 +256,12 @@ export function ExtraPointsView({ active }: { active: boolean }) {
         ГТО, аттестат с отличием, спорт, волонтёрство: вуз прибавляет эти баллы к сумме ЕГЭ, обычно не больше 10. Выбери вуз
         и отметь, что у тебя есть.
       </p>
-      {unis.isLoading ? <Skeleton /> : null}
+      {slowUnis ? <Skeleton /> : null}
       {unis.error ? <LoadError message={friendlyError(unis.error)} onRetry={() => void unis.refetch()} /> : null}
       {unis.data && unis.data.items.length === 0 ? (
         <EmptyState icon="🏅" title="Пока нет данных" text="Баллы за достижения ещё не загружены." />
       ) : null}
-      {choices.length > 0 ? (
+      {!loadingUnis && choices.length > 0 ? (
         <Combo<PointsUniversity>
           id="combo-points-university"
           ariaLabel="Вуз для подсчёта баллов"
@@ -279,7 +297,7 @@ export function ExtraPointsView({ active }: { active: boolean }) {
             .join(", ")}.`}
         />
       ) : null}
-      {uid !== null && rulesQ.isLoading ? <Skeleton /> : null}
+      {slowRules ? <Skeleton /> : null}
       {rulesQ.error ? <LoadError message={friendlyError(rulesQ.error)} onRetry={() => void rulesQ.refetch()} /> : null}
       {uid !== null && rulesQ.data ? (
         <>
