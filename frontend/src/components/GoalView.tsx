@@ -263,7 +263,8 @@ export function GoalView({ universities, goToOlympiad, presetProgramId = null, b
         {full ? (
           <Note className="mt-3">Выбрано три направления. Чтобы добавить другое, убери одно из них.</Note>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-2 mt-3">
+          // направление выбирают после вуза: пока вуза нет, неактивное поле только путает
+          <div className={university ? "grid sm:grid-cols-2 gap-2 mt-3" : "grid gap-2 mt-3"}>
             <Combo<UniversityItem>
               id="goal-combo-university"
               ariaLabel="Вуз цели"
@@ -273,17 +274,17 @@ export function GoalView({ universities, goToOlympiad, presetProgramId = null, b
               onSearch={universityItems}
               onPick={(item) => setUniversity(item.value)}
             />
-            <Combo<ProgramItem>
-              id="goal-combo-program"
-              ariaLabel="Направление цели"
-              placeholder={programs.length ? "Добавь ещё направление" : "Добавь направление"}
-              searchPlaceholder="Поиск направления или кода…"
-              value={null}
-              disabled={!university}
-              disabledTitle="Сначала выбери вуз"
-              onSearch={programItems}
-              onPick={(item) => setPrograms((list) => [...list, item.value])}
-            />
+            {university ? (
+              <Combo<ProgramItem>
+                id="goal-combo-program"
+                ariaLabel="Направление цели"
+                placeholder={programs.length ? "Добавь ещё направление" : "Добавь направление"}
+                searchPlaceholder="Поиск направления или кода…"
+                value={null}
+                onSearch={programItems}
+                onPick={(item) => setPrograms((list) => [...list, item.value])}
+              />
+            ) : null}
           </div>
         )}
       </div>

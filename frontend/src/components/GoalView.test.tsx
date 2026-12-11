@@ -139,6 +139,8 @@ describe("GoalView", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText(/до трёх направлений/)).toBeTruthy();
+    // поле направления появляется только после выбора вуза
+    expect(screen.queryByRole("button", { name: "Направление цели" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Вуз цели" }));
     fireEvent.click(await screen.findByText("НИУ ВШЭ (Москва)", { selector: "span" }));
     fireEvent.click(screen.getByRole("button", { name: "Направление цели" }));

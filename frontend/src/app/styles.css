@@ -774,7 +774,7 @@ textarea.field-input { display: block; height: auto; min-height: 92px; padding: 
     & .mode-switch::before { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
     & .mode-btn:active { transform: scale(.97); }
     /* поле направления появляется рядом с вузом, когда вуз выбран */
-    & #combo-program { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
+    & :is(#combo-program, #goal-combo-program) { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
     /* выбранное направление цели въезжает в список, счётчик «N из 3» подпрыгивает */
     & .goal-pick { animation: slide-in .26s cubic-bezier(.2,.7,.2,1) both; }
     & #goal-count { display: inline-block; animation: count-pop .3s ease-out; }
