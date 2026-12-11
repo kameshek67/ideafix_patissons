@@ -85,7 +85,8 @@ describe("OlympApp", () => {
     renderApp();
     expect(screen.getByText("Выбери вуз и направление — получи таблицу льгот по олимпиадам")).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Вузы" }).className).toBe("tab-btn tab-active");
-    expect(screen.getByLabelText("Направление").hasAttribute("disabled")).toBe(true);
+    // выбор направления появляется только после вуза
+    expect(screen.queryByLabelText("Направление")).toBeNull();
   });
 
   it("список вузов виден с первого открытия, как только данные пришли", async () => {

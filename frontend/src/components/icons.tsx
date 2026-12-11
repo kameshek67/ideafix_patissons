@@ -163,8 +163,8 @@ export const IconInfo = () => (
   </svg>
 );
 
-/* «Сообщить об ошибке»: флажок */
-export const IconFlag = () => (
+/* ссылка на внешний сайт */
+export const IconExternal = () => (
   <svg
     width="13"
     height="13"
@@ -176,6 +176,6 @@ export const IconFlag = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   </svg>
 );

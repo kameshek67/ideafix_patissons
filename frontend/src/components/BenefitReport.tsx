@@ -3,7 +3,6 @@
 import { type FormEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { type BenefitReportReason, sendReport } from "@/lib/api";
-import { IconFlag } from "./icons";
 import { useMax } from "./MaxProvider";
 
 export const REASONS: { value: BenefitReportReason; title: string }[] = [
@@ -40,7 +39,6 @@ export function RowReport({ row }: { row: Row }) {
       {date ? <div className="fixed-mark">{`исправлено ${date} по сообщению пользователя`}</div> : null}
       {row.row_key ? (
         <button type="button" className="report-link" title="Строка не совпадает с документом вуза? Напиши нам" onClick={() => setOpen(true)}>
-          <IconFlag />
           Сообщить об ошибке
         </button>
       ) : null}

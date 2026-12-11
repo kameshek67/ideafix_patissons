@@ -122,7 +122,7 @@ describe("нет данных вместо нулей", () => {
     expect(screenText).toContain("Пока нет информации о льготах этого вуза");
     expect(screenText).toContain("оставь ссылку на документ о льготах олимпиадникам");
     expect(screenText).toContain("Это не значит, что льготы нет");
-    expect((screen.getByLabelText("Направление") as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByLabelText("Направление")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Оставить ссылку на документ" }));
     const dialog = await screen.findByRole("dialog", { name: "Предложить вуз или документ" });

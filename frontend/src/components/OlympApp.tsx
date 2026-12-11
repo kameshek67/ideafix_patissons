@@ -859,7 +859,8 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
           ) : null}
 
           <div className={goalMode ? "hidden" : "space-y-3"}>
-          <div className="grid sm:grid-cols-2 gap-2">
+          {/* направление выбирают после вуза: пока вуза нет, неактивное поле только путает */}
+          <div className={programDisabled ? "grid gap-2" : "grid sm:grid-cols-2 gap-2"}>
             <Combo<UniversityItem>
               id="combo-university"
               ariaLabel="Вуз"
@@ -869,17 +870,17 @@ export function OlympApp({ shareToken }: { shareToken?: string } = {}) {
               onSearch={universityItems}
               onPick={(item) => pickUniversity(item.value)}
             />
-            <Combo<ProgramItem>
-              id="combo-program"
-              ariaLabel="Направление"
-              placeholder="Выбери направление"
-              searchPlaceholder="Поиск направления или кода…"
-              value={programLabel}
-              disabled={programDisabled}
-              disabledTitle={university?.source === "monitoring" ? "У этого вуза пока нет данных о льготах" : "Сначала выберите вуз"}
-              onSearch={programItems}
-              onPick={(item) => void pickProgram(item.value)}
-            />
+            {programDisabled ? null : (
+              <Combo<ProgramItem>
+                id="combo-program"
+                ariaLabel="Направление"
+                placeholder="Выбери направление"
+                searchPlaceholder="Поиск направления или кода…"
+                value={programLabel}
+                onSearch={programItems}
+                onPick={(item) => void pickProgram(item.value)}
+              />
+            )}
           </div>
 
           <div id="program-result" className="busy-line space-y-3" data-busy={programBusy || undefined} aria-busy={programBusy || undefined}>
